@@ -1,41 +1,57 @@
 package com.saltgranule.smpcore.skills;
 
-/** XP needed to go from level L-1 to L is ceil(base × L^exponent). Levels run 0..maxLevel. */
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * XP needed to go from level L-1 to L is ceil(base × L^exponent). Levels never stop; bonuses
+ * stop growing at bonusLevel so percentages can't pass their configured maximum.
+ */
 public final class SkillCurve {
 
-    private final long[] totalToReach; // totalToReach[L] = XP needed to reach level L from 0
-    private final int maxLevel;
+    /** Far beyond reach (~25 trillion XP at the default curve); only stops corrupt or absurd XP values from looping for ages. */
+    private static final int LEVEL_LIMIT = 100_000;
 
-    public SkillCurve(double base, double exponent, int maxLevel) {
-        this.maxLevel = maxLevel;
-        totalToReach = new long[maxLevel + 1];
-        for (int level = 1; level <= maxLevel; level++) {
-            totalToReach[level] = totalToReach[level - 1] + (long) Math.ceil(base * Math.pow(level, exponent));
-        }
+    private final double base;
+    private final double exponent;
+    private final int bonusLevel;
+    private final List<Long> totalToReach = new ArrayList<>(List.of(0L)); // totalToReach[L] = XP to reach level L, grown on demand
+
+    public SkillCurve(double base, double exponent, int bonusLevel) {
+        this.base = base;
+        this.exponent = exponent;
+        this.bonusLevel = Math.max(1, bonusLevel);
     }
 
-    public int maxLevel() {
-        return maxLevel;
+    /** Level at which bonuses reach full strength. */
+    public int bonusLevel() {
+        return bonusLevel;
     }
 
     public int level(long xp) {
         int level = 0;
-        while (level < maxLevel && xp >= totalToReach[level + 1]) level++;
+        while (level < LEVEL_LIMIT && xp >= start(level + 1)) level++;
         return level;
     }
 
-    /** XP at which this level starts. */
-    public long start(int level) {
-        return totalToReach[Math.min(level, maxLevel)];
+    /** XP at which this level starts (saturates instead of overflowing). */
+    public synchronized long start(int level) {
+        while (totalToReach.size() <= level) {
+            int next = totalToReach.size();
+            long step = (long) Math.ceil(base * Math.pow(next, exponent));
+            long prev = totalToReach.get(next - 1);
+            totalToReach.add(prev > Long.MAX_VALUE - step ? Long.MAX_VALUE : prev + step);
+        }
+        return totalToReach.get(level);
     }
 
-    /** XP at which the next level starts, or the max level's start if maxed. */
+    /** XP at which the next level starts. */
     public long next(int level) {
-        return totalToReach[Math.min(level + 1, maxLevel)];
+        return start(level + 1);
     }
 
-    /** 0.0 at level 0, 1.0 at max level: every skill bonus scales with this. */
+    /** 0.0 at level 0, 1.0 from bonusLevel on: every skill bonus scales with this. */
     public double progress(int level) {
-        return (double) level / maxLevel;
+        return Math.min(1.0, (double) level / bonusLevel);
     }
 }

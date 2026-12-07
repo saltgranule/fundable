@@ -11,6 +11,8 @@ import com.saltgranule.smpcore.economy.EconomyService;
 import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.economy.VaultEconomy;
 import com.saltgranule.smpcore.gui.Menu;
+import com.saltgranule.smpcore.homes.HomeCommands;
+import com.saltgranule.smpcore.homes.HomeStore;
 import com.saltgranule.smpcore.gui.MenuListener;
 import com.saltgranule.smpcore.scoreboard.LeaderboardCommands;
 import com.saltgranule.smpcore.scoreboard.ScoreboardService;
@@ -19,10 +21,13 @@ import com.saltgranule.smpcore.shop.SellService;
 import com.saltgranule.smpcore.shop.ShopCatalog;
 import com.saltgranule.smpcore.shop.ShopCommands;
 import com.saltgranule.smpcore.shop.ShopGui;
+import com.saltgranule.smpcore.shop.WeeklyDeals;
 import com.saltgranule.smpcore.spawners.MobStacks;
 import com.saltgranule.smpcore.spawners.SpawnerItems;
 import com.saltgranule.smpcore.spawners.SpawnerShop;
 import com.saltgranule.smpcore.spawners.SpawnerStacks;
+import com.saltgranule.smpcore.tags.TagService;
+import com.saltgranule.smpcore.tags.TagStore;
 import com.saltgranule.smpcore.trade.TradeEscrow;
 import com.saltgranule.smpcore.trade.TradeService;
 import org.bukkit.entity.Player;
@@ -31,6 +36,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import com.saltgranule.smpcore.warps.WarpCommands;
+import com.saltgranule.smpcore.warps.WarpStore;
 import com.saltgranule.smpcore.skills.PlacedBlocks;
 import com.saltgranule.smpcore.skills.SkillListeners;
 import com.saltgranule.smpcore.skills.SkillService;
@@ -56,6 +63,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private YamlConfiguration skillConfig;
     private SkillStore skillStore;
     private SkillService skills;
+    private HomeStore homes;
+    private WarpStore warps;
+    private TagStore tagStore;
 
     @Override
     public void onEnable() {
@@ -79,8 +89,13 @@ public final class SMPCore extends JavaPlugin implements Listener {
                     new SecureRandom());
             skillConfig = loadWithDefaults("skills.yml");
             skillStore = new SkillStore(db, skillConfig.getLong("max-xp-per-minute"));
+            homes = new HomeStore(db);
+            var wc = getConfig().getConfigurationSection("warps");
+            warps = new WarpStore(db, economy, new WarpStore.Settings(Money.parse(wc.getString("create-fee")), wc.getInt("max-per-player"),
+                    wc.getInt("featured-slots"), Money.parse(wc.getString("featured-price")), (long) (wc.getDouble("featured-days") * 86_400_000)));
+            tagStore = new TagStore(db, economy);
         } catch (SQLException | IllegalArgumentException e) {
-            getLogger().log(Level.SEVERE, "Could not start economy or auction house, disabling SMPCore", e);
+            getLogger().log(Level.SEVERE, "Could not load SMPCore's data or settings, disabling SMPCore", e);
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -91,21 +106,26 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var cfg = getConfig();
         double sellRatio = cfg.getDouble("shop.sell-ratio", 0.35);
         var catalog = ShopCatalog.load(this, cfg.getDouble("shop.craft-markup", 0.05), sellRatio);
+        var deals = new WeeklyDeals(catalog, cfg.getConfigurationSection("shop.weekly-deals"));
+        deals.start(this);
         var sell = new SellService(catalog, economy, new SellPricing(sellRatio,
                 cfg.getDouble("shop.fatigue-scale", 2000) * 100,
                 cfg.getDouble("shop.fatigue-half-life-hours", 6) * 3_600_000,
-                cfg.getDouble("shop.fatigue-floor", 0.10)));
-        var shopGui = new ShopGui(catalog, sell, economy);
+                cfg.getDouble("shop.fatigue-floor", 0.10)), deals);
+        var shopGui = new ShopGui(catalog, sell, economy, deals);
         var shopCommands = new ShopCommands(shopGui, sell);
         for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);
 
-        var scoreboard = new ScoreboardService(this, economy);
+        var tags = new TagService(this, tagStore, loadWithDefaults("tags.yml"));
+        getCommand("tag").setExecutor(tags);
+        var scoreboard = new ScoreboardService(this, economy, tags::name);
         var lbCommands = new LeaderboardCommands(economy, scoreboard);
         for (String name : List.of("leaderboard", "scoreboard")) getCommand(name).setExecutor(lbCommands);
 
         getServer().getPluginManager().registerEvents(this, this); // must run before the scoreboard's join handler
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
         getServer().getPluginManager().registerEvents(scoreboard, this);
+        getServer().getPluginManager().registerEvents(tags, this);
         scoreboard.start();
 
         var ahCommands = new AuctionCommands(auctions, new AuctionGui(auctions, economy));
@@ -139,7 +159,14 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(spawnerStacks, this);
         getServer().getPluginManager().registerEvents(new MobStacks(this, spawnerStacks, spawnerConfig), this);
 
-        for (Player p : getServer().getOnlinePlayers()) economy.join(p.getUniqueId(), p.getName()); // covers /reload
+        var homeCommands = new HomeCommands(homes, getConfig().getInt("homes.max", 5));
+        for (String name : List.of("sethome", "home", "homes", "delhome")) getCommand(name).setExecutor(homeCommands);
+        getCommand("pwarp").setExecutor(new WarpCommands(warps));
+
+        for (Player p : getServer().getOnlinePlayers()) { // covers /reload
+            economy.join(p.getUniqueId(), p.getName());
+            p.playerListName(tags.name(p));
+        }
 
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
             VaultEconomy.register(this, economy);

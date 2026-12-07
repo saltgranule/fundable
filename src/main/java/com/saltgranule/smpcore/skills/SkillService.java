@@ -43,7 +43,7 @@ public final class SkillService implements Listener {
         this.plugin = plugin;
         this.store = store;
         this.cfg = cfg;
-        this.curve = new SkillCurve(cfg.getDouble("curve-base", 20), cfg.getDouble("curve-exponent", 1.5), cfg.getInt("max-level", 100));
+        this.curve = new SkillCurve(cfg.getDouble("curve-base", 20), cfg.getDouble("curve-exponent", 1.5), cfg.getInt("bonus-max-level", 100));
         this.healthKey = new NamespacedKey(plugin, "endurance_health");
     }
 
@@ -97,6 +97,14 @@ public final class SkillService implements Listener {
                     MiniMessage.miniMessage().deserialize("<color:#ffa95e><bold>" + skill.displayName + " " + after),
                     MiniMessage.miniMessage().deserialize("<color:#ffcf9e>Level up! <color:#ececec>/skills to see your bonuses")));
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 1.2f);
+            // any milestone passed by this gain, even if a big gain skipped a level
+            int milestone = cfg.getIntegerList("announce-levels").stream().filter(m -> m > before && m <= after).max(Integer::compare).orElse(0);
+            if (milestone > 0) {
+                plugin.getServer().sendRichMessage("<color:#ffa95e><bold>Skills</bold></color> <color:#ffcf9e><name></color> <color:#ececec>reached <color:#ffa95e><skill> <level></color>!",
+                        Placeholder.unparsed("name", player.getName()),
+                        Placeholder.unparsed("skill", skill.displayName),
+                        Placeholder.unparsed("level", String.valueOf(milestone)));
+            }
             if (skill == Skill.ENDURANCE) applyHealth(player);
         }
     }
@@ -105,7 +113,6 @@ public final class SkillService implements Listener {
     private void showBar(Player player, Skill skill, long added, int level) {
         long into = xp(player, skill) - curve.start(level);
         long span = curve.next(level) - curve.start(level);
-        boolean maxed = level >= curve.maxLevel();
         UUID id = player.getUniqueId();
         if (barSkill.put(id, skill) != skill || !hideAt.containsKey(id)) barTotal.remove(id);
         long total = barTotal.merge(id, added, Long::sum);
@@ -114,8 +121,8 @@ public final class SkillService implements Listener {
                 Placeholder.unparsed("skill", skill.displayName),
                 Placeholder.unparsed("level", String.valueOf(level)),
                 Placeholder.unparsed("added", String.valueOf(total)),
-                Placeholder.unparsed("progress", maxed ? "MAX" : String.format(Locale.US, "%,d/%,d", into, span)));
-        float progress = maxed || span <= 0 ? 1f : Math.max(0f, Math.min(1f, (float) into / span));
+                Placeholder.unparsed("progress", String.format(Locale.US, "%,d/%,d", into, span)));
+        float progress = span <= 0 ? 1f : Math.max(0f, Math.min(1f, (float) into / span));
         BossBar bar = bars.computeIfAbsent(id, k -> BossBar.bossBar(title, progress, BossBar.Color.GREEN, BossBar.Overlay.PROGRESS));
         bar.name(title);
         bar.progress(progress);
@@ -135,12 +142,12 @@ public final class SkillService implements Listener {
         });
     }
 
-    /** Endurance: +1 heart per 25 levels (by default), as an attribute modifier so it stacks with everything else. */
+    /** Endurance: +1 heart per 25 levels (by default) up to the bonus cap, as an attribute modifier so it stacks with everything else. */
     private void applyHealth(Player player) {
         var attribute = player.getAttribute(Attribute.MAX_HEALTH);
         if (attribute == null) return;
         attribute.removeModifier(healthKey);
-        int hearts = level(player, Skill.ENDURANCE) / Math.max(1, cfg.getInt("endurance.levels-per-heart", 25));
+        int hearts = Math.min(level(player, Skill.ENDURANCE), curve.bonusLevel()) / Math.max(1, cfg.getInt("endurance.levels-per-heart", 25));
         if (hearts > 0) attribute.addModifier(new AttributeModifier(healthKey, hearts * 2.0, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ANY));
     }
 

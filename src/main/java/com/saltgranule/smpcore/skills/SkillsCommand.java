@@ -34,9 +34,9 @@ public final class SkillsCommand implements TabExecutor {
             SkillCurve curve = skills.curve();
             long into = skills.xp(player, s) - curve.start(level);
             long span = Math.max(1, curve.next(level) - curve.start(level));
-            boolean maxed = level >= curve.maxLevel();
-            menu.button(SLOTS[i], Icons.named(s.icon, "<color:#ffa95e><bold>" + s.displayName + " <color:#ffcf9e>" + level + "<color:#ececec>/" + curve.maxLevel(),
-                    bar(maxed ? 1 : (double) into / span) + (maxed ? " <color:#ffa95e>MAX" : String.format(Locale.US, " <color:#ececec>%,d/%,d XP", into, span)),
+            menu.button(SLOTS[i], Icons.named(s.icon, "<color:#ffa95e><bold>" + s.displayName + " <color:#ffcf9e>" + level,
+                    bar((double) into / span) + String.format(Locale.US, " <color:#ececec>%,d/%,d XP", into, span)
+                            + (level >= curve.bonusLevel() ? " <color:#ffa95e>(bonuses maxed)" : ""),
                     "",
                     "<color:#ececec>Train: <white>" + s.howToTrain,
                     "<color:#ececec>Bonus now: <color:#ffa95e>" + bonus(player, s)), null);

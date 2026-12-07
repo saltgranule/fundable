@@ -30,7 +30,7 @@ import java.util.logging.Logger;
 /** Item prices (from prices.yml + recipes) and shop categories (from shop.yml). */
 public final class ShopCatalog {
 
-    public record Category(String name, Material icon, List<Material> items) { }
+    public record Category(String id, String name, Material icon, List<Material> items) { }
 
     private final Map<Material, Long> prices;
     private final List<Category> categories;
@@ -92,7 +92,7 @@ public final class ShopCatalog {
                 }
             }
             Material icon = Material.matchMaterial(c.getString("icon", "CHEST"));
-            categories.add(new Category(c.getString("name", id), icon == null ? Material.CHEST : icon, List.copyOf(items)));
+            categories.add(new Category(id, c.getString("name", id), icon == null ? Material.CHEST : icon, List.copyOf(items)));
         }
         log.info("Shop loaded: " + prices.size() + " priced items in " + categories.size() + " categories");
         return new ShopCatalog(prices, categories);

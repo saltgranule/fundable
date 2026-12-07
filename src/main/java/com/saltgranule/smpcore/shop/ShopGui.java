@@ -12,6 +12,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -25,9 +26,11 @@ public final class ShopGui {
     private final ShopCatalog catalog;
     private final SellService sell;
     private final EconomyService economy;
+    private final WeeklyDeals deals;
     private Consumer<Player> spawnerMenu;
 
-    public ShopGui(ShopCatalog catalog, SellService sell, EconomyService economy) {
+    public ShopGui(ShopCatalog catalog, SellService sell, EconomyService economy, WeeklyDeals deals) {
+        this.deals = deals;
         this.catalog = catalog;
         this.sell = sell;
         this.economy = economy;
@@ -41,6 +44,9 @@ public final class ShopGui {
             menu.button(CATEGORY_SLOTS[i], Icons.named(c.icon(), c.name(), "<color:#ececec>" + c.items().size() + " items", "", "<color:#ffcf9e>Click to browse"),
                     p -> openCategory(p, c, 0));
         }
+        menu.button(4, Icons.named(Material.CLOCK, "<color:#ffa95e><bold>Weekly deals",
+                "<color:#ececec>" + deals.deals().size() + " items sell for up to <color:#ffa95e>" + deals.maxPercent() + "<color:#ececec> more this week",
+                "<color:#b5b5b5>New deals in " + deals.daysLeft() + " Minecraft day(s)", "", "<color:#ffcf9e>Click to view"), this::openDeals);
         menu.button(49, balanceIcon(player), null);
         if (spawnerMenu != null) menu.button(40, Icons.named(Material.SPAWNER, "<color:#ffa95e>Spawners", "<color:#ececec>Stack them for bigger farms", "", "<color:#ffcf9e>Click to browse"), spawnerMenu);
         menu.open(player);
@@ -64,6 +70,19 @@ public final class ShopGui {
         if (page > 0) menu.button(48, Icons.named(Material.PAPER, "<color:#ffcf9e>Previous page"), p -> openCategory(p, category, page - 1));
         menu.button(49, balanceIcon(player), null);
         if (page + 1 < pages) menu.button(50, Icons.named(Material.PAPER, "<color:#ffcf9e>Next page"), p -> openCategory(p, category, page + 1));
+        menu.open(player);
+    }
+
+    private void openDeals(Player player) {
+        Menu menu = new Menu(3, "Weekly deals");
+        List<Material> items = deals.deals();
+        Category all = new Category("deals", "Weekly deals", Material.CLOCK, items);
+        for (int i = 0; i < items.size() && i < 9; i++) {
+            Material m = items.get(i);
+            menu.button(9 + i, priceIcon(player, m, 1, "<color:#ffcf9e>Click to choose amount"), p -> openAmounts(p, all, 0, m));
+        }
+        menu.button(18, Icons.named(Material.ARROW, "<color:#ffcf9e>Back to categories"), this::openMain);
+        menu.button(22, balanceIcon(player), null);
         menu.open(player);
     }
 
@@ -103,12 +122,14 @@ public final class ShopGui {
     private ItemStack priceIcon(Player player, Material material, int amount, String action) {
         long unit = catalog.price(material);
         int percent = (int) Math.round(sell.multiplier(player.getUniqueId(), material) * 100);
-        return Icons.withLore(material, amount,
+        List<String> lore = new ArrayList<>(List.of(
                 "<color:#ececec>Buy: <color:#ffa95e>" + Money.format(unit * amount),
                 "<color:#ececec>Sell: <color:#ffa95e>" + Money.format(sell.unitPrice(player.getUniqueId(), material) * amount)
-                        + (percent < 100 ? " <color:#ff6e6e>(" + percent + "% - sold a lot recently)" : ""),
-                "",
-                action);
+                        + (percent < 100 ? " <color:#ff6e6e>(" + percent + "% - sold a lot recently)" : "")));
+        if (deals.multiplier(material) > 1) lore.add("<color:#ffa95e><bold>Weekly deal: " + deals.percent(material) + " sell price");
+        lore.add("");
+        lore.add(action);
+        return Icons.withLore(material, amount, lore.toArray(String[]::new));
     }
 
     private ItemStack balanceIcon(Player player) {

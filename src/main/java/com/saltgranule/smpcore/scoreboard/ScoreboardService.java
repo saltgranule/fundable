@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** Right-side sidebar (name, money, biome, rank) and the tab list header/footer. Lines are edited in place (no flicker). */
@@ -37,6 +38,7 @@ public final class ScoreboardService implements Listener {
     private final JavaPlugin plugin;
     private final EconomyService economy;
     private final NamespacedKey hiddenKey;
+    private final Function<Player, Component> names; // the player's name with their /tag style
     private final TagResolver server;
     private final Component title;
     private final List<String> lines;
@@ -44,8 +46,9 @@ public final class ScoreboardService implements Listener {
     private final String tabFooter;
     private Map<UUID, Integer> ranks = Map.of();
 
-    public ScoreboardService(JavaPlugin plugin, EconomyService economy) {
+    public ScoreboardService(JavaPlugin plugin, EconomyService economy, Function<Player, Component> names) {
         this.plugin = plugin;
+        this.names = names;
         this.economy = economy;
         this.hiddenKey = new NamespacedKey(plugin, "scoreboard_hidden");
         var cfg = plugin.getConfig();
@@ -100,7 +103,7 @@ public final class ScoreboardService implements Listener {
         Key biome = player.getWorld().getBiome(player.getLocation()).key();
         int rank = rank(player.getUniqueId());
         TagResolver placeholders = TagResolver.resolver(server,
-                Placeholder.unparsed("name", player.getName()),
+                Placeholder.component("name", names.apply(player)),
                 Placeholder.unparsed("money", Money.format(economy.balance(player.getUniqueId()))),
                 Placeholder.component("biome", biomeName(biome)),
                 Placeholder.unparsed("rank", rank == 0 ? "-" : String.valueOf(rank)));

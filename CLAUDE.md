@@ -38,3 +38,4 @@ The full design is in [PLAN.md](PLAN.md). Build in the phase order listed there,
 ## Git
 - Remote: https://github.com/saltgranule/fundable
 - Small, focused commits with a clear message.
+- Always commit and push to `main` once a change builds and its tests pass. Don't ask first, and don't leave finished work uncommitted. If a git command fails, retry it before ending the turn and tell the user exactly what isn't committed.

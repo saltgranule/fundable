@@ -50,6 +50,27 @@ commands:
     usage: /sb
     aliases: [sb]
 
+  sethome:
+    description: Save a home where you stand.
+    usage: /sethome [name]
+  home:
+    description: Teleport to a home.
+    usage: /home [name]
+  homes:
+    description: List your homes.
+    usage: /homes
+  delhome:
+    description: Delete a home.
+    usage: /delhome [name]
+  pwarp:
+    description: Player warps.
+    usage: /pwarp [name] | create <name> | delete <name> | feature <name>
+    aliases: [pwarps, warps]
+  tag:
+    description: Design, buy and wear name tags.
+    usage: /tag
+    aliases: [tags]
+
 permissions:
   smpcore.admin:
     description: Use /eco.

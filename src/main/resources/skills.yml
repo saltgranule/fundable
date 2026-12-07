@@ -1,8 +1,11 @@
-# Skills: levels 0 to max-level. XP needed for level L = curve-base × L^curve-exponent.
+# Skills: levels start at 0 and never stop. XP needed for level L = curve-base × L^curve-exponent.
 # Per-action XP is tuned so active play earns ~150-250 XP/min in every skill. At that pace
 # level 10 takes ~15 min, level 25 ~2 h, level 50 ~12 h and level 100 (~800,000 XP) ~60 h per skill.
-# Every "max-..." bonus is the value at max level; it grows evenly from 0 at level 0.
-max-level: 100
+# Every "max-..." bonus is the value at bonus-max-level; it grows evenly from 0 at level 0.
+# Bonuses grow until this level, then stay at their max; levels keep going for bragging rights.
+bonus-max-level: 100
+# Reaching one of these levels in any skill is announced in chat.
+announce-levels: [10, 25, 50, 75, 100, 150, 200]
 curve-base: 20
 curve-exponent: 1.5
 

@@ -1,0 +1,28 @@
+# /tag: players design a style for their name and buy it as a name tag item (tradeable).
+# Icon, bold and gradient are each optional. Every copy costs the full price.
+# Tags show on the scoreboard and in the tab list.
+price: 25000
+
+# Icons shown before the name. Keys are stored with each tag, so rename keys carefully.
+icons:
+  star: "★"
+  heart: "♥"
+  sun: "☀"
+  moon: "☾"
+  swords: "⚔"
+  diamond: "♦"
+  bolt: "⚡"
+  note: "♪"
+  clover: "☘"
+  crown: "♛"
+
+# Name gradients, "from:to".
+gradients:
+  sunset: "#ffa95e:#ff6e6e"
+  peach: "#ffcf9e:#ffa95e"
+  mint: "#6fdc8c:#b8f0c8"
+  ocean: "#8ad1ff:#6f8cff"
+  lavender: "#c9b0ff:#ffb0e0"
+  gold: "#ffe08a:#ffa95e"
+  ember: "#ff6e6e:#ffcf9e"
+  frost: "#ffffff:#8ad1ff"

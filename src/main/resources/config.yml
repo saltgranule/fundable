@@ -14,6 +14,27 @@ shop:
   fatigue-half-life-hours: 6
   # ...and the price never drops below this share.
   fatigue-floor: 0.10
+  # Every 7 Minecraft days, this many items from these shop categories sell for more,
+  # each with its own random bonus between min-bonus and max-bonus (0.17 = +17%).
+  # Only categories worth gathering, so a deal is worth chasing.
+  weekly-deals:
+    count: 5
+    min-bonus: 0.17
+    max-bonus: 0.47
+    categories: [ores, farming, mobs, nether, ocean, end, wood]
+
+homes:
+  # Homes per player (/sethome, /home, /homes, /delhome).
+  max: 5
+
+# Player warps (/pwarp). Creating one takes a normal spot in the list; owners can also
+# buy a featured spot at the top for a while.
+warps:
+  create-fee: 500
+  max-per-player: 2
+  featured-slots: 7
+  featured-price: 10000
+  featured-days: 7
 
 # Shown on the scoreboard and tab list as <server> and <ip>.
 server:

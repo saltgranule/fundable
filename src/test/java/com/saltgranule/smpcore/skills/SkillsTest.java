@@ -21,8 +21,9 @@ class SkillsTest {
         assertEquals(0, curve.level(19));
         assertEquals(1, curve.level(20));                  // ceil(20 × 1^1.5)
         assertEquals(2, curve.level(20 + 57));             // + ceil(20 × 2^1.5) = 57
-        assertEquals(100, curve.level(Long.MAX_VALUE));     // capped
-        assertEquals(curve.start(100), curve.next(100));
+        assertTrue(curve.level(Long.MAX_VALUE) > 100);       // levels never stop
+        assertEquals(1.0, curve.progress(500));              // but bonuses do
+        assertEquals(curve.start(101), curve.next(100));
         assertTrue(curve.start(100) > 700_000 && curve.start(100) < 900_000, "max level takes a long grind: " + curve.start(100));
         assertEquals(0.5, curve.progress(50));
     }
