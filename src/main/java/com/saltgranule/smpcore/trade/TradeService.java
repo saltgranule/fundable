@@ -85,9 +85,10 @@ public final class TradeService implements TabExecutor, Listener {
         }
         requests.computeIfAbsent(to.getUniqueId(), k -> new HashMap<>()).put(from.getUniqueId(), System.currentTimeMillis() + requestTimeoutMs);
         from.sendRichMessage("<gray>Trade request sent to <white><name></white>.", Placeholder.unparsed("name", to.getName()));
+        // Placeholders aren't filled inside click commands, so the name goes in directly (player names can't contain ' or <).
         to.sendRichMessage("<yellow><name> wants to trade. "
-                        + "<green><bold><click:run_command:'/trade accept <name>'><hover:show_text:'Accept'>[Accept]</hover></click></bold></green> "
-                        + "<red><bold><click:run_command:'/trade deny <name>'><hover:show_text:'Deny'>[Deny]</hover></click></bold></red>",
+                        + "<green><bold><click:run_command:'/trade accept " + from.getName() + "'><hover:show_text:'Accept'>[Accept]</hover></click></bold></green> "
+                        + "<red><bold><click:run_command:'/trade deny " + from.getName() + "'><hover:show_text:'Deny'>[Deny]</hover></click></bold></red>",
                 Placeholder.unparsed("name", from.getName()));
     }
 
