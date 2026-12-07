@@ -1,7 +1,9 @@
-# /tag: players design a style for their name and buy it as a name tag item (tradeable).
-# Icon, bold and gradient are each optional. Every copy costs the full price.
-# Tags show on the scoreboard and in the tab list.
+# /tag: players design a tag and buy it as a name tag item (tradeable).
+# Name, icon, bold and gradient are each optional. A named tag shows as "[name] player".
+# Every copy costs the full price. Tags show in chat, on the scoreboard and in the tab list.
 price: 25000
+# Changing the tag you're wearing (/tag > Edit your tag).
+edit-price: 5000
 
 # Icons shown before the name. Keys are stored with each tag, so rename keys carefully.
 icons:
@@ -16,7 +18,7 @@ icons:
   clover: "☘"
   crown: "♛"
 
-# Name gradients, "from:to".
+# Gradients, "from:to" or more stops "a:b:c". Underscores show as spaces.
 gradients:
   sunset: "#ffa95e:#ff6e6e"
   peach: "#ffcf9e:#ffa95e"
@@ -26,3 +28,24 @@ gradients:
   gold: "#ffe08a:#ffa95e"
   ember: "#ff6e6e:#ffcf9e"
   frost: "#ffffff:#8ad1ff"
+  # pastel
+  cotton_candy: "#ffb0e0:#8ad1ff"
+  blush: "#ffc4c4:#ffe0ec"
+  seafoam: "#9ff5d6:#8ad1ff"
+  lilac: "#e0c4ff:#c4d4ff"
+  # warm
+  honey: "#ffe08a:#ffb347"
+  rose_gold: "#f7c6b0:#e8a0a0"
+  autumn: "#ffd08a:#ff9a5e:#d9643a"
+  lava: "#ff4e3a:#ffb347"
+  # cold
+  glacier: "#e0f7ff:#7fb8ff"
+  arctic: "#ffffff:#b0e8ff:#8ab0ff"
+  deep_sea: "#5fc8ff:#3f6fe0"
+  midnight: "#9a8dff:#5a5fd0"
+  # vibrant
+  neon: "#39ff88:#00e5ff"
+  electric: "#00e5ff:#b84dff"
+  flamingo: "#ff5fa2:#ffb36b"
+  toxic: "#c6ff3a:#39ff88"
+  rainbow: "#ff6e6e:#ffcf6e:#6fdc8c:#6ec8ff:#c66eff"

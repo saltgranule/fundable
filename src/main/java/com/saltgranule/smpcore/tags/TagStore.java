@@ -15,8 +15,8 @@ import java.util.UUID;
  */
 public final class TagStore {
 
-    /** icon and gradient are config keys, or null for none. */
-    public record Style(String icon, boolean bold, String gradient) { }
+    /** name is the player-chosen label shown as "[name] player"; icon and gradient are config keys. Each may be null. */
+    public record Style(String name, String icon, boolean bold, String gradient) { }
 
     private final Database db;
     private final EconomyService economy;
@@ -28,8 +28,13 @@ public final class TagStore {
         db.runNow(conn -> {
             try (var st = conn.createStatement()) {
                 st.execute("CREATE TABLE IF NOT EXISTS worn_tags (owner TEXT PRIMARY KEY, icon TEXT, bold INTEGER NOT NULL, gradient TEXT)");
-                try (var rs = st.executeQuery("SELECT owner, icon, bold, gradient FROM worn_tags")) {
-                    while (rs.next()) worn.put(UUID.fromString(rs.getString(1)), new Style(rs.getString(2), rs.getBoolean(3), rs.getString(4)));
+                boolean hasName = false; // tables from before tag names need the column added
+                try (var rs = st.executeQuery("PRAGMA table_info(worn_tags)")) {
+                    while (rs.next()) hasName |= rs.getString("name").equals("name");
+                }
+                if (!hasName) st.execute("ALTER TABLE worn_tags ADD COLUMN name TEXT");
+                try (var rs = st.executeQuery("SELECT owner, name, icon, bold, gradient FROM worn_tags")) {
+                    while (rs.next()) worn.put(UUID.fromString(rs.getString(1)), new Style(rs.getString(2), rs.getString(3), rs.getBoolean(4), rs.getString(5)));
                 }
             }
         });
@@ -45,16 +50,24 @@ public final class TagStore {
         return worn.get(owner);
     }
 
+    /** Changes the worn tag, only if it is still {@code from} (it may have been swapped while the editor was open) and the fee is paid. */
+    public synchronized boolean restyle(UUID owner, Style from, Style to, long price) {
+        if (!from.equals(worn.get(owner)) || !(price <= 0 || economy.withdraw(owner, price, "/tag edit " + from + " -> " + to))) return false;
+        wear(owner, to);
+        return true;
+    }
+
     /** Puts a tag on (null takes it off). Returns the tag that was on before, which the caller hands back as an item. */
     public synchronized Style wear(UUID owner, Style style) {
         Style before = style == null ? worn.remove(owner) : worn.put(owner, style);
         db.write(conn -> {
-            try (var ps = conn.prepareStatement(style == null ? "DELETE FROM worn_tags WHERE owner = ?" : "INSERT OR REPLACE INTO worn_tags VALUES (?, ?, ?, ?)")) {
+            try (var ps = conn.prepareStatement(style == null ? "DELETE FROM worn_tags WHERE owner = ?" : "INSERT OR REPLACE INTO worn_tags (owner, icon, bold, gradient, name) VALUES (?, ?, ?, ?, ?)")) {
                 ps.setString(1, owner.toString());
                 if (style != null) {
                     ps.setString(2, style.icon());
                     ps.setBoolean(3, style.bold());
                     ps.setString(4, style.gradient());
+                    ps.setString(5, style.name());
                 }
                 ps.executeUpdate();
             }

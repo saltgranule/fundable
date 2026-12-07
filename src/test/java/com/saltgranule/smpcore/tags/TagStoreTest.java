@@ -27,8 +27,8 @@ class TagStoreTest {
         var eco = new EconomyService(db, 250_00);
         eco.join(a, "a");
         var store = new TagStore(db, eco);
-        var star = new Style("star", true, null);
-        var sunset = new Style(null, false, "sunset");
+        var star = new Style("Rich", "star", true, null);
+        var sunset = new Style(null, null, false, "sunset");
 
         assertTrue(store.buy(a, star, 100_00));
         assertTrue(store.buy(a, star, 100_00), "the same style can be bought again");
@@ -37,12 +37,19 @@ class TagStoreTest {
 
         assertNull(store.wear(a, star));
         assertEquals(star, store.wear(a, sunset), "the old tag comes back to be returned as an item");
+
+        var edited = new Style("Ocean", null, false, "ocean");
+        assertFalse(store.restyle(a, star, edited, 10_00), "editing a tag that was swapped out does nothing");
+        assertTrue(store.restyle(a, sunset, edited, 10_00));
+        assertEquals(40_00, eco.balance(a));
+        assertFalse(store.restyle(a, edited, sunset, 100_00), "can't afford the edit");
+        assertEquals(edited, store.worn(a));
         db.close();
 
         Database reopened = open();
         var after = new TagStore(reopened, new EconomyService(reopened, 0));
-        assertEquals(sunset, after.worn(a));
-        assertEquals(sunset, after.wear(a, null));
+        assertEquals(edited, after.worn(a));
+        assertEquals(edited, after.wear(a, null));
         assertNull(after.worn(a));
         reopened.close();
     }
