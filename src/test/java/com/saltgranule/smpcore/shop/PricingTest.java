@@ -1,7 +1,6 @@
 package com.saltgranule.smpcore.shop;
 
 import com.saltgranule.smpcore.shop.PriceCalculator.Recipe;
-import com.saltgranule.smpcore.shop.SellPricing.Fatigue;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -11,8 +10,6 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PricingTest {
-
-    static final long HOUR = 3_600_000;
 
     @Test
     void craftedItemsUseCheapestRecipePlusMarkupAndSurviveCycles() {
@@ -46,23 +43,6 @@ class PricingTest {
         List<String> warnings = new ArrayList<>();
         PriceCalculator.compute(Map.of("STRING", 10L, "WHITE_WOOL", 1000L), recipes, 0.05, 0.35, warnings::add);
         assertEquals(1, warnings.size());
-    }
-
-    @Test
-    void sellingDiminishesAndRecovers() {
-        var pricing = new SellPricing(0.35, 2000_00, 6 * HOUR, 0.10);
-        long buy = 100; // $1
-
-        var first = pricing.quote(buy, 1, Fatigue.NONE, 0);
-        assertEquals(35, first.cents());                                        // 35% of buy with no fatigue
-
-        var bulk = pricing.quote(buy, 20_000, Fatigue.NONE, 0);
-        assertTrue(bulk.cents() < 20_000 * 35 / 2, "bulk selling one item pays much less");
-        assertEquals(1 / 4.5, pricing.multiplier(bulk.after(), 0), 1e-9);      // $7,000 sold against a $2,000 scale
-        assertEquals(0.10, pricing.multiplier(pricing.quote(buy, 100_000, Fatigue.NONE, 0).after(), 0), 1e-9); // floor
-
-        double later = pricing.multiplier(bulk.after(), 48 * HOUR);
-        assertTrue(later > 0.9, "fatigue fades after 8 half-lives, was " + later);
     }
 
     static List<List<String>> nine(String m) { return java.util.Collections.nCopies(9, List.of(m)); }

@@ -45,6 +45,11 @@ public final class ShopCatalog {
         return prices.get(material);
     }
 
+    /** Every item with a price, including sell-only ones. */
+    public java.util.Set<Material> priced() {
+        return prices.keySet();
+    }
+
     public List<Category> categories() {
         return categories;
     }

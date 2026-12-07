@@ -11,6 +11,8 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -88,18 +90,30 @@ public final class SellMenu extends Menu {
     }
 
     private void refresh(Player player) {
-        var preview = sell.preview(player.getUniqueId(), getInventory(), 0, LAST_ITEM_SLOT);
-        button(SELL_SLOT, Icons.named(Material.EMERALD, "<color:#6fdc8c><bold>Sell",
+        var preview = sell.preview(getInventory(), 0, LAST_ITEM_SLOT);
+        List<String> lore = new ArrayList<>(List.of(
                 "<color:#ececec>Sellable items: <white>" + preview.items(),
-                "<color:#ececec>You get: <color:#ffa95e>" + Money.format(preview.cents()),
-                "",
-                "<color:#b5b5b5>Unsellable items are returned on close."), null);
-        var everything = sell.preview(player.getUniqueId(), player.getInventory(), 0, 35);
-        button(SELL_ALL_SLOT, Icons.named(Material.HOPPER, "<color:#ffa95e><bold>Sell all",
+                "<color:#ececec>You get: <color:#ffa95e>" + Money.format(preview.cents())));
+        if (!preview.lines().isEmpty()) {
+            lore.add("");
+            lore.addAll(SellService.describe(preview, 8));
+        }
+        lore.add("");
+        lore.add("<color:#b5b5b5>Prices are shared: selling a lot of one");
+        lore.add("<color:#b5b5b5>item lowers it for everyone for a while.");
+        lore.add("<color:#b5b5b5>Unsellable items are returned on close.");
+        button(SELL_SLOT, Icons.named(Material.EMERALD, "<color:#6fdc8c><bold>Sell", lore.toArray(String[]::new)), null);
+        var everything = sell.preview(player.getInventory(), 0, 35);
+        List<String> allLore = new ArrayList<>(List.of(
                 "<color:#ececec>Sells the items above and every",
                 "<color:#ececec>sellable item in your inventory.",
-                "<color:#ececec>Inventory: <white>" + everything.items() + " items <color:#ffa95e>" + Money.format(everything.cents()),
-                "",
-                "<color:#b5b5b5>Armor and offhand are never sold."), null);
+                "<color:#ececec>Inventory: <white>" + everything.items() + " items <color:#ffa95e>" + Money.format(everything.cents())));
+        if (!everything.lines().isEmpty()) {
+            allLore.add("");
+            allLore.addAll(SellService.describe(everything, 8));
+        }
+        allLore.add("");
+        allLore.add("<color:#b5b5b5>Armor and offhand are never sold.");
+        button(SELL_ALL_SLOT, Icons.named(Material.HOPPER, "<color:#ffa95e><bold>Sell all", allLore.toArray(String[]::new)), null);
     }
 }

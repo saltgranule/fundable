@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
-/** /shop and /sell [hand|all]. */
+/** /shop [category] and /sell [hand|all]. */
 public final class ShopCommands implements TabExecutor {
 
     private final ShopGui shop;
@@ -25,7 +25,8 @@ public final class ShopCommands implements TabExecutor {
             return true;
         }
         if (command.getName().equals("shop")) {
-            shop.openMain(player);
+            if (args.length == 0) shop.openMain(player);
+            else shop.open(player, args[0]);
             return true;
         }
         var inv = player.getInventory();
@@ -40,6 +41,8 @@ public final class ShopCommands implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        return command.getName().equals("sell") && args.length == 1 ? List.of("hand", "all") : List.of();
+        if (args.length != 1) return List.of();
+        List<String> options = command.getName().equals("sell") ? List.of("hand", "all") : shop.categoryIds();
+        return options.stream().filter(o -> o.startsWith(args[0].toLowerCase())).toList();
     }
 }

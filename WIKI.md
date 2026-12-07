@@ -24,7 +24,7 @@ You start with **$500**.
 | `/balance [player]` (`/bal`, `/money`) | Your balance, or someone else's |
 | `/pay <player> <amount>` | Send money |
 | `/baltop [page]`, `/lb` | Richest players |
-| `/shop` | Buy items and spawners |
+| `/shop [category]` | Buy items and spawners; `/shop 3` or `/shop <name>` jumps to a category |
 | `/sell` | Sell menu (has a **Sell all** button) |
 | `/sell hand` | Sell the stack in your hand |
 | `/sell all` | Sell everything sellable in your inventory (never armour or offhand) |
@@ -61,14 +61,21 @@ Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** bu
 ## Shop and selling
 
 - `/shop` sells blocks, materials, food, mob drops, tools and more across 21 categories, plus mob spawners.
-- Anything with a shop price can be sold back for **35%** of its buy price.
-- **Diminishing returns:** selling a lot of one item lowers its price for you for a while. The penalty fades over a few hours, and the price never drops below 10%. Spread your selling across different items for the best money.
+- Anything with a shop price can be sold back. At a normal market price that's **35%** of its buy price.
+- **The market:** sell prices are shared by the whole server and move.
+  - Selling lowers an item's price for everyone: every $500 sold knocks about 10% off, down to half price at worst.
+  - Lowered prices recover over a few hours (half way back every 6 hours).
+  - Even untouched items drift up or down by up to 25% every few hours, so it pays to check what's high.
+  - Buy prices never change.
+- **Most sold** (in `/shop`) shows the top 10 items by money paid out over the last 48 hours.
+- **Trending** shows the 5 items selling highest and lowest right now.
+- Every item shows its live sell price with the change, like **+12%** or **-31%**. The `/sell` menu shows what each item will pay before you confirm, and after selling you can hover the chat message for the breakdown.
 - Crafted items are priced from their ingredients, so crafting before selling is never a loss or a big win. It just saves you the trouble.
 - Ores sell but aren't in the shop to buy.
 
 ### Weekly deals
 
-Every 7 Minecraft days, **5 items** from the gathering categories (ores, farming, mobs, nether, ocean, end, wood) get a random **+17% to +47%** sell bonus. They're listed in `/shop`, and the whole server is told when a new week starts.
+Every 7 Minecraft days, **5 items** from the gathering categories (ores, farming, mobs, nether, ocean, end, wood) get a random **+17% to +47%** sell bonus on top of the market price. They're listed in `/shop`, and the whole server is told when a new week starts.
 
 ---
 

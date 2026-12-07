@@ -19,7 +19,8 @@ import com.saltgranule.smpcore.homes.HomeStore;
 import com.saltgranule.smpcore.gui.MenuListener;
 import com.saltgranule.smpcore.scoreboard.LeaderboardCommands;
 import com.saltgranule.smpcore.scoreboard.ScoreboardService;
-import com.saltgranule.smpcore.shop.SellPricing;
+import com.saltgranule.smpcore.shop.Market;
+import com.saltgranule.smpcore.shop.MarketPricing;
 import com.saltgranule.smpcore.shop.SellService;
 import com.saltgranule.smpcore.shop.ShopCatalog;
 import com.saltgranule.smpcore.shop.ShopCommands;
@@ -71,6 +72,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private WarpStore warps;
     private TagStore tagStore;
     private QuestStore questStore;
+    private Market market;
     private QuestService quests;
 
     @Override
@@ -111,6 +113,10 @@ public final class SMPCore extends JavaPlugin implements Listener {
                     wc.getInt("featured-slots"), Money.parse(wc.getString("featured-price")), (long) (wc.getDouble("featured-days") * 86_400_000)));
             tagStore = new TagStore(db, economy);
             questStore = new QuestStore(db, GameWeek.current());
+            var mc = getConfig().getConfigurationSection("shop.market");
+            market = new Market(db, new MarketPricing(getConfig().getDouble("shop.sell-ratio", 0.35),
+                    Money.parse(mc.getString("impact")), mc.getDouble("recovery-half-life-hours") * 3_600_000, mc.getDouble("min"),
+                    mc.getDouble("drift"), (long) (mc.getDouble("drift-hours") * 3_600_000)), mc.getLong("stats-hours"), System.currentTimeMillis());
         } catch (SQLException | IllegalArgumentException e) {
             getLogger().log(Level.SEVERE, "Could not load SMPCore's data or settings, disabling SMPCore", e);
             getServer().getPluginManager().disablePlugin(this);
@@ -125,11 +131,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var catalog = ShopCatalog.load(this, cfg.getDouble("shop.craft-markup", 0.05), sellRatio);
         var deals = new WeeklyDeals(catalog, cfg.getConfigurationSection("shop.weekly-deals"));
         deals.start(this);
-        var sell = new SellService(catalog, economy, new SellPricing(sellRatio,
-                cfg.getDouble("shop.fatigue-scale", 2000) * 100,
-                cfg.getDouble("shop.fatigue-half-life-hours", 6) * 3_600_000,
-                cfg.getDouble("shop.fatigue-floor", 0.10)), deals);
-        var shopGui = new ShopGui(catalog, sell, economy, deals);
+        var sell = new SellService(catalog, economy, market, deals);
+        var shopGui = new ShopGui(catalog, sell, economy, deals, cfg.getLong("shop.market.stats-hours"));
         var shopCommands = new ShopCommands(shopGui, sell);
         for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);
 

@@ -3,17 +3,25 @@ economy:
   starting-balance: 500
 
 shop:
-  # Selling pays this share of the buy price (before diminishing returns).
+  # Selling pays this share of the buy price at a normal market price.
   sell-ratio: 0.35
   # Crafted items cost their ingredients plus this share.
   craft-markup: 0.05
-  # Diminishing returns on /sell, per player, per item:
-  # after selling this many dollars' worth of one item, it sells for half...
-  fatigue-scale: 2000
-  # ...that penalty halves every this many hours...
-  fatigue-half-life-hours: 6
-  # ...and the price never drops below this share.
-  fatigue-floor: 0.10
+  # Sell prices are shared by everyone and move with the market. Buy prices never move.
+  market:
+    # Selling this many dollars of one item (all players together) lowers its sell price by 100%,
+    # so a tenth of it lowers it by 10%. Each item in a sale is priced after the drop the ones before it caused.
+    impact: 5000
+    # Lowest sell price, as a share of normal.
+    min: 0.5
+    # A lowered price recovers half way back every this many hours.
+    recovery-half-life-hours: 6
+    # Where prices settle wanders randomly within +/- this share, changing every drift-hours.
+    # Keep 0.35 x (1 + drift) x (1 + the biggest weekly deal) under 1, so buying to resell never pays.
+    drift: 0.25
+    drift-hours: 6
+    # "Most sold" in /shop covers this many hours.
+    stats-hours: 48
   # Every 7 Minecraft days, this many items from these shop categories sell for more,
   # each with its own random bonus between min-bonus and max-bonus (0.17 = +17%).
   # Only categories worth gathering, so a deal is worth chasing.
