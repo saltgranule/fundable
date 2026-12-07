@@ -177,7 +177,7 @@ public final class SkillListeners implements Listener {
         for (var find : rareFinds.entrySet()) {
             if (ThreadLocalRandom.current().nextDouble() < find.getValue() * scale) {
                 block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), ItemStack.of(find.getKey()));
-                player.sendRichMessage("<color:#a8dcff>Excavation: you dug up something rare!");
+                player.sendRichMessage("<color:#ffa95e>Excavation: you dug up something rare!");
                 return;
             }
         }
@@ -210,7 +210,7 @@ public final class SkillListeners implements Listener {
         if (!(event.getEntity() instanceof Player player) || event.getCause() != EntityDamageEvent.DamageCause.FALL) return;
         if (ThreadLocalRandom.current().nextDouble() < skills.scaled(player, Skill.ACROBATICS, "max-roll-chance")) {
             event.setCancelled(true);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("You rolled! No fall damage.", net.kyori.adventure.text.format.TextColor.color(0xA8DCFF)));
+            player.sendActionBar(net.kyori.adventure.text.Component.text("You rolled! No fall damage.", net.kyori.adventure.text.format.TextColor.color(0xFFA95E)));
             return;
         }
         event.setDamage(event.getDamage() * (1 - skills.scaled(player, Skill.ACROBATICS, "max-reduction")));

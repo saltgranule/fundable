@@ -41,7 +41,7 @@ public final class CoinflipCommands implements TabExecutor {
         plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
             for (Flip f : table.expire(System.currentTimeMillis())) {
                 Player p = Bukkit.getPlayer(f.creator());
-                if (p != null) p.sendRichMessage("<color:#ffe6a0>Nobody took your <amount> coinflip, so it was refunded.",
+                if (p != null) p.sendRichMessage("<color:#ffcf9e>Nobody took your <amount> coinflip, so it was refunded.",
                         Placeholder.unparsed("amount", Money.format(f.amount())));
             }
         }, 1200, 1200);
@@ -50,7 +50,7 @@ public final class CoinflipCommands implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendRichMessage("<color:#ff9eb1>Only players can coinflip.");
+            sender.sendRichMessage("<color:#ff6e6e>Only players can coinflip.");
             return true;
         }
         if (args.length == 0) {
@@ -58,7 +58,7 @@ public final class CoinflipCommands implements TabExecutor {
         } else if (args[0].equalsIgnoreCase("cancel")) {
             List<Flip> mine = table.open().stream().filter(f -> f.creator().equals(player.getUniqueId())).toList();
             mine.forEach(f -> table.cancel(player.getUniqueId(), f.id()));
-            player.sendRichMessage(mine.isEmpty() ? "<color:#ff9eb1>You have no open coinflips." : "<color:#cbc3e3>Cancelled and refunded " + mine.size() + " coinflip(s).");
+            player.sendRichMessage(mine.isEmpty() ? "<color:#ff6e6e>You have no open coinflips." : "<color:#ececec>Cancelled and refunded " + mine.size() + " coinflip(s).");
         } else {
             create(player, args[0]);
         }
@@ -70,29 +70,29 @@ public final class CoinflipCommands implements TabExecutor {
         try {
             amount = Money.parse(input);
         } catch (IllegalArgumentException e) {
-            player.sendRichMessage("<color:#ff9eb1>Usage: /coinflip <amount> | /coinflip | /coinflip cancel");
+            player.sendRichMessage("<color:#ff6e6e>Usage: /coinflip <amount> | /coinflip | /coinflip cancel");
             return;
         }
         try {
             table.create(player.getUniqueId(), player.getName(), amount, System.currentTimeMillis());
         } catch (CoinflipException e) {
-            player.sendRichMessage("<color:#ff9eb1><reason>", Placeholder.unparsed("reason", e.getMessage()));
+            player.sendRichMessage("<color:#ff6e6e><reason>", Placeholder.unparsed("reason", e.getMessage()));
             return;
         }
-        Bukkit.getServer().sendRichMessage("<color:#ffc8a2><bold>Coinflip</bold></color> <color:#ffe6a0><name></color> <color:#cbc3e3>bet <color:#ffc8a2><amount></color>. <white><click:run_command:'/coinflip'><hover:show_text:'Open coinflips'>[Take them on]</hover></click>",
+        Bukkit.getServer().sendRichMessage("<color:#ffa95e><bold>Coinflip</bold></color> <color:#ffcf9e><name></color> <color:#ececec>bet <color:#ffa95e><amount></color>. <white><click:run_command:'/coinflip'><hover:show_text:'Open coinflips'>[Take them on]</hover></click>",
                 Placeholder.unparsed("name", player.getName()), Placeholder.unparsed("amount", Money.format(amount)));
     }
 
     private void openList(Player player) {
-        Menu menu = new Menu(6, "<color:#9a92b5>Coinflips");
+        Menu menu = new Menu(6, "<color:#b5b5b5>Coinflips");
         List<Flip> flips = table.open();
         for (int i = 0; i < 45 && i < flips.size(); i++) {
             Flip f = flips.get(i);
             boolean own = f.creator().equals(player.getUniqueId());
-            ItemStack icon = head(f.creator(), "<color:#ffe6a0>" + f.creatorName(),
-                    "<color:#cbc3e3>Bet: <color:#ffc8a2>" + Money.format(f.amount()),
+            ItemStack icon = head(f.creator(), "<color:#ffcf9e>" + f.creatorName(),
+                    "<color:#ececec>Bet: <color:#ffa95e>" + Money.format(f.amount()),
                     "",
-                    own ? "<color:#ff9eb1>Click to cancel (refund)" : "<color:#a6e8bc>Click to match and flip");
+                    own ? "<color:#ff6e6e>Click to cancel (refund)" : "<color:#6fdc8c>Click to match and flip");
             menu.button(i, icon, own ? p -> {
                 run(p, () -> table.cancel(p.getUniqueId(), f.id()));
                 openList(p);
@@ -100,13 +100,13 @@ public final class CoinflipCommands implements TabExecutor {
         }
         for (int slot = 45; slot < 54; slot++) menu.button(slot, Icons.filler(), null);
         var s = table.stats(player.getUniqueId());
-        menu.button(49, Icons.named(Material.GOLD_INGOT, "<color:#ffc8a2>Balance: " + Money.format(economy.balance(player.getUniqueId())),
-                "<color:#cbc3e3>Wins: <color:#a6e8bc>" + s.wins() + " <color:#cbc3e3>Losses: <color:#ff9eb1>" + s.losses(),
-                "<color:#cbc3e3>Wagered: <white>" + Money.format(s.wagered()),
-                "<color:#cbc3e3>Net: " + (s.net() >= 0 ? "<color:#a6e8bc>" : "<color:#ff9eb1>") + Money.format(s.net()),
+        menu.button(49, Icons.named(Material.GOLD_INGOT, "<color:#ffa95e>Balance: " + Money.format(economy.balance(player.getUniqueId())),
+                "<color:#ececec>Wins: <color:#6fdc8c>" + s.wins() + " <color:#ececec>Losses: <color:#ff6e6e>" + s.losses(),
+                "<color:#ececec>Wagered: <white>" + Money.format(s.wagered()),
+                "<color:#ececec>Net: " + (s.net() >= 0 ? "<color:#6fdc8c>" : "<color:#ff6e6e>") + Money.format(s.net()),
                 "",
-                "<color:#cbc3e3>Start one: <white>/coinflip <amount>"), null);
-        menu.button(53, Icons.named(Material.SUNFLOWER, "<color:#ffe6a0>Refresh"), this::openList);
+                "<color:#ececec>Start one: <white>/coinflip <amount>"), null);
+        menu.button(53, Icons.named(Material.SUNFLOWER, "<color:#ffcf9e>Refresh"), this::openList);
         menu.open(player);
     }
 
@@ -117,14 +117,14 @@ public final class CoinflipCommands implements TabExecutor {
 
     /** Purely cosmetic: the winner was already picked and paid in join(). */
     private void animate(Player viewer, Result r) {
-        Menu menu = new Menu(3, "<color:#9a92b5>Flipping " + Money.format(r.flip().amount() * 2) + "...");
+        Menu menu = new Menu(3, "<color:#b5b5b5>Flipping " + Money.format(r.flip().amount() * 2) + "...");
         for (int slot = 0; slot < 27; slot++) menu.button(slot, Icons.filler(), null);
         menu.open(viewer);
         int[] frame = {0};
         plugin.getServer().getScheduler().runTaskTimer(plugin, task -> {
             if (frame[0] < FRAMES) {
                 boolean creatorSide = frame[0] % 2 == 0;
-                menu.button(13, creatorSide ? head(r.flip().creator(), "<color:#ffe6a0>" + r.flip().creatorName()) : head(r.joiner(), "<color:#ffe6a0>" + r.joinerName()), null);
+                menu.button(13, creatorSide ? head(r.flip().creator(), "<color:#ffcf9e>" + r.flip().creatorName()) : head(r.joiner(), "<color:#ffcf9e>" + r.joinerName()), null);
                 viewer.playSound(viewer.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1 + frame[0] * 0.05f);
                 frame[0]++;
                 return;
@@ -132,14 +132,14 @@ public final class CoinflipCommands implements TabExecutor {
             task.cancel();
             String winnerName = r.creatorWon() ? r.flip().creatorName() : r.joinerName();
             String loserName = r.creatorWon() ? r.joinerName() : r.flip().creatorName();
-            menu.button(13, head(r.winner(), "<color:#a6e8bc><bold>" + winnerName + " wins!", "<color:#ffc8a2>+" + Money.format(r.payout())), null);
+            menu.button(13, head(r.winner(), "<color:#6fdc8c><bold>" + winnerName + " wins!", "<color:#ffa95e>+" + Money.format(r.payout())), null);
             viewer.playSound(viewer.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 1);
             var resolvers = new net.kyori.adventure.text.minimessage.tag.resolver.TagResolver[]{
                     Placeholder.unparsed("winner", winnerName), Placeholder.unparsed("loser", loserName),
                     Placeholder.unparsed("amount", Money.format(r.payout()))};
             for (UUID id : List.of(r.flip().creator(), r.joiner())) {
                 Player p = Bukkit.getPlayer(id);
-                if (p != null) p.sendRichMessage("<color:#ffc8a2><bold>Coinflip</bold></color> <color:#ffe6a0><winner></color> <color:#cbc3e3>beat <color:#ffe6a0><loser></color> <color:#cbc3e3>and won <color:#ffc8a2><amount></color>!", resolvers);
+                if (p != null) p.sendRichMessage("<color:#ffa95e><bold>Coinflip</bold></color> <color:#ffcf9e><winner></color> <color:#ececec>beat <color:#ffcf9e><loser></color> <color:#ececec>and won <color:#ffa95e><amount></color>!", resolvers);
             }
         }, 0, 4);
     }
@@ -148,7 +148,7 @@ public final class CoinflipCommands implements TabExecutor {
         try {
             return action.get();
         } catch (CoinflipException e) {
-            player.sendRichMessage("<color:#ff9eb1><reason>", Placeholder.unparsed("reason", e.getMessage()));
+            player.sendRichMessage("<color:#ff6e6e><reason>", Placeholder.unparsed("reason", e.getMessage()));
             return null;
         }
     }

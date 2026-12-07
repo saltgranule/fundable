@@ -24,7 +24,7 @@ public final class SellMenu extends Menu {
     private final SellService sell;
 
     public SellMenu(SellService sell, Player player) {
-        super(6, "<color:#9a92b5>Sell items");
+        super(6, "<color:#b5b5b5>Sell items");
         this.sell = sell;
         for (int slot = LAST_ITEM_SLOT + 1; slot < 54; slot++) button(slot, Icons.filler(), null);
         refresh(player);
@@ -74,10 +74,10 @@ public final class SellMenu extends Menu {
 
     private void refresh(Player player) {
         var preview = sell.preview(player.getUniqueId(), getInventory(), 0, LAST_ITEM_SLOT);
-        button(SELL_SLOT, Icons.named(Material.EMERALD, "<color:#a6e8bc><bold>Sell",
-                "<color:#cbc3e3>Sellable items: <white>" + preview.items(),
-                "<color:#cbc3e3>You get: <color:#ffc8a2>" + Money.format(preview.cents()),
+        button(SELL_SLOT, Icons.named(Material.EMERALD, "<color:#6fdc8c><bold>Sell",
+                "<color:#ececec>Sellable items: <white>" + preview.items(),
+                "<color:#ececec>You get: <color:#ffa95e>" + Money.format(preview.cents()),
                 "",
-                "<color:#9a92b5>Unsellable items are returned on close."), null);
+                "<color:#b5b5b5>Unsellable items are returned on close."), null);
     }
 }

@@ -73,7 +73,7 @@ public final class SpawnerStacks implements Listener {
                 player.getInventory().setItem(event.getHand(), hand.getAmount() > 0 ? hand : null);
             }
             setSize(other, size + 1);
-            player.sendActionBar(Component.text("Stacked: " + (size + 1) + "/" + maxStack, TextColor.color(0xA6E8BC)));
+            player.sendActionBar(Component.text("Stacked: " + (size + 1) + "/" + maxStack, TextColor.color(0x6FDC8C)));
             return;
         }
 
@@ -100,7 +100,7 @@ public final class SpawnerStacks implements Listener {
         }
         if (requireSilk && !silk && !creative) {
             event.setCancelled(true); // never let a stack be destroyed by accident
-            player.sendRichMessage("<color:#ff9eb1>Use a Silk Touch pickaxe to pick up spawners.");
+            player.sendRichMessage("<color:#ff6e6e>Use a Silk Touch pickaxe to pick up spawners.");
             return;
         }
         event.setExpToDrop(0);
@@ -135,7 +135,7 @@ public final class SpawnerStacks implements Listener {
         removeHologram(block);
         if (type == null) return;
         block.getWorld().spawn(hologramSpot(block), TextDisplay.class, display -> {
-            display.text(SpawnerItems.name(type).append(Component.text(" x" + size, TextColor.color(0xFFF4FA)).decoration(TextDecoration.BOLD, false)));
+            display.text(SpawnerItems.name(type).append(Component.text(" x" + size, TextColor.color(0xFFFFFF)).decoration(TextDecoration.BOLD, false)));
             display.setBillboard(Display.Billboard.CENTER);
             display.getPersistentDataContainer().set(holoKey, PersistentDataType.BOOLEAN, true);
         });

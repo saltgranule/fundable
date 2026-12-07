@@ -21,29 +21,24 @@ server:
   ip: "mc.statcord.xyz"
 
 scoreboard:
-  title: "<bold><gradient:#ffb5d8:#c3b5ff><server></gradient>"
+  title: "<bold><color:#ffa95e><server></color>"
   # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <rank>
   lines:
     - " "
-    - "<color:#cbc3e3>✿ <bold><color:#fff4fa><name>"
+    - "<color:#ececec>Name <bold><color:#ffffff><name>"
     - "  "
-    - "<color:#cbc3e3>Money <bold><color:#ffc8a2><money>"
-    - "<color:#cbc3e3>Rank <bold><color:#ffe6a0>#<rank>"
-    - "<color:#cbc3e3>Biome <bold><color:#a6e8bc><biome>"
+    - "<color:#ececec>Money <bold><color:#ffa95e><money>"
+    - "<color:#ececec>Rank <bold><color:#ffcf9e>#<rank>"
+    - "<color:#ececec>Biome <bold><color:#ffffff><biome>"
     - "   "
-    - "<color:#a8dcff><ip>"
+    - "<color:#ffa95e><ip>"
   # How often the sidebar updates (20 ticks = 1 second).
   update-ticks: 20
 
 # Tab list text above and below the player list. Same placeholders as the scoreboard.
 tablist:
-  header: "
-<bold><gradient:#ffb5d8:#c3b5ff><server></gradient></bold>
-"
-  footer: "
-<color:#cbc3e3>Money <bold><color:#ffc8a2><money></bold>  <color:#cbc3e3>Rank <bold><color:#ffe6a0>#<rank></bold>
-<color:#a8dcff><ip>
-"
+  header: "\n<bold><color:#ffa95e><server></color></bold>\n"
+  footer: "\n<color:#ececec>Money <bold><color:#ffa95e><money></bold>  <color:#ececec>Rank <bold><color:#ffcf9e>#<rank></bold>\n<color:#ffa95e><ip>\n"
 
 auction:
   # Charged when listing: this share of the price, but at least min-listing-fee dollars. Not refunded.

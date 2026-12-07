@@ -24,7 +24,7 @@ public final class SpawnerItems {
     }
 
     public ItemStack create(EntityType type) {
-        ItemStack item = Icons.named(Material.SPAWNER, "", "<color:#cbc3e3>Place next to a spawner of the", "<color:#cbc3e3>same type to stack them.");
+        ItemStack item = Icons.named(Material.SPAWNER, "", "<color:#ececec>Place next to a spawner of the", "<color:#ececec>same type to stack them.");
         item.editMeta(meta -> {
             meta.displayName(name(type).decoration(TextDecoration.ITALIC, false));
             meta.getPersistentDataContainer().set(typeKey, PersistentDataType.STRING, type.name());
@@ -44,6 +44,6 @@ public final class SpawnerItems {
     }
 
     public static Component name(EntityType type) {
-        return Component.translatable(type).append(Component.text(" Spawner")).color(TextColor.color(0xFFE6A0)).decorate(TextDecoration.BOLD);
+        return Component.translatable(type).append(Component.text(" Spawner")).color(TextColor.color(0xFFA95E)).decorate(TextDecoration.BOLD);
     }
 }

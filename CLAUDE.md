@@ -24,7 +24,7 @@ The full design is in [PLAN.md](PLAN.md). Build in the phase order listed there,
 - Comments only explain *why*.
 - Shop prices: only raw materials go in `prices.yml`; crafted items are priced from recipes by `PriceCalculator`. Don't hand-price crafted items unless they have no recipe.
 - Feature config files (e.g. `skills.yml`) load with `SMPCore.loadWithDefaults`, so keys missing from a server's copy fall back to the jar. Config patterns like `*_ORE` go through `core/Materials`.
-- UI colours are pastel hex, never named colours: rose `#ff9eb1` (errors), mint `#a6e8bc` (success), butter `#ffe6a0` (actions), peach `#ffc8a2` (money), lavender `#cbc3e3` (body text), sky `#a8dcff`, lilac `#dcbcff`, dim `#9a92b5`. Button names and headings are bold; menu titles are forced dark by `Menu`.
+- UI colours are pastel orange and whites, as hex (never named colours): orange `#ffa95e` (money, highlights), light orange `#ffcf9e` (clickable actions), white `#ffffff` (values), off-white `#ececec` (body text), gray `#b5b5b5` (hints). Red `#ff6e6e` and green `#6fdc8c` only for errors/success and yes/no states. No decorative symbols. Button names and headings are bold; menu titles are forced dark by `Menu`.
 - GUIs extend `gui/Menu`; button actions run next tick via `MenuListener`. Any menu that accepts items must return them in `close()`.
 
 ## Never cut

@@ -85,8 +85,8 @@ public final class MobStacks implements Listener {
 
     private void setCount(LivingEntity mob, int count) {
         mob.getPersistentDataContainer().set(countKey, PersistentDataType.INTEGER, count);
-        mob.customName(Component.translatable(mob.getType()).color(TextColor.color(0xFFE6A0)).decorate(TextDecoration.BOLD)
-                .append(Component.text(" x" + count, TextColor.color(0xFFF4FA)).decoration(TextDecoration.BOLD, false)));
+        mob.customName(Component.translatable(mob.getType()).color(TextColor.color(0xFFA95E)).decorate(TextDecoration.BOLD)
+                .append(Component.text(" x" + count, TextColor.color(0xFFFFFF)).decoration(TextDecoration.BOLD, false)));
         mob.setCustomNameVisible(true);
         if (mob instanceof Mob m) m.setAware(false); // no pathfinding or attacks, but gravity and water still move it into kill chambers
     }

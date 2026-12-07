@@ -11,7 +11,7 @@ excluded:
 
 categories:
   building:
-    name: "<color:#ffc8a2>Building Blocks"
+    name: "<color:#ffa95e>Building Blocks"
     icon: BRICKS
     items:
       - "*_PLANKS"
@@ -64,7 +64,7 @@ categories:
       - COPPER_BLOCK
 
   stairs:
-    name: "<color:#ffe6a0>Stairs, Slabs & Walls"
+    name: "<color:#ffcf9e>Stairs, Slabs & Walls"
     icon: OAK_STAIRS
     items:
       - "*_STAIRS"
@@ -74,7 +74,7 @@ categories:
       - "*_FENCE_GATE"
 
   colored:
-    name: "<color:#dcbcff>Colored Blocks"
+    name: "<color:#ffa95e>Colored Blocks"
     icon: RED_WOOL
     items:
       - "*_DYE"
@@ -91,7 +91,7 @@ categories:
       - "*_BANNER"
 
   natural:
-    name: "<color:#a6e8bc>Natural"
+    name: "<color:#6fdc8c>Natural"
     icon: GRASS_BLOCK
     items:
       - DIRT
@@ -125,7 +125,7 @@ categories:
       - BROWN_MUSHROOM
 
   ores:
-    name: "<color:#a8dcff>Ores & Minerals"
+    name: "<color:#ffa95e>Ores & Minerals"
     icon: DIAMOND
     items:
       - COAL
@@ -159,7 +159,7 @@ categories:
       - NETHERITE_BLOCK
 
   farming:
-    name: "<color:#b8e0a0>Farming & Food"
+    name: "<color:#ffa95e>Farming & Food"
     icon: WHEAT
     items:
       - WHEAT
@@ -198,7 +198,7 @@ categories:
       - COOKIE
 
   mobs:
-    name: "<color:#ff9eb1>Mob Drops"
+    name: "<color:#ff6e6e>Mob Drops"
     icon: BONE
     items:
       - ROTTEN_FLESH
@@ -234,7 +234,7 @@ categories:
       - PUFFERFISH
 
   redstone:
-    name: "<color:#ff8f8f>Redstone"
+    name: "<color:#ffa95e>Redstone"
     icon: REDSTONE
     items:
       - REDSTONE
@@ -273,7 +273,7 @@ categories:
       - "*_TRAPDOOR"
 
   tools:
-    name: "<color:#fff4fa>Tools & Combat"
+    name: "<color:#ffffff>Tools & Combat"
     icon: IRON_SWORD
     items:
       - "*_SWORD"
@@ -301,7 +301,7 @@ categories:
       - NAME_TAG
 
   brewing:
-    name: "<color:#b0c4ff>Brewing"
+    name: "<color:#ffa95e>Brewing"
     icon: BREWING_STAND
     items:
       - BREWING_STAND
@@ -322,7 +322,7 @@ categories:
       - SPIDER_EYE
 
   nether:
-    name: "<color:#ffab91>Nether"
+    name: "<color:#ffa95e>Nether"
     icon: NETHERRACK
     items:
       - NETHERRACK
@@ -355,7 +355,7 @@ categories:
       - RESPAWN_ANCHOR
 
   end:
-    name: "<color:#c8a8f0>The End"
+    name: "<color:#ffa95e>The End"
     icon: END_STONE
     items:
       - END_STONE
@@ -370,7 +370,7 @@ categories:
       - ENDER_CHEST
 
   misc:
-    name: "<color:#cbc3e3>Miscellaneous"
+    name: "<color:#ececec>Miscellaneous"
     icon: CHEST
     items:
       - TORCH

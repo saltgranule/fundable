@@ -23,7 +23,7 @@ import java.util.function.Consumer;
  */
 public class Menu implements InventoryHolder {
 
-    private static final TextColor TITLE_COLOR = TextColor.color(0x5A4880);
+    private static final TextColor TITLE_COLOR = TextColor.color(0x8C4A12);
 
     private final Inventory inventory;
     private final Map<Integer, Consumer<Player>> actions = new HashMap<>();

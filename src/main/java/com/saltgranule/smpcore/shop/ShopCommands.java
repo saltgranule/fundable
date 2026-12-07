@@ -21,7 +21,7 @@ public final class ShopCommands implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendRichMessage("<color:#ff9eb1>Only players can use this.");
+            sender.sendRichMessage("<color:#ff6e6e>Only players can use this.");
             return true;
         }
         if (command.getName().equals("shop")) {
@@ -33,7 +33,7 @@ public final class ShopCommands implements TabExecutor {
             case "" -> new SellMenu(sell, player).open(player);
             case "hand" -> sell.sell(player, inv, inv.getHeldItemSlot(), inv.getHeldItemSlot());
             case "all" -> sell.sell(player, inv, 0, 35); // main inventory + hotbar; armor and offhand are never sold
-            default -> player.sendRichMessage("<color:#ff9eb1>Usage: /sell [hand|all]");
+            default -> player.sendRichMessage("<color:#ff6e6e>Usage: /sell [hand|all]");
         }
         return true;
     }

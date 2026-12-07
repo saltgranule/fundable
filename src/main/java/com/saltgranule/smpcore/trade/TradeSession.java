@@ -93,7 +93,7 @@ final class TradeSession {
         ItemStack item = inventorySlot >= 0 && inventorySlot < 36 ? inv.getItem(inventorySlot) : null;
         if (item == null || item.isEmpty()) return;
         if (side.offer.size() >= MAX_ITEMS) {
-            side.player.sendRichMessage("<color:#ff9eb1>Your offer is full.");
+            side.player.sendRichMessage("<color:#ff6e6e>Your offer is full.");
             return;
         }
         inv.setItem(inventorySlot, null);
@@ -105,7 +105,7 @@ final class TradeSession {
         if (index >= side.offer.size()) return;
         ItemStack item = side.offer.get(index);
         if (side.player.getInventory().firstEmpty() == -1) {
-            side.player.sendRichMessage("<color:#ff9eb1>Your inventory is full.");
+            side.player.sendRichMessage("<color:#ff6e6e>Your inventory is full.");
             return;
         }
         side.offer.remove(index);
@@ -132,7 +132,7 @@ final class TradeSession {
         stopCountdown();
         escrow.save(side.player.getUniqueId(), side.offerBytes());
         side.other().player.sendActionBar(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
-                .deserialize("<color:#ffe6a0><name> changed their offer - check it!", Placeholder.unparsed("name", side.player.getName())));
+                .deserialize("<color:#ffcf9e><name> changed their offer - check it!", Placeholder.unparsed("name", side.player.getName())));
         render();
     }
 
@@ -160,7 +160,7 @@ final class TradeSession {
         if (problem != null) {
             a.ready = false;
             b.ready = false;
-            for (Side s : List.of(a, b)) s.player.sendRichMessage("<color:#ff9eb1>Trade not completed: <reason>", Placeholder.unparsed("reason", problem));
+            for (Side s : List.of(a, b)) s.player.sendRichMessage("<color:#ff6e6e>Trade not completed: <reason>", Placeholder.unparsed("reason", problem));
             render();
             return;
         }
@@ -171,7 +171,7 @@ final class TradeSession {
         // shortcut: a crash in the instant between these writes and the next player-data save could duplicate or lose items; the window is milliseconds.
         escrow.save(a.player.getUniqueId(), List.of());
         escrow.save(b.player.getUniqueId(), List.of());
-        for (Side s : List.of(a, b)) s.player.sendRichMessage("<color:#a6e8bc>Trade with <name> complete.", Placeholder.unparsed("name", s.other().player.getName()));
+        for (Side s : List.of(a, b)) s.player.sendRichMessage("<color:#6fdc8c>Trade with <name> complete.", Placeholder.unparsed("name", s.other().player.getName()));
         closeBoth();
     }
 
@@ -183,7 +183,7 @@ final class TradeSession {
         for (Side s : List.of(a, b)) {
             give(s.player, s.offer);
             escrow.save(s.player.getUniqueId(), List.of());
-            s.player.sendRichMessage("<color:#ff9eb1>Trade cancelled: <reason>", Placeholder.unparsed("reason", reason));
+            s.player.sendRichMessage("<color:#ff6e6e>Trade cancelled: <reason>", Placeholder.unparsed("reason", reason));
         }
         closeBoth();
     }
@@ -235,24 +235,24 @@ final class TradeSession {
             for (int slot = 45; slot < 54; slot++) inv.setItem(slot, Icons.filler());
             inv.setItem(READY, readyIcon(s.ready, "You"));
             inv.setItem(THEIR_READY, readyIcon(o.ready, o.player.getName()));
-            inv.setItem(MONEY, Icons.named(Material.GOLD_INGOT, "<color:#ffc8a2>Your money: " + Money.format(s.money),
-                    "<color:#cbc3e3>Left click: <white>+$100", "<color:#cbc3e3>Right click: <white>+$1,000",
-                    "<color:#cbc3e3>Shift-left: <white>+$10,000", "<color:#cbc3e3>Shift-right: <white>clear"));
-            inv.setItem(THEIR_MONEY, Icons.named(Material.GOLD_INGOT, "<color:#ffc8a2>" + o.player.getName() + "'s money: " + Money.format(o.money)));
+            inv.setItem(MONEY, Icons.named(Material.GOLD_INGOT, "<color:#ffa95e>Your money: " + Money.format(s.money),
+                    "<color:#ececec>Left click: <white>+$100", "<color:#ececec>Right click: <white>+$1,000",
+                    "<color:#ececec>Shift-left: <white>+$10,000", "<color:#ececec>Shift-right: <white>clear"));
+            inv.setItem(THEIR_MONEY, Icons.named(Material.GOLD_INGOT, "<color:#ffa95e>" + o.player.getName() + "'s money: " + Money.format(o.money)));
             inv.setItem(STATUS, countdown != null
-                    ? Icons.named(Material.CLOCK, "<color:#a6e8bc><bold>Trading in " + secondsLeft + "...", "<color:#cbc3e3>Any change cancels the countdown.")
-                    : Icons.named(Material.BOOK, "<color:#ffe6a0>How to trade",
-                    "<color:#cbc3e3>Click items in your inventory to offer them.",
-                    "<color:#cbc3e3>Click your offer to take items back.",
-                    "<color:#cbc3e3>Both click <color:#a6e8bc>Ready</color> to start a " + countdownSeconds + "s countdown.",
-                    "<color:#cbc3e3>Closing this menu cancels the trade."));
+                    ? Icons.named(Material.CLOCK, "<color:#6fdc8c><bold>Trading in " + secondsLeft + "...", "<color:#ececec>Any change cancels the countdown.")
+                    : Icons.named(Material.BOOK, "<color:#ffcf9e>How to trade",
+                    "<color:#ececec>Click items in your inventory to offer them.",
+                    "<color:#ececec>Click your offer to take items back.",
+                    "<color:#ececec>Both click <color:#6fdc8c>Ready</color> to start a " + countdownSeconds + "s countdown.",
+                    "<color:#ececec>Closing this menu cancels the trade."));
         }
     }
 
     private static ItemStack readyIcon(boolean ready, String who) {
         return ready
-                ? Icons.named(Material.LIME_DYE, "<color:#a6e8bc><bold>" + who + ": Ready", "<color:#cbc3e3>Click to un-ready")
-                : Icons.named(Material.GRAY_DYE, "<color:#ff9eb1>" + who + ": Not ready", "<color:#cbc3e3>Click when you're happy with the trade");
+                ? Icons.named(Material.LIME_DYE, "<color:#6fdc8c><bold>" + who + ": Ready", "<color:#ececec>Click to un-ready")
+                : Icons.named(Material.GRAY_DYE, "<color:#ff6e6e>" + who + ": Not ready", "<color:#ececec>Click when you're happy with the trade");
     }
 
     /** One player's view of the trade. */
@@ -260,7 +260,7 @@ final class TradeSession {
         private final Side side;
 
         TradeMenu(Side side) {
-            super(6, "<color:#9a92b5>You  <color:#cbc3e3>⇄  <color:#9a92b5>" + side.other().player.getName());
+            super(6, "Trading with " + side.other().player.getName());
             this.side = side;
         }
 
