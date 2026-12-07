@@ -1,0 +1,174 @@
+# salt's smp wiki
+
+**IP:** `mc.statcord.xyz`
+
+An economy SMP: earn money by gathering and selling, then spend it in the shop, the auction house, on spawners and name tags, or in coinflips with other players. Your skills level up as you play and give you permanent bonuses.
+
+---
+
+## Quick start
+
+1. Mine, farm, fish or fight.
+2. `/sell` what you gathered.
+3. Check `/shop` for this week's deals: some gathered items sell for 17–47% more.
+4. Spend it, or grow it on `/ah`.
+
+You start with **$500**.
+
+---
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/balance [player]` (`/bal`, `/money`) | Your balance, or someone else's |
+| `/pay <player> <amount>` | Send money |
+| `/baltop [page]`, `/lb` | Richest players |
+| `/shop` | Buy items and spawners |
+| `/sell` | Sell menu (has a **Sell all** button) |
+| `/sell hand` | Sell the stack in your hand |
+| `/sell all` | Sell everything sellable in your inventory (never armour or offhand) |
+| `/ah` (`/auction`) | Open the auction house |
+| `/ah list <price>` | List the item in your hand |
+| `/trade <player>` | Ask a nearby player to trade |
+| `/trade accept\|deny <player>` | Answer a trade request |
+| `/trade toggle` | Turn trade requests on or off |
+| `/coinflip [amount]` (`/cf`) | Open coinflips, or start one |
+| `/coinflip cancel` | Cancel your open coinflips |
+| `/tpa <player>` | Ask to teleport to a player |
+| `/tpahere <player>` | Ask a player to teleport to you |
+| `/tpaccept [player]` (`/tpyes`) | Accept a teleport request |
+| `/tpdeny [player]` (`/tpno`) | Deny a teleport request |
+| `/tptoggle` | Turn teleport requests on or off |
+| `/sethome [name]` | Save a home where you stand |
+| `/home [name]` | Teleport to a home |
+| `/homes` | List your homes |
+| `/delhome [name]` | Delete a home |
+| `/pwarp` (`/warps`) | Browse player warps |
+| `/pwarp <name>` | Warp to a player warp |
+| `/pwarp create <name>` | Create a warp where you stand |
+| `/pwarp delete <name>` | Delete your warp |
+| `/pwarp feature <name>` | Buy a featured spot for your warp |
+| `/skills` | Your skill levels and bonuses |
+| `/tag` (`/tags`) | Create, edit and take off name tags |
+| `/sb` | Show or hide the sidebar |
+
+Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** buttons in chat.
+
+---
+
+## Shop and selling
+
+- `/shop` sells blocks, materials, food, mob drops, tools and more across 21 categories, plus mob spawners.
+- Anything with a shop price can be sold back for **35%** of its buy price.
+- **Diminishing returns:** selling a lot of one item lowers its price for you for a while. The penalty fades over a few hours, and the price never drops below 10%. Spread your selling across different items for the best money.
+- Crafted items are priced from their ingredients, so crafting before selling is never a loss or a big win. It just saves you the trouble.
+- Ores sell but aren't in the shop to buy.
+
+### Weekly deals
+
+Every 7 Minecraft days, **5 items** from the gathering categories (ores, farming, mobs, nether, ocean, end, wood) get a random **+17% to +47%** sell bonus. They're listed in `/shop`, and the whole server is told when a new week starts.
+
+---
+
+## Auction house
+
+- `/ah list <price>` lists the item in your hand. The item leaves your inventory straight away.
+- **Listing fee:** 2% of the price (at least $5), not refunded.
+- **Sales tax:** 5% is taken from your payout when it sells.
+- Listings last **48 hours**. Unsold items go to your claims in `/ah`.
+- Up to **10 listings** at once, minimum price $1.
+
+---
+
+## Trading
+
+- `/trade <player>` when you're within **15 blocks** of each other.
+- Both put in items and money, then both press ready. A **5 second** countdown starts, and any change cancels it.
+- Walking too far apart cancels the trade, and everything goes back to its owner.
+- If the server stops mid-trade, your items are returned when you next join.
+
+---
+
+## Coinflip
+
+- `/coinflip <amount>` opens a flip ($10 to $1,000,000). The server announces it so others can take you on.
+- 50/50, winner takes the pot minus a **5% tax**.
+- Unmatched flips are refunded after **10 minutes**. You can have **3** open at once.
+
+---
+
+## Homes and warps
+
+- **Homes:** up to **5**. `/sethome` with a name you already use moves that home.
+- **Player warps:** anyone can make a public warp.
+  - Creating one costs **$500**. You pick a name and an icon. Up to **2** per player.
+  - **Featured spots:** **7** spots at the top of `/pwarp`, **$10,000** for **7 days**. Buying again extends your time.
+  - Warps show how many visits they've had.
+
+---
+
+## Skills
+
+Skills level up as you play, with no level cap. Bonuses grow until level **100** and stay at full strength after that. Not every action gives XP, but when it does it's a bigger chunk. What you do matters: diamonds give far more Mining XP than stone.
+
+| Skill | How to train | Bonus (at level 100) |
+|---|---|---|
+| Acrobatics | Take fall damage | Up to 50% less fall damage, 10% chance to take none |
+| Brawler | Punch mobs and players | Up to +3 hearts of fist damage |
+| Mining | Mine stone and ores | Extra ore drops (about Fortune III), not with Silk Touch |
+| Woodcutting | Chop logs | Double logs; from level 50, a chance to fell the whole tree |
+| Farming | Harvest fully grown crops | Double harvests; from level 50, crops replant themselves |
+| Combat | Kill mobs with weapons | Up to +30% weapon damage |
+| Archery | Hit with arrows | Up to +30% arrow damage, 30% chance to keep the arrow |
+| Fishing | Catch things (treasure is worth more) | Fish bite up to 50% faster, chance of double catches |
+| Excavation | Dig dirt, sand and gravel | Rare finds: diamonds, emeralds, nuggets, name tags |
+| Endurance | Take damage and survive | +1 max heart every 25 levels (up to +4) |
+
+- A boss bar shows your XP as you earn it.
+- Hitting levels 10, 25, 50, 75, 100, 150 and 200 is announced in chat.
+- Mobs from spawners give less Combat XP, and so do stacked mobs.
+- Endurance ignores falls, cactus, suffocation, drowning and starving, so it can't be AFK-farmed.
+
+---
+
+## Spawners
+
+- Buy spawners in `/shop`.
+- **Stacking:** place a spawner next to one of the same mob to stack them, up to **64**. The stack shows a label like "Zombie Spawner x5".
+- **Picking up:** you need a **Silk Touch** pickaxe. Breaking takes the whole stack; **sneak-break** takes one.
+- Natural dungeon spawners can be picked up with Silk Touch too, but don't stack.
+- **Mob stacking:** mobs from placed spawners merge into one mob (up to 200 within 8 blocks). Stacked mobs don't walk or attack, but water and gravity still move them into your kill chamber. Killing one kills the whole stack, with all their drops.
+
+---
+
+## Name tags
+
+Tags change how your name shows in **chat, the tab list and the scoreboard**, for example `[★ rich] peppergranule`.
+
+### Making a tag
+
+1. `/tag` → **Create a tag**.
+2. Choose any of:
+   - **Name:** shown as `[name]` before your username. Click it and type the name in chat (1–16 letters, numbers, spaces or `_-!?.'&+`), or type `cancel`.
+   - **Icon:** ★ ♥ ☀ ☾ ⚔ ♦ ⚡ ♪ ☘ ♛
+   - **Bold**
+   - **Gradient:** one colour sweep across your tag and name. There are 25 to pick from, pastel, warm, cold and vibrant (rainbow included).
+3. Every option shows a live preview. **Buy** it for **$25,000**.
+
+### Wearing and trading
+
+- You get the tag as a **name tag item**. Right-click it to wear it.
+- Wearing a new tag gives your old one back as an item, so you never lose a tag.
+- Tags can be sold on `/ah` and swapped in `/trade`, but not `/sell`. Every copy costs the full price to make, so rare-looking tags are worth something. Start a tag market.
+- `/tag` → **Edit your tag** changes the tag you're wearing for **$5,000**.
+- `/tag` → **Take off your tag** puts it back in your inventory.
+- Tag items never rename mobs.
+
+---
+
+## Rules of the economy
+
+- Money and items always move all-or-nothing: a trade, sale or purchase either fully happens or doesn't happen at all.
+- Anything you list or bet is held by the server until it's sold, cancelled, expires or is returned.
+- Every money and item transfer is logged.
