@@ -1,9 +1,11 @@
-# /quests: every 7 Minecraft days a new set of quests is picked from the pool below.
-# Players work on one quest at a time and can finish each quest once a week.
-#
-# Balance: a "week" is only ~2h20m of server time (less when players sleep), and unfinished
-# progress is lost when it ends. So quests are sized to fit: easy ~15-20 min, medium ~30-40 min,
-# hard ~60-75 min of focused play. Normal gathering sells for roughly $500-1,500/h, and quests pay
+# /quests: every reset a new set of quests is picked from the pool below.
+# Players work on one quest at a time and can finish each quest once per reset.
+
+# Real hours between resets. 24 = daily at the server's local midnight; 168 = weekly on Monday.
+reset-hours: 24
+
+# Balance: quests are sized for one sitting (easy ~15-20 min, medium ~30-40 min, hard ~60-75 min of
+# focused play), since unfinished progress is lost at the reset. Normal gathering sells for roughly $500-1,500/h, and quests pay
 # about 2x that for the time spent: a bonus on top of gathering, not a replacement for it.
 # Mobs from bought (player-placed) spawners don't count toward kill quests; dungeon and fortress spawners do.
 

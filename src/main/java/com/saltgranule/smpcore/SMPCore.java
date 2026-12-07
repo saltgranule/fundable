@@ -6,7 +6,7 @@ import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.coinflip.CoinflipCommands;
 import com.saltgranule.smpcore.coinflip.CoinflipTable;
 import com.saltgranule.smpcore.core.Database;
-import com.saltgranule.smpcore.core.GameWeek;
+import com.saltgranule.smpcore.core.Period;
 import com.saltgranule.smpcore.quests.QuestService;
 import com.saltgranule.smpcore.quests.QuestStore;
 import com.saltgranule.smpcore.economy.EconomyCommands;
@@ -72,6 +72,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private WarpStore warps;
     private TagStore tagStore;
     private QuestStore questStore;
+    private YamlConfiguration questConfig;
+    private Period questPeriod;
     private Market market;
     private QuestService quests;
 
@@ -112,7 +114,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
             warps = new WarpStore(db, economy, new WarpStore.Settings(Money.parse(wc.getString("create-fee")), wc.getInt("max-per-player"),
                     wc.getInt("featured-slots"), Money.parse(wc.getString("featured-price")), (long) (wc.getDouble("featured-days") * 86_400_000)));
             tagStore = new TagStore(db, economy);
-            questStore = new QuestStore(db, GameWeek.current());
+            questConfig = loadWithDefaults("quests.yml");
+            questPeriod = Period.hours(questConfig.getDouble("reset-hours", 24));
+            questStore = new QuestStore(db, questPeriod.current());
             var mc = getConfig().getConfigurationSection("shop.market");
             market = new Market(db, new MarketPricing(getConfig().getDouble("shop.sell-ratio", 0.35),
                     Money.parse(mc.getString("impact")), mc.getDouble("recovery-half-life-hours") * 3_600_000, mc.getDouble("min"),
@@ -138,7 +142,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
 
         var placed = new PlacedBlocks(this);
         var spawnerItems = new SpawnerItems(this);
-        quests = new QuestService(this, questStore, economy, placed, spawnerItems, loadWithDefaults("quests.yml"));
+        quests = new QuestService(this, questStore, questPeriod, economy, placed, spawnerItems, questConfig);
         getCommand("quests").setExecutor(quests);
         getServer().getPluginManager().registerEvents(quests, this);
         quests.start();

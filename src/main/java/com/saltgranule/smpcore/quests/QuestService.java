@@ -1,6 +1,6 @@
 package com.saltgranule.smpcore.quests;
 
-import com.saltgranule.smpcore.core.GameWeek;
+import com.saltgranule.smpcore.core.Period;
 import com.saltgranule.smpcore.core.Inventories;
 import com.saltgranule.smpcore.core.Materials;
 import com.saltgranule.smpcore.economy.EconomyService;
@@ -49,7 +49,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** /quests: a weekly set of kill, break, harvest, walk and fish quests. One active quest per player, shown on the scoreboard. */
+/** /quests: a set of kill, break, harvest, walk and fish quests. One active quest per player, shown on the scoreboard. */
 public final class QuestService implements CommandExecutor, Listener {
 
     private record Quest(String id, String difficulty, String type, Set<Material> blocks, Set<EntityType> mobs, long amount, String text) { }
@@ -60,15 +60,17 @@ public final class QuestService implements CommandExecutor, Listener {
     private final PlacedBlocks placed;
     private final SpawnerItems spawnerItems;
     private final ConfigurationSection difficulties;
+    private final Period period;
     private final Map<String, Quest> quests = new LinkedHashMap<>();
     /** Walked centimetres already counted, per player with a walk quest. */
     private final Map<UUID, Integer> walked = new HashMap<>();
     private long offeredWeek = -1;
     private Map<String, List<Quest>> offered = Map.of();
 
-    public QuestService(JavaPlugin plugin, QuestStore store, EconomyService economy, PlacedBlocks placed, SpawnerItems spawnerItems, YamlConfiguration cfg) {
+    public QuestService(JavaPlugin plugin, QuestStore store, Period period, EconomyService economy, PlacedBlocks placed, SpawnerItems spawnerItems, YamlConfiguration cfg) {
         this.plugin = plugin;
         this.store = store;
+        this.period = period;
         this.economy = economy;
         this.placed = placed;
         this.spawnerItems = spawnerItems;
@@ -128,9 +130,9 @@ public final class QuestService implements CommandExecutor, Listener {
 
     /** Every second: roll the week over, and count walking for walk quests. */
     private void tick() {
-        if (store.roll(GameWeek.current())) {
+        if (store.roll(period.current())) {
             walked.clear();
-            plugin.getServer().sendRichMessage("<color:#ffa95e><bold>Quests</bold> <color:#ececec>A new week, new quests. "
+            plugin.getServer().sendRichMessage("<color:#ffa95e><bold>Quests</bold> <color:#ececec>New quests are up. "
                     + "<color:#ffcf9e><click:run_command:'/quests'><hover:show_text:'Open quests'>[Open quests]</hover></click>");
         }
         for (Player p : plugin.getServer().getOnlinePlayers()) {
@@ -157,7 +159,7 @@ public final class QuestService implements CommandExecutor, Listener {
 
     /** This week's quests per difficulty, the same for everyone and after restarts. */
     private Map<String, List<Quest>> offered() {
-        long week = GameWeek.current();
+        long week = period.current();
         if (week != offeredWeek) {
             Map<String, List<Quest>> picked = new LinkedHashMap<>();
             for (String d : difficulties.getKeys(false)) {
@@ -294,14 +296,14 @@ public final class QuestService implements CommandExecutor, Listener {
     private void open(Player player) {
         UUID id = player.getUniqueId();
         Quest active = active(player);
-        Menu menu = new Menu(5, "Weekly quests");
-        menu.button(4, Icons.named(Material.CLOCK, "<color:#ffa95e>Weekly quests",
+        Menu menu = new Menu(5, "Quests");
+        menu.button(4, Icons.named(Material.CLOCK, "<color:#ffa95e>Quests",
                 "<color:#ececec>Pick one quest at a time and finish",
                 "<color:#ececec>it for the reward. Each quest can be",
-                "<color:#ececec>done once a week. Unfinished quests",
-                "<color:#ececec>reset with the week.",
+                "<color:#ececec>done once per reset. Unfinished",
+                "<color:#ececec>quests are lost when quests reset.",
                 "",
-                "<color:#ffcf9e>New quests in about " + GameWeek.timeLeft()), null);
+                "<color:#ffcf9e>New quests in about " + period.timeLeft()), null);
 
         int row = 1;
         for (var entry : offered().entrySet()) {

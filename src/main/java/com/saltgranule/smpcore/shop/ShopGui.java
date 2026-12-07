@@ -57,7 +57,7 @@ public final class ShopGui {
         menu.button(3, mostSoldIcon(), p -> openList(p, "Most sold", sell.topSold(TOP_SOLD).stream().map(Map.Entry::getKey).toList()));
         menu.button(4, Icons.named(Material.CLOCK, "<color:#ffa95e><bold>Weekly deals",
                 "<color:#ececec>" + deals.deals().size() + " items sell for up to <color:#ffa95e>" + deals.maxPercent() + "<color:#ececec> more this week",
-                "<color:#b5b5b5>New deals in " + deals.daysLeft() + " Minecraft day(s)", "", "<color:#ffcf9e>Click to view"), p -> openList(p, "Weekly deals", deals.deals()));
+                "<color:#b5b5b5>New deals in " + deals.timeLeft(), "", "<color:#ffcf9e>Click to view"), p -> openList(p, "Weekly deals", deals.deals()));
         menu.button(5, trendingIcon(), p -> {
             List<Material> items = new ArrayList<>(sell.trending(TRENDING, true));
             items.addAll(sell.trending(TRENDING, false));

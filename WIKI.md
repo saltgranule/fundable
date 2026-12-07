@@ -50,7 +50,7 @@ You start with **$500**.
 | `/pwarp delete <name>` | Delete your warp |
 | `/pwarp feature <name>` | Buy a featured spot for your warp |
 | `/skills` | Your skill levels and bonuses |
-| `/quests` (`/quest`) | This week's quests |
+| `/quests` (`/quest`) | Today's quests |
 | `/tag` (`/tags`) | Create, edit and take off name tags |
 | `/sb` | Show or hide the sidebar |
 
@@ -99,7 +99,7 @@ Hover them for the list, or click to buy from it.
 
 ### Weekly deals
 
-Every 7 Minecraft days, **5 items** from the gathering categories (ores, farming, mobs, nether, ocean, end, wood) get a random **+17% to +47%** sell bonus on top of the market price. They're listed in `/shop`, and the whole server is told when a new week starts.
+Every week (Monday at midnight, server time), **5 items** from the gathering categories (ores, farming, mobs, nether, ocean, end, wood) get a random **+17% to +47%** sell bonus on top of the market price. They're listed in `/shop`, and the whole server is told when a new week starts.
 
 ---
 
@@ -142,11 +142,11 @@ Every 7 Minecraft days, **5 items** from the gathering categories (ores, farming
 
 ## Quests
 
-Every 7 Minecraft days (about 2h20m of play, sooner if people sleep) a new set of quests goes up in `/quests`, the same for everyone. Unfinished quests reset with the week, so the menu shows how long is left.
+Every day at midnight (server time) a new set of quests goes up in `/quests`, the same for everyone. Unfinished quests reset too, so the menu shows how long is left.
 
-- **3 easy, 3 medium and 2 hard** quests each week: kill mobs, break blocks, harvest crops, walk or fish.
+- **3 easy, 3 medium and 2 hard** quests each day: kill mobs, break blocks, harvest crops, walk or fish.
 - Pick **one at a time**. Its progress shows on your scoreboard and above your hotbar.
-- Finish it for the reward, then pick another. Each quest can be done once a week.
+- Finish it for the reward, then pick another. Each quest can be done once a day.
 - **Abandon** a quest from the menu to switch, but its progress is lost.
 
 | Difficulty | Reward |

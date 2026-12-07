@@ -24,10 +24,12 @@ shop:
     drift-hours: 6
     # "Most sold" in /shop covers this many hours.
     stats-hours: 48
-  # Every 7 Minecraft days, this many items from these shop categories sell for more,
+  # Every rotate-hours of real time (168 = weekly, on Monday at the server's local midnight),
+  # this many items from these shop categories sell for more,
   # each with its own random bonus between min-bonus and max-bonus (0.17 = +17%).
   # Only categories worth gathering, so a deal is worth chasing.
   weekly-deals:
+    rotate-hours: 168
     count: 5
     min-bonus: 0.17
     max-bonus: 0.47
