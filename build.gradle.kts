@@ -33,3 +33,10 @@ tasks.processResources {
 tasks.test {
     useJUnitPlatform()
 }
+
+// Every build drops the jar into the local test server.
+val deployLocal by tasks.registering(Copy::class) {
+    from(tasks.jar)
+    into("localserver/plugins")
+}
+tasks.build { finalizedBy(deployLocal) }

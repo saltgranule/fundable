@@ -18,6 +18,7 @@ MUD: 0.5
 SAND: 0.5
 RED_SAND: 0.75
 GRAVEL: 0.5
+FLINT: 1
 CLAY_BALL: 1
 COBBLESTONE: 1
 COBBLED_DEEPSLATE: 1
@@ -147,4 +148,3 @@ END_STONE: 2
 
 # --- No recipe, so priced by hand ---
 "*_CONCRETE": 3
-NAME_TAG: 20

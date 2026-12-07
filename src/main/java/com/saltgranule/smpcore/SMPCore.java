@@ -31,6 +31,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        getConfig().options().copyDefaults(true); // add settings from newer versions to an existing config.yml
+        saveConfig();
         try {
             getDataFolder().mkdirs();
             db = new Database("jdbc:sqlite:" + new File(getDataFolder(), "data.db"), getLogger());
