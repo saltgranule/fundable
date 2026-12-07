@@ -28,6 +28,7 @@ import com.saltgranule.smpcore.spawners.SpawnerShop;
 import com.saltgranule.smpcore.spawners.SpawnerStacks;
 import com.saltgranule.smpcore.tags.TagService;
 import com.saltgranule.smpcore.tags.TagStore;
+import com.saltgranule.smpcore.teleport.TeleportRequests;
 import com.saltgranule.smpcore.trade.TradeEscrow;
 import com.saltgranule.smpcore.trade.TradeService;
 import org.bukkit.entity.Player;
@@ -162,6 +163,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var homeCommands = new HomeCommands(homes, getConfig().getInt("homes.max", 5));
         for (String name : List.of("sethome", "home", "homes", "delhome")) getCommand(name).setExecutor(homeCommands);
         getCommand("pwarp").setExecutor(new WarpCommands(warps));
+        var tpa = new TeleportRequests(this);
+        for (String name : List.of("tpa", "tpahere", "tpaccept", "tpdeny", "tptoggle")) getCommand(name).setExecutor(tpa);
+        getServer().getPluginManager().registerEvents(tpa, this);
 
         for (Player p : getServer().getOnlinePlayers()) { // covers /reload
             economy.join(p.getUniqueId(), p.getName());

@@ -70,6 +70,23 @@ commands:
     description: Design, buy and wear name tags.
     usage: /tag
     aliases: [tags]
+  tpa:
+    description: Ask to teleport to a player.
+    usage: /tpa <player>
+  tpahere:
+    description: Ask a player to teleport to you.
+    usage: /tpahere <player>
+  tpaccept:
+    description: Accept a teleport request.
+    usage: /tpaccept [player]
+    aliases: [tpyes]
+  tpdeny:
+    description: Deny a teleport request.
+    usage: /tpdeny [player]
+    aliases: [tpno]
+  tptoggle:
+    description: Turn teleport requests on or off.
+    usage: /tptoggle
 
 permissions:
   smpcore.admin:

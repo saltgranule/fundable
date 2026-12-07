@@ -79,6 +79,10 @@ trade:
   # Both players ready → this many seconds before the swap. Any change cancels it.
   countdown-seconds: 5
 
+teleport:
+  # /tpa and /tpahere requests expire after this long.
+  request-timeout-seconds: 60
+
 coinflip:
   min-bet: 10
   max-bet: 1000000
