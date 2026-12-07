@@ -3,6 +3,8 @@ package com.saltgranule.smpcore;
 import com.saltgranule.smpcore.auction.AuctionCommands;
 import com.saltgranule.smpcore.auction.AuctionGui;
 import com.saltgranule.smpcore.auction.AuctionHouse;
+import com.saltgranule.smpcore.coinflip.CoinflipCommands;
+import com.saltgranule.smpcore.coinflip.CoinflipTable;
 import com.saltgranule.smpcore.core.Database;
 import com.saltgranule.smpcore.economy.EconomyCommands;
 import com.saltgranule.smpcore.economy.EconomyService;
@@ -26,6 +28,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.logging.Level;
@@ -36,6 +39,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private EconomyService economy;
     private AuctionHouse auctions;
     private TradeEscrow tradeEscrow;
+    private CoinflipTable coinflips;
 
     @Override
     public void onEnable() {
@@ -52,6 +56,11 @@ public final class SMPCore extends JavaPlugin implements Listener {
                     ah.getDouble("sales-tax"), (long) (ah.getDouble("duration-hours") * 3_600_000),
                     ah.getInt("max-listings"), Money.parse(ah.getString("min-price"))));
             tradeEscrow = new TradeEscrow(db);
+            var cf = getConfig().getConfigurationSection("coinflip");
+            coinflips = new CoinflipTable(db, economy, new CoinflipTable.Settings(
+                    Money.parse(cf.getString("min-bet")), Money.parse(cf.getString("max-bet")), cf.getDouble("tax"),
+                    (long) (cf.getDouble("expire-minutes") * 60_000), cf.getInt("max-open-per-player")),
+                    new SecureRandom());
         } catch (SQLException | IllegalArgumentException e) {
             getLogger().log(Level.SEVERE, "Could not start economy or auction house, disabling SMPCore", e);
             getServer().getPluginManager().disablePlugin(this);
@@ -89,6 +98,10 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getCommand("trade").setExecutor(trade);
         getServer().getPluginManager().registerEvents(trade, this);
         trade.start();
+
+        var cfCommands = new CoinflipCommands(this, coinflips, economy);
+        getCommand("coinflip").setExecutor(cfCommands);
+        cfCommands.start();
         for (Player p : getServer().getOnlinePlayers()) economy.join(p.getUniqueId(), p.getName()); // covers /reload
 
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
@@ -103,6 +116,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         for (Player p : getServer().getOnlinePlayers()) {
             if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu) p.closeInventory();
         }
+        if (coinflips != null) coinflips.refundAll();
         if (db != null) db.close(); // flushes every queued write
     }
 

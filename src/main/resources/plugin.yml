@@ -34,6 +34,10 @@ commands:
   trade:
     description: Trade items and money directly with a nearby player.
     usage: /trade <player> | accept <player> | deny <player> | toggle
+  coinflip:
+    description: Bet money against another player, 50/50.
+    usage: /coinflip [amount|cancel]
+    aliases: [cf]
   leaderboard:
     description: Show the richest players.
     usage: /lb
