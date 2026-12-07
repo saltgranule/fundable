@@ -165,7 +165,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
 
         for (Player p : getServer().getOnlinePlayers()) { // covers /reload
             economy.join(p.getUniqueId(), p.getName());
-            p.playerListName(tags.name(p));
+            tags.apply(p);
         }
 
         if (getServer().getPluginManager().getPlugin("Vault") != null) {

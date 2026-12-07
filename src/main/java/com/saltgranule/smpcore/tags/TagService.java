@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * /tag: design a name style (icon, bold, gradient) and buy it as a name tag item. Right-click the item
- * to wear it; your previous tag comes back as an item. Tags can be traded and auctioned like anything else.
+ * to wear it; your previous tag comes back as an item. Worn tags show in chat, the tab list and the scoreboard. Tags can be traded and auctioned like anything else.
  */
 public final class TagService implements CommandExecutor, Listener {
 
@@ -60,6 +60,13 @@ public final class TagService implements CommandExecutor, Listener {
     public Component name(Player player) {
         Style style = store.worn(player.getUniqueId());
         return style == null ? Component.text(player.getName()) : render(style, player.getName());
+    }
+
+    /** Puts the worn tag on the player's chat name (Paper's chat uses the display name) and tab list name. */
+    public void apply(Player player) {
+        Component name = name(player);
+        player.displayName(name);
+        player.playerListName(name);
     }
 
     private Component render(Style style, String name) {
@@ -117,7 +124,7 @@ public final class TagService implements CommandExecutor, Listener {
         player.getInventory().setItem(event.getHand(), hand.getAmount() > 0 ? hand : null);
         Style before = store.wear(player.getUniqueId(), style);
         if (before != null) Inventories.give(player, item(before), 1);
-        player.playerListName(name(player));
+        apply(player);
         player.sendRichMessage("<color:#6fdc8c>You're now wearing <tag>", Placeholder.component("tag", name(player)));
     }
 
@@ -129,7 +136,7 @@ public final class TagService implements CommandExecutor, Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        event.getPlayer().playerListName(name(event.getPlayer()));
+        apply(event.getPlayer());
     }
 
     // ---- /tag designer ----
@@ -161,7 +168,7 @@ public final class TagService implements CommandExecutor, Listener {
             menu.button(18, Icons.named(Material.SHEARS, "<color:#ffcf9e>Take off your tag", "<color:#ececec>It goes back in your inventory"), p -> {
                 Style before = store.wear(p.getUniqueId(), null);
                 if (before != null) Inventories.give(p, item(before), 1);
-                p.playerListName(name(p));
+                apply(p);
                 openDesigner(p, iconIdx, bold, gradientIdx);
             });
         }
