@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** Levels, XP gain (with notifications) and skill settings from skills.yml. */
 public final class SkillService implements Listener {
@@ -77,7 +78,15 @@ public final class SkillService implements Listener {
         return cfg.getDouble(skill.key() + "." + setting);
     }
 
+    /**
+     * Not every action pays: XP lands with the skill's xp-chance, scaled up by 1/chance so the average
+     * rate stays the same, then wobbled by ±xp-variance. Fewer, bigger gains also mean fewer boss bar pops.
+     */
     public void give(Player player, Skill skill, double amount) {
+        var random = ThreadLocalRandom.current();
+        double chance = cfg.getDouble(skill.key() + ".xp-chance", cfg.getDouble("xp-chance", 1));
+        if (chance <= 0 || random.nextDouble() >= chance) return;
+        amount = amount / chance * (1 + (random.nextDouble() * 2 - 1) * cfg.getDouble("xp-variance", 0));
         int before = level(player, skill);
         long added = store.add(player.getUniqueId(), skill.key(), Math.round(amount), System.currentTimeMillis());
         if (added <= 0) return;

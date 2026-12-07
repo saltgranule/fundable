@@ -21,10 +21,12 @@ import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Right-side sidebar (name, money, biome, rank) and the tab list header/footer. Lines are edited in place (no flicker). */
 public final class ScoreboardService implements Listener {
@@ -100,7 +102,7 @@ public final class ScoreboardService implements Listener {
         TagResolver placeholders = TagResolver.resolver(server,
                 Placeholder.unparsed("name", player.getName()),
                 Placeholder.unparsed("money", Money.format(economy.balance(player.getUniqueId()))),
-                Placeholder.component("biome", Component.translatable("biome." + biome.namespace() + "." + biome.value())),
+                Placeholder.component("biome", biomeName(biome)),
                 Placeholder.unparsed("rank", rank == 0 ? "-" : String.valueOf(rank)));
         player.sendPlayerListHeaderAndFooter(MiniMessage.miniMessage().deserialize(tabHeader, placeholders),
                 MiniMessage.miniMessage().deserialize(tabFooter, placeholders));
@@ -112,6 +114,16 @@ public final class ScoreboardService implements Listener {
             score.setScore(lines.size() - i); // higher score = higher on the sidebar
             score.customName(text);
         }
+    }
+
+    /** The client translates vanilla biomes; datapack biomes (Terralith etc.) have no translation, so fall back to "Volcanic Peaks" from volcanic_peaks. */
+    private static Component biomeName(Key biome) {
+        String path = biome.value();
+        String fallback = Arrays.stream(path.substring(path.lastIndexOf('/') + 1).split("_"))
+                .filter(w -> !w.isEmpty())
+                .map(w -> Character.toUpperCase(w.charAt(0)) + w.substring(1))
+                .collect(Collectors.joining(" "));
+        return Component.translatable("biome." + biome.namespace() + "." + path.replace('/', '.'), fallback);
     }
 
     /** The player's own sidebar, created on first use. */

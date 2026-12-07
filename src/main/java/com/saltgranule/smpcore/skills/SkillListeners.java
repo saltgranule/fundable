@@ -253,7 +253,7 @@ public final class SkillListeners implements Listener {
             ItemStack hand = player.getInventory().getItemInMainHand();
             if (hand.isEmpty()) {
                 event.setDamage(event.getDamage() + skills.scaled(player, Skill.BRAWLER, "max-bonus-damage"));
-                skills.give(player, Skill.BRAWLER, skills.setting(Skill.BRAWLER, "xp-per-hit") * spawnerFactor);
+                skills.give(player, Skill.BRAWLER, event.getFinalDamage() * skills.setting(Skill.BRAWLER, "xp-per-damage") * spawnerFactor);
             } else if (isWeapon(hand.getType())) {
                 event.setDamage(event.getDamage() * (1 + skills.scaled(player, Skill.COMBAT, "max-bonus-damage")));
             }
@@ -298,7 +298,9 @@ public final class SkillListeners implements Listener {
                 hook.setWaitTime((int) (hook.getMinWaitTime() * faster), (int) (hook.getMaxWaitTime() * faster));
             }
             case CAUGHT_FISH -> {
-                skills.give(player, Skill.FISHING, skills.setting(Skill.FISHING, "xp-per-catch"));
+                Material caught = event.getCaught() instanceof Item item ? item.getItemStack().getType() : null;
+                double xp = caught == null ? 0 : skills.config().getDouble("fishing.xp." + caught.name(), skills.setting(Skill.FISHING, "xp-per-catch"));
+                skills.give(player, Skill.FISHING, xp);
                 if (event.getCaught() instanceof Item item && ThreadLocalRandom.current().nextDouble() < skills.scaled(player, Skill.FISHING, "max-double-chance")) {
                     grow(item, 1);
                 }

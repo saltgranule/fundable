@@ -21,6 +21,7 @@ public final class SellMenu extends Menu {
 
     private static final int LAST_ITEM_SLOT = 44;
     private static final int SELL_SLOT = 49;
+    private static final int SELL_ALL_SLOT = 51;
     private final SellService sell;
 
     public SellMenu(SellService sell, Player player) {
@@ -39,7 +40,8 @@ public final class SellMenu extends Menu {
         }
         if (event.getClickedInventory() == getInventory() && event.getSlot() > LAST_ITEM_SLOT) {
             event.setCancelled(true);
-            return event.getSlot() == SELL_SLOT ? this::sellAll : null;
+            if (event.getSlot() == SELL_SLOT) return this::sellMenu;
+            return event.getSlot() == SELL_ALL_SLOT ? this::sellEverything : null;
         }
         return this::refresh; // let the move happen, then update the preview
     }
@@ -67,9 +69,22 @@ public final class SellMenu extends Menu {
         }
     }
 
-    private void sellAll(Player player) {
+    private void sellMenu(Player player) {
         sell.sell(player, getInventory(), 0, LAST_ITEM_SLOT);
         refresh(player);
+    }
+
+    /** Moves every sellable stack from the player's inventory (not armor/offhand) into the menu, then sells it all at once. */
+    private void sellEverything(Player player) {
+        var inv = player.getInventory();
+        for (int slot = 0; slot < 36; slot++) {
+            ItemStack item = inv.getItem(slot);
+            if (!sell.sellable(item)) continue;
+            inv.setItem(slot, null); // take first so the item can never exist twice
+            var leftover = getInventory().addItem(item).values().stream().findFirst().orElse(null);
+            inv.setItem(slot, leftover); // menu full: the rest stays in the player's slot
+        }
+        sellMenu(player);
     }
 
     private void refresh(Player player) {
@@ -79,5 +94,12 @@ public final class SellMenu extends Menu {
                 "<color:#ececec>You get: <color:#ffa95e>" + Money.format(preview.cents()),
                 "",
                 "<color:#b5b5b5>Unsellable items are returned on close."), null);
+        var everything = sell.preview(player.getUniqueId(), player.getInventory(), 0, 35);
+        button(SELL_ALL_SLOT, Icons.named(Material.HOPPER, "<color:#ffa95e><bold>Sell all",
+                "<color:#ececec>Sells the items above and every",
+                "<color:#ececec>sellable item in your inventory.",
+                "<color:#ececec>Inventory: <white>" + everything.items() + " items <color:#ffa95e>" + Money.format(everything.cents()),
+                "",
+                "<color:#b5b5b5>Armor and offhand are never sold."), null);
     }
 }

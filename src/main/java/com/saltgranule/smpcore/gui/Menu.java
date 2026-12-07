@@ -1,8 +1,6 @@
 package com.saltgranule.smpcore.gui;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -23,15 +21,13 @@ import java.util.function.Consumer;
  */
 public class Menu implements InventoryHolder {
 
-    private static final TextColor TITLE_COLOR = TextColor.color(0x8C4A12);
-
     private final Inventory inventory;
     private final Map<Integer, Consumer<Player>> actions = new HashMap<>();
 
     public Menu(int rows, String miniMessageTitle) {
-        // Titles sit on the light inventory background where pastels vanish, so they get one dark colour.
+        // Titles keep the vanilla inventory colour; pastels vanish on the light background.
         String plain = PlainTextComponentSerializer.plainText().serialize(MiniMessage.miniMessage().deserialize(miniMessageTitle));
-        inventory = Bukkit.createInventory(this, rows * 9, Component.text(plain, TITLE_COLOR, TextDecoration.BOLD));
+        inventory = Bukkit.createInventory(this, rows * 9, Component.text(plain));
     }
 
     public void button(int slot, ItemStack icon, Consumer<Player> action) {

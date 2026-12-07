@@ -6,6 +6,11 @@ max-level: 100
 curve-base: 20
 curve-exponent: 1.5
 
+# Not every action gives XP: each one pays out with this chance (per skill: <skill>.xp-chance).
+# A payout is scaled by 1/chance, so the average stays the same, then varied by ±xp-variance.
+xp-chance: 0.4
+xp-variance: 0.3
+
 # Max XP each skill can earn per player per minute (stops AFK farms maxing skills).
 max-xp-per-minute: 600
 # XP from mobs that came from a spawner is multiplied by this.
@@ -14,6 +19,7 @@ spawner-mob-xp-multiplier: 0.25
 stacked-mob-xp-exponent: 0.5
 
 acrobatics:
+  xp-chance: 0.8               # falls are rare, so most of them count
   xp-per-damage: 10            # per half-heart of fall damage taken (and survived; at least 1 heart)
   cooldown-seconds: 5          # no XP again until this long has passed...
   min-distance: 8              # ...AND you're this many blocks from your last XP fall
@@ -21,7 +27,7 @@ acrobatics:
   max-roll-chance: 0.10        # chance to take no fall damage at all
 
 brawler:
-  xp-per-hit: 2                # hitting a mob or player with an empty hand
+  xp-per-damage: 2             # per half-heart of damage dealt with an empty hand (crits and bonus damage count)
   max-bonus-damage: 6          # extra fist damage (half-hearts)
 
 mining:
@@ -77,6 +83,7 @@ farming:
     CACTUS: 1
 
 combat:
+  xp-chance: 0.7
   xp-per-max-health: 1.5       # killing a mob with a weapon: XP = max health × this (a stacked mob counts as one)
   max-bonus-damage: 0.3        # weapon damage +30%
 
@@ -86,7 +93,28 @@ archery:
   max-save-arrow-chance: 0.3   # chance a shot doesn't use up the arrow
 
 fishing:
-  xp-per-catch: 40
+  xp-chance: 0.8
+  xp-per-catch: 30             # fish and anything not listed below
+  xp:                          # treasure is worth more, junk less
+    TROPICAL_FISH: 45
+    PUFFERFISH: 45
+    ENCHANTED_BOOK: 120
+    NAME_TAG: 100
+    SADDLE: 100
+    NAUTILUS_SHELL: 100
+    BOW: 80
+    FISHING_ROD: 60
+    LILY_PAD: 15
+    LEATHER_BOOTS: 10
+    LEATHER: 10
+    BONE: 10
+    BOWL: 10
+    STICK: 10
+    STRING: 10
+    ROTTEN_FLESH: 10
+    INK_SAC: 10
+    TRIPWIRE_HOOK: 10
+    POTION: 10
   max-faster-bite: 0.5         # fish bite up to 50% sooner
   max-double-chance: 0.3       # chance a catch comes in doubled
 
@@ -115,6 +143,7 @@ excavation:
     NAME_TAG: 0.001
 
 endurance:
+  xp-chance: 0.5
   xp-per-damage: 8             # per half-heart of damage taken and survived (not falls: those train acrobatics)
   levels-per-heart: 25         # +1 max heart every 25 levels
   # Damage that gives no XP: falls train acrobatics; the rest can be AFK-farmed (cactus, berry bushes, suffocation).
