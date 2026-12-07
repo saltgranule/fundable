@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -22,7 +23,7 @@ import java.util.List;
 
 /**
  * Mobs from stacked spawners merge into one mob carrying a count, so a x64 spawner doesn't flood the
- * area with entities. They stand still (no AI) and killing one kills the whole stack: drops and XP × count.
+ * area with entities. They stand still (no AI), have count^health-exponent times the health, and killing one kills the whole stack: drops and XP × count.
  */
 public final class MobStacks implements Listener {
 
@@ -31,6 +32,7 @@ public final class MobStacks implements Listener {
     private final boolean enabled;
     private final double radius;
     private final int maxStack;
+    private final double healthExponent;
 
     public MobStacks(Plugin plugin, SpawnerStacks spawners, YamlConfiguration cfg) {
         this.spawners = spawners;
@@ -38,6 +40,7 @@ public final class MobStacks implements Listener {
         this.enabled = cfg.getBoolean("mob-stacking.enabled", true);
         this.radius = cfg.getDouble("mob-stacking.radius", 8);
         this.maxStack = Math.max(1, cfg.getInt("mob-stacking.max-stack", 200));
+        this.healthExponent = cfg.getDouble("mob-stacking.health-exponent", 0.5);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -88,6 +91,12 @@ public final class MobStacks implements Listener {
         mob.customName(Component.translatable(mob.getType()).color(TextColor.color(0xFFA95E)).decorate(TextDecoration.BOLD)
                 .append(Component.text(" x" + count, TextColor.color(0xFFFFFF)).decoration(TextDecoration.BOLD, false)));
         mob.setCustomNameVisible(true);
+        var health = mob.getAttribute(Attribute.MAX_HEALTH);
+        if (health != null) { // one mob's health × count^exponent; 1024 is Paper's default attribute cap
+            double before = health.getValue();
+            health.setBaseValue(Math.min(1024, health.getDefaultValue() * Math.pow(count, healthExponent)));
+            mob.setHealth(Math.max(1, Math.min(health.getValue(), mob.getHealth() + health.getValue() - before))); // merged mobs add their health; damage taken stays
+        }
         if (mob instanceof Mob m) m.setAware(false); // no pathfinding or attacks, but gravity and water still move it into kill chambers
     }
 }

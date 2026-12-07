@@ -11,6 +11,9 @@ mob-stacking:
   enabled: true
   radius: 8
   max-stack: 200
+  # A stack has one mob's health × count^this. 0.5 = square root (like stacked Combat XP): x4 has 2x health, x100 has 10x.
+  # 1 = full health per mob, 0 = always one mob's health.
+  health-exponent: 0.5
 
 # Price in dollars per spawner. Only these mobs are sold.
 # Priced at ~5x the sell value one spawner's drops make per hour (~430 mobs/h, before sell fatigue).
