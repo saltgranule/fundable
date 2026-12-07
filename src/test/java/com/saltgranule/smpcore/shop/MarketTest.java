@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class MarketTest {
 
     static final long HOUR = 3_600_000;
-    static final MarketPricing PRICING = new MarketPricing(0.35, 5000_00, 6 * HOUR, 0.5, 0.25, 6 * HOUR);
+    static final MarketPricing PRICING = new MarketPricing(0.35, 5000_00, 6 * HOUR, 0.5, 0.25, 6 * HOUR, java.util.Set.of("CARROT", "POTATO"));
 
     @TempDir Path dir;
 
@@ -32,6 +32,7 @@ class MarketTest {
             assertTrue(PRICING.quote("CARROT", 100_00, 1, null, t).cents() * 1.47 < 100_00);
         }
         assertTrue(moved, "prices move over time");
+        assertEquals(1, PRICING.target("OAK_SLAB", 0), "non-farmable items don't drift");
     }
 
     @Test

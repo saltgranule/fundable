@@ -84,14 +84,14 @@ Sell prices are shared by the whole server and move.
 - At a normal price, selling pays **35%** of the buy price.
 - Selling lowers an item's price for everyone: every $2,500 sold knocks about 10% off. Normal play barely moves prices; huge farms can crash an item to 10% of normal. A big sale pays less and less as it goes.
 - Lowered prices recover over time, half way back every 4 hours.
-- Even untouched items drift up or down by up to 25% every few hours.
+- Farmable items (mob drops, crops, ores, logs, fish) also drift up or down by up to 35% every few hours, so check Trending before you sell.
 - Every item in `/shop` shows its live sell price and change, like **+12%** or **-31%**.
 
 At the top of `/shop`:
 
 - **Most sold:** the top 10 items by money paid out over the last 48 hours, with what a stack sells for now.
 - **Weekly deals:** this week's bonus items (below).
-- **Trending:** the 5 items selling highest and the 5 lowest right now.
+- **Trending:** the 5 farmable items selling highest and the 5 lowest right now.
 
 Hover them for the list, or click to buy from it.
 
@@ -99,7 +99,7 @@ Hover them for the list, or click to buy from it.
 
 ### Weekly deals
 
-Every week (Monday at midnight, server time), **5 items** from the gathering categories (ores, farming, mobs, nether, ocean, end, wood) get a random **+17% to +47%** sell bonus on top of the market price. They're listed in `/shop`, and the whole server is told when a new week starts.
+Every week (Monday at midnight, server time), **6 farmable items** (mob drops, crops, ores, logs, fish) get a random **+25% to +60%** sell bonus on top of the market price. They're listed in `/shop`, and the whole server is told when a new week starts.
 
 ---
 

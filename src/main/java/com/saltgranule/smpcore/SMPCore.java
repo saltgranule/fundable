@@ -6,6 +6,8 @@ import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.coinflip.CoinflipCommands;
 import com.saltgranule.smpcore.coinflip.CoinflipTable;
 import com.saltgranule.smpcore.core.Database;
+import com.saltgranule.smpcore.core.Materials;
+import org.bukkit.Material;
 import com.saltgranule.smpcore.core.Period;
 import com.saltgranule.smpcore.quests.QuestService;
 import com.saltgranule.smpcore.quests.QuestStore;
@@ -75,6 +77,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private YamlConfiguration questConfig;
     private Period questPeriod;
     private Market market;
+    private List<Material> gatherables;
     private QuestService quests;
 
     @Override
@@ -117,10 +120,13 @@ public final class SMPCore extends JavaPlugin implements Listener {
             questConfig = loadWithDefaults("quests.yml");
             questPeriod = Period.hours(questConfig.getDouble("reset-hours", 24));
             questStore = new QuestStore(db, questPeriod.current());
+            gatherables = getConfig().getStringList("shop.gatherables").stream()
+                    .flatMap(p -> Materials.items(p, getLogger()).stream()).distinct().toList();
             var mc = getConfig().getConfigurationSection("shop.market");
             market = new Market(db, new MarketPricing(getConfig().getDouble("shop.sell-ratio", 0.35),
                     Money.parse(mc.getString("impact")), mc.getDouble("recovery-half-life-hours") * 3_600_000, mc.getDouble("min"),
-                    mc.getDouble("drift"), (long) (mc.getDouble("drift-hours") * 3_600_000)), mc.getLong("stats-hours"), System.currentTimeMillis());
+                    mc.getDouble("drift"), (long) (mc.getDouble("drift-hours") * 3_600_000),
+                    gatherables.stream().map(Enum::name).collect(java.util.stream.Collectors.toSet())), mc.getLong("stats-hours"), System.currentTimeMillis());
         } catch (SQLException | IllegalArgumentException e) {
             getLogger().log(Level.SEVERE, "Could not load SMPCore's data or settings, disabling SMPCore", e);
             getServer().getPluginManager().disablePlugin(this);
@@ -133,9 +139,10 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var cfg = getConfig();
         double sellRatio = cfg.getDouble("shop.sell-ratio", 0.35);
         var catalog = ShopCatalog.load(this, cfg.getDouble("shop.craft-markup", 0.05), sellRatio);
-        var deals = new WeeklyDeals(catalog, cfg.getConfigurationSection("shop.weekly-deals"));
+        var farmable = gatherables.stream().filter(m -> catalog.price(m) != null).toList();
+        var deals = new WeeklyDeals(farmable, cfg.getConfigurationSection("shop.weekly-deals"));
         deals.start(this);
-        var sell = new SellService(catalog, economy, market, deals);
+        var sell = new SellService(catalog, economy, market, deals, farmable);
         var shopGui = new ShopGui(catalog, sell, economy, deals, cfg.getLong("shop.market.stats-hours"));
         var shopCommands = new ShopCommands(shopGui, sell);
         for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);

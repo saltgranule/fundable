@@ -8,11 +8,9 @@ import org.bukkit.plugin.Plugin;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 
 /**
  * Every rotation (a real week by default) a few items from the configured categories sell for more, each with its own
@@ -28,15 +26,13 @@ public final class WeeklyDeals {
     private long cachedWeek = -1;
     private Map<Material, Double> cached = Map.of();
 
-    public WeeklyDeals(ShopCatalog catalog, ConfigurationSection cfg) {
-        Set<Material> items = new LinkedHashSet<>();
-        List<String> ids = cfg.getStringList("categories");
-        for (var c : catalog.categories()) if (ids.contains(c.id())) items.addAll(c.items());
-        this.pool = List.copyOf(items);
+    /** {@code pool}: the farmable items deals are picked from (shop.gatherables). */
+    public WeeklyDeals(List<Material> pool, ConfigurationSection cfg) {
+        this.pool = List.copyOf(pool);
         this.count = cfg.getInt("count", 5);
         this.period = Period.hours(cfg.getDouble("rotate-hours", 168));
-        this.minBonus = cfg.getDouble("min-bonus", 0.17);
-        this.maxBonus = Math.max(minBonus, cfg.getDouble("max-bonus", 0.47));
+        this.minBonus = cfg.getDouble("min-bonus", 0.25);
+        this.maxBonus = Math.max(minBonus, cfg.getDouble("max-bonus", 0.60));
     }
 
     /** Announces the new deals in chat when a week rolls over. */

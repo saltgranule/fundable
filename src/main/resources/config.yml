@@ -18,22 +18,120 @@ shop:
     min: 0.1
     # A lowered price recovers half way back every this many hours.
     recovery-half-life-hours: 4
-    # Where prices settle wanders randomly within +/- this share, changing every drift-hours.
-    # Keep 0.35 x (1 + drift) x (1 + the biggest weekly deal) under 1, so buying to resell never pays.
-    drift: 0.25
+    # Where farmable items' prices settle wanders randomly within +/- this share, changing every drift-hours.
+    # Keep 0.35 x (1 + drift) x (1 + the biggest weekly deal) under 1, so buying to resell never pays
+    # (now 0.35 x 1.35 x 1.60 = 0.76).
+    drift: 0.35
     drift-hours: 6
     # "Most sold" in /shop covers this many hours.
     stats-hours: 48
   # Every rotate-hours of real time (168 = weekly, on Monday at the server's local midnight),
-  # this many items from these shop categories sell for more,
+  # this many items from shop.gatherables sell for more,
   # each with its own random bonus between min-bonus and max-bonus (0.17 = +17%).
   # Only categories worth gathering, so a deal is worth chasing.
   weekly-deals:
     rotate-hours: 168
-    count: 5
-    min-bonus: 0.17
-    max-bonus: 0.47
-    categories: [ores, farming, mobs, nether, ocean, end, wood]
+    count: 6
+    min-bonus: 0.25
+    max-bonus: 0.60
+
+  # Things players farm or gather in bulk. Weekly deals are picked from these, only these drift in
+  # price on their own, and Trending shows these plus anything sold lately. Patterns like *_LOG work.
+  gatherables:
+    # mob drops and farms
+    - ROTTEN_FLESH
+    - BONE
+    - STRING
+    - SPIDER_EYE
+    - GUNPOWDER
+    - ENDER_PEARL
+    - BLAZE_ROD
+    - BREEZE_ROD
+    - GHAST_TEAR
+    - SLIME_BALL
+    - MAGMA_CREAM
+    - PHANTOM_MEMBRANE
+    - SHULKER_SHELL
+    - INK_SAC
+    - GLOW_INK_SAC
+    - PRISMARINE_SHARD
+    - PRISMARINE_CRYSTALS
+    - IRON_INGOT
+    - GOLD_NUGGET
+    - GOLD_INGOT
+    - LEATHER
+    - FEATHER
+    - EGG
+    - WHITE_WOOL
+    - RABBIT_HIDE
+    - ARMADILLO_SCUTE
+    - BEEF
+    - PORKCHOP
+    - CHICKEN
+    - MUTTON
+    - RABBIT
+    - COOKED_BEEF
+    - COOKED_PORKCHOP
+    - COOKED_CHICKEN
+    - COOKED_MUTTON
+    - COOKED_RABBIT
+    - COD
+    - SALMON
+    - TROPICAL_FISH
+    - PUFFERFISH
+    # crops
+    - WHEAT
+    - CARROT
+    - POTATO
+    - BEETROOT
+    - MELON_SLICE
+    - PUMPKIN
+    - SUGAR_CANE
+    - CACTUS
+    - BAMBOO
+    - KELP
+    - COCOA_BEANS
+    - SWEET_BERRIES
+    - GLOW_BERRIES
+    - NETHER_WART
+    - HONEYCOMB
+    - APPLE
+    - CHORUS_FRUIT
+    # mining
+    - COAL
+    - RAW_COPPER
+    - RAW_IRON
+    - RAW_GOLD
+    - REDSTONE
+    - LAPIS_LAZULI
+    - QUARTZ
+    - GLOWSTONE_DUST
+    - AMETHYST_SHARD
+    - EMERALD
+    - DIAMOND
+    - ANCIENT_DEBRIS
+    - COBBLESTONE
+    - COBBLED_DEEPSLATE
+    - SAND
+    - GRAVEL
+    - CLAY_BALL
+    - NETHERRACK
+    - BASALT
+    - BLACKSTONE
+    - END_STONE
+    - OBSIDIAN
+    # wood
+    - OAK_LOG
+    - SPRUCE_LOG
+    - BIRCH_LOG
+    - JUNGLE_LOG
+    - ACACIA_LOG
+    - DARK_OAK_LOG
+    - MANGROVE_LOG
+    - CHERRY_LOG
+    - PALE_OAK_LOG
+    - CRIMSON_STEM
+    - WARPED_STEM
 
 homes:
   # Homes per player (/sethome, /home, /homes, /delhome).

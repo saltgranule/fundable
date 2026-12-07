@@ -13,6 +13,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -29,8 +31,10 @@ public final class SellService {
     private final EconomyService economy;
     private final Market market;
     private final WeeklyDeals deals;
+    private final List<Material> gatherables;
 
-    public SellService(ShopCatalog catalog, EconomyService economy, Market market, WeeklyDeals deals) {
+    public SellService(ShopCatalog catalog, EconomyService economy, Market market, WeeklyDeals deals, List<Material> gatherables) {
+        this.gatherables = gatherables;
         this.catalog = catalog;
         this.deals = deals;
         this.economy = economy;
@@ -119,11 +123,13 @@ public final class SellService {
         return out;
     }
 
-    /** The {@code count} items with the highest (or lowest) market multiplier right now. */
+    /** The {@code count} items with the highest (or lowest) market multiplier right now, among farmable items and anything sold lately. */
     public List<Material> trending(int count, boolean highest) {
         long now = System.currentTimeMillis();
+        Set<Material> candidates = new LinkedHashSet<>(gatherables);
+        topSold(100).forEach(e -> candidates.add(e.getKey()));
         Comparator<Material> byMultiplier = Comparator.comparingDouble(m -> market.multiplier(m.name(), now));
-        return catalog.priced().stream().sorted(highest ? byMultiplier.reversed() : byMultiplier).limit(count).toList();
+        return candidates.stream().filter(m -> catalog.price(m) != null).sorted(highest ? byMultiplier.reversed() : byMultiplier).limit(count).toList();
     }
 
     private static Result result(List<Line> lines) {
