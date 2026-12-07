@@ -56,6 +56,10 @@ public final class TagService implements CommandExecutor, Listener {
         return s == null ? List.of() : List.copyOf(s.getKeys(false));
     }
 
+    public boolean tagged(Player player) {
+        return store.worn(player.getUniqueId()) != null;
+    }
+
     /** The player's name with their worn tag, for the scoreboard and tab list. */
     public Component name(Player player) {
         Style style = store.worn(player.getUniqueId());

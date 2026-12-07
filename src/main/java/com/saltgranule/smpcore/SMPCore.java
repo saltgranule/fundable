@@ -26,6 +26,7 @@ import com.saltgranule.smpcore.spawners.MobStacks;
 import com.saltgranule.smpcore.spawners.SpawnerItems;
 import com.saltgranule.smpcore.spawners.SpawnerShop;
 import com.saltgranule.smpcore.spawners.SpawnerStacks;
+import com.saltgranule.smpcore.tags.Nameplates;
 import com.saltgranule.smpcore.tags.TagService;
 import com.saltgranule.smpcore.tags.TagStore;
 import com.saltgranule.smpcore.trade.TradeEscrow;
@@ -66,6 +67,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private HomeStore homes;
     private WarpStore warps;
     private TagStore tagStore;
+    private Nameplates nameplates;
 
     @Override
     public void onEnable() {
@@ -126,6 +128,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
         getServer().getPluginManager().registerEvents(scoreboard, this);
         getServer().getPluginManager().registerEvents(tags, this);
+        nameplates = new Nameplates(this, tags);
+        getServer().getPluginManager().registerEvents(nameplates, this);
+        nameplates.start();
         scoreboard.start();
 
         var ahCommands = new AuctionCommands(auctions, new AuctionGui(auctions, economy));
@@ -180,6 +185,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         for (Player p : getServer().getOnlinePlayers()) {
             if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu) p.closeInventory();
         }
+        if (nameplates != null) nameplates.clear();
         if (coinflips != null) coinflips.refundAll();
         if (skills != null) skills.flush();
         if (db != null) db.close(); // flushes every queued write
