@@ -38,3 +38,10 @@ auction:
   duration-hours: 48
   max-listings: 10
   min-price: 1
+
+trade:
+  # Players must be this close (same world) to trade. 0 = trade from anywhere.
+  max-distance: 15
+  request-timeout-seconds: 30
+  # Both players ready → this many seconds before the swap. Any change cancels it.
+  countdown-seconds: 5

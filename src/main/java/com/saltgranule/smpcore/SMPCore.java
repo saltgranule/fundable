@@ -17,6 +17,8 @@ import com.saltgranule.smpcore.shop.SellService;
 import com.saltgranule.smpcore.shop.ShopCatalog;
 import com.saltgranule.smpcore.shop.ShopCommands;
 import com.saltgranule.smpcore.shop.ShopGui;
+import com.saltgranule.smpcore.trade.TradeEscrow;
+import com.saltgranule.smpcore.trade.TradeService;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -33,6 +35,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private Database db;
     private EconomyService economy;
     private AuctionHouse auctions;
+    private TradeEscrow tradeEscrow;
 
     @Override
     public void onEnable() {
@@ -48,6 +51,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
                     ah.getDouble("listing-fee"), Money.parse(ah.getString("min-listing-fee")),
                     ah.getDouble("sales-tax"), (long) (ah.getDouble("duration-hours") * 3_600_000),
                     ah.getInt("max-listings"), Money.parse(ah.getString("min-price"))));
+            tradeEscrow = new TradeEscrow(db);
         } catch (SQLException | IllegalArgumentException e) {
             getLogger().log(Level.SEVERE, "Could not start economy or auction house, disabling SMPCore", e);
             getServer().getPluginManager().disablePlugin(this);
@@ -80,6 +84,11 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getCommand("ah").setExecutor(ahCommands);
         getServer().getPluginManager().registerEvents(ahCommands, this);
         ahCommands.start(this);
+
+        var trade = new TradeService(this, economy, tradeEscrow);
+        getCommand("trade").setExecutor(trade);
+        getServer().getPluginManager().registerEvents(trade, this);
+        trade.start();
         for (Player p : getServer().getOnlinePlayers()) economy.join(p.getUniqueId(), p.getName()); // covers /reload
 
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
