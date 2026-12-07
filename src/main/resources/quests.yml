@@ -1,5 +1,11 @@
 # /quests: every 7 Minecraft days a new set of quests is picked from the pool below.
 # Players work on one quest at a time and can finish each quest once a week.
+#
+# Balance: a "week" is only ~2h20m of server time (less when players sleep), and unfinished
+# progress is lost when it ends. So quests are sized to fit: easy ~15-20 min, medium ~30-40 min,
+# hard ~60-75 min of focused play. Normal gathering sells for roughly $500-1,500/h, and quests pay
+# about 2x that for the time spent: a bonus on top of gathering, not a replacement for it.
+# Mobs from bought (player-placed) spawners don't count toward kill quests; dungeon and fortress spawners do.
 
 # Per difficulty: how many quests are offered each week, and the reward for finishing one.
 # money is in dollars; items are MATERIAL: amount; spawners gives one random spawner from the list.
@@ -7,17 +13,17 @@
 difficulties:
   easy:
     offered: 3
-    money: 2000
+    money: 500
   medium:
     offered: 3
-    money: 6000
+    money: 1500
     items:
-      DIAMOND: 3
+      DIAMOND: 2
   hard:
     offered: 2
-    money: 15000
+    money: 4000
     items:
-      DIAMOND: 8
+      DIAMOND: 4
     spawners: [ZOMBIE, SKELETON, SPIDER, CREEPER, BLAZE]
     announce: true
 
@@ -34,129 +40,129 @@ quests:
     difficulty: easy
     type: kill
     target: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER]
-    amount: 40
+    amount: 25
     what: zombies
   skeletons:
     difficulty: easy
     type: kill
     target: [SKELETON, STRAY, BOGGED]
-    amount: 40
+    amount: 25
     what: skeletons
   spiders:
     difficulty: easy
     type: kill
     target: [SPIDER, CAVE_SPIDER]
-    amount: 30
+    amount: 20
     what: spiders
   logs:
     difficulty: easy
     type: break
     target: ["*_LOG", "*_STEM"]
-    amount: 256
+    amount: 160
     what: logs
   stone:
     difficulty: easy
     type: break
     target: [STONE, DEEPSLATE, TUFF, GRANITE, DIORITE, ANDESITE]
-    amount: 1000
+    amount: 640
     what: stone
   wheat:
     difficulty: easy
     type: harvest
     target: [WHEAT]
-    amount: 256
+    amount: 160
     what: wheat
   stroll:
     difficulty: easy
     type: walk
-    amount: 5000
+    amount: 4000
   angler:
     difficulty: easy
     type: fish
-    amount: 25
+    amount: 20
 
   # medium
   creepers:
     difficulty: medium
     type: kill
     target: [CREEPER]
-    amount: 40
+    amount: 25
     what: creepers
   endermen:
     difficulty: medium
     type: kill
     target: [ENDERMAN]
-    amount: 30
+    amount: 20
     what: endermen
   blazes:
     difficulty: medium
     type: kill
     target: [BLAZE]
-    amount: 40
+    amount: 30
     what: blazes
   iron:
     difficulty: medium
     type: break
     target: ["*IRON_ORE"]
-    amount: 96
+    amount: 48
     what: iron ore
   diggers:
     difficulty: medium
     type: break
     target: [SAND, RED_SAND, GRAVEL]
-    amount: 1000
+    amount: 640
     what: sand or gravel
   crops:
     difficulty: medium
     type: harvest
     target: [WHEAT, CARROTS, POTATOES, BEETROOTS]
-    amount: 1000
+    amount: 480
     what: crops
   hike:
     difficulty: medium
     type: walk
-    amount: 20000
+    amount: 10000
   fisher:
     difficulty: medium
     type: fish
-    amount: 75
+    amount: 50
 
   # hard
   diamonds:
     difficulty: hard
     type: break
     target: ["*DIAMOND_ORE"]
-    amount: 24
+    amount: 12
     what: diamond ore
   debris:
     difficulty: hard
     type: break
     target: [ANCIENT_DEBRIS]
-    amount: 16
+    amount: 8
     what: ancient debris
   wither_skeletons:
     difficulty: hard
     type: kill
     target: [WITHER_SKELETON]
-    amount: 40
+    amount: 25
     what: wither skeletons
   ender_hunt:
     difficulty: hard
     type: kill
     target: [ENDERMAN]
-    amount: 150
+    amount: 80
     what: endermen
   guardians:
     difficulty: hard
     type: kill
     target: [GUARDIAN, ELDER_GUARDIAN]
-    amount: 60
+    amount: 40
     what: guardians
   expedition:
     difficulty: hard
     type: walk
-    amount: 50000
+    amount: 20000
   master_angler:
     difficulty: hard
     type: fish
-    amount: 200
+    amount: 100

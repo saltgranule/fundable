@@ -8,6 +8,7 @@ import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.gui.Icons;
 import com.saltgranule.smpcore.gui.Menu;
 import com.saltgranule.smpcore.skills.PlacedBlocks;
+import com.saltgranule.smpcore.spawners.MobStacks;
 import com.saltgranule.smpcore.spawners.SpawnerItems;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -187,8 +188,9 @@ public final class QuestService implements CommandExecutor, Listener {
         Player killer = event.getEntity().getKiller();
         if (killer == null) return;
         Quest q = active(killer);
-        // a stacked spawner mob counts once, so a x200 stack isn't 200 kills
-        if (q != null && q.type().equals("kill") && q.mobs().contains(event.getEntityType())) progress(killer, q, 1);
+        // mobs from bought (player-placed) spawners would turn a kill quest into waiting next to a farm; dungeon and fortress spawners still count
+        if (q != null && q.type().equals("kill") && q.mobs().contains(event.getEntityType())
+                && MobStacks.count(plugin, event.getEntity()) == 0) progress(killer, q, 1);
     }
 
     /** HIGHEST, not MONITOR: skills forget placed blocks at MONITOR. */
@@ -296,9 +298,10 @@ public final class QuestService implements CommandExecutor, Listener {
         menu.button(4, Icons.named(Material.CLOCK, "<color:#ffa95e>Weekly quests",
                 "<color:#ececec>Pick one quest at a time and finish",
                 "<color:#ececec>it for the reward. Each quest can be",
-                "<color:#ececec>done once a week.",
+                "<color:#ececec>done once a week. Unfinished quests",
+                "<color:#ececec>reset with the week.",
                 "",
-                "<color:#b5b5b5>New quests in " + GameWeek.daysLeft() + " Minecraft day" + (GameWeek.daysLeft() == 1 ? "" : "s") + "."), null);
+                "<color:#ffcf9e>New quests in about " + GameWeek.timeLeft()), null);
 
         int row = 1;
         for (var entry : offered().entrySet()) {

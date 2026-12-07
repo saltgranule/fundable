@@ -13,6 +13,12 @@ public final class GameWeek {
         return Bukkit.getWorlds().getFirst().getFullTime() / TICKS;
     }
 
+    /** Server time until the next week, like "1h 12m" (sooner if players sleep through nights). */
+    public static String timeLeft() {
+        long minutes = (TICKS - Bukkit.getWorlds().getFirst().getFullTime() % TICKS + 1199) / 1200;
+        return minutes >= 60 ? minutes / 60 + "h " + minutes % 60 + "m" : minutes + "m";
+    }
+
     /** Minecraft days until the next week. */
     public static long daysLeft() {
         long into = Bukkit.getWorlds().getFirst().getFullTime() % TICKS;

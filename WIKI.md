@@ -111,7 +111,7 @@ Every 7 Minecraft days, **5 items** from the gathering categories (ores, farming
 
 ## Quests
 
-Every 7 Minecraft days a new set of quests goes up in `/quests`, the same for everyone.
+Every 7 Minecraft days (about 2h20m of play, sooner if people sleep) a new set of quests goes up in `/quests`, the same for everyone. Unfinished quests reset with the week, so the menu shows how long is left.
 
 - **3 easy, 3 medium and 2 hard** quests each week: kill mobs, break blocks, harvest crops, walk or fish.
 - Pick **one at a time**. Its progress shows on your scoreboard and above your hotbar.
@@ -120,11 +120,11 @@ Every 7 Minecraft days a new set of quests goes up in `/quests`, the same for ev
 
 | Difficulty | Reward |
 |---|---|
-| Easy | $2,000 |
-| Medium | $6,000 + 3 diamonds |
-| Hard | $15,000 + 8 diamonds + a random spawner (zombie, skeleton, spider, creeper or blaze), announced to the server |
+| Easy (~15-20 min) | $500 |
+| Medium (~30-40 min) | $1,500 + 2 diamonds |
+| Hard (~1 hour) | $4,000 + 4 diamonds + a random spawner (zombie, skeleton, spider, creeper or blaze), announced to the server |
 
-Only fair progress counts: blocks you placed yourself don't count as broken, only fully grown crops count as harvested, and a stack of spawner mobs counts as one kill.
+Only fair progress counts: blocks you placed yourself don't count as broken, only fully grown crops count as harvested, and mobs from bought spawners don't count (dungeon and fortress spawners do).
 
 ---
 
