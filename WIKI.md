@@ -10,7 +10,7 @@ An economy SMP: earn money by gathering and selling, then spend it in the shop, 
 
 1. Mine, farm, fish or fight.
 2. `/sell` what you gathered.
-3. Check `/shop` for this week's deals: some gathered items sell for 17–47% more.
+3. Check `/shop` for this week's deals and what's trending: prices move, so selling at the right time pays more.
 4. Spend it, or grow it on `/ah`.
 
 You start with **$500**.
@@ -60,18 +60,42 @@ Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** bu
 
 ## Shop and selling
 
+### Buying
+
 - `/shop` sells blocks, materials, food, mob drops, tools and more across 21 categories, plus mob spawners.
-- Anything with a shop price can be sold back. At a normal market price that's **35%** of its buy price.
-- **The market:** sell prices are shared by the whole server and move.
-  - Selling lowers an item's price for everyone: every $500 sold knocks about 10% off, down to half price at worst.
-  - Lowered prices recover over a few hours (half way back every 6 hours).
-  - Even untouched items drift up or down by up to 25% every few hours, so it pays to check what's high.
-  - Buy prices never change.
-- **Most sold** (in `/shop`) shows the top 10 items by money paid out over the last 48 hours.
-- **Trending** shows the 5 items selling highest and lowest right now.
-- Every item shows its live sell price with the change, like **+12%** or **-31%**. The `/sell` menu shows what each item will pay before you confirm, and after selling you can hover the chat message for the breakdown.
+- Hover a category to see some of what's in it. Each category has a shortcut: `/shop 3`, or `/shop` plus its name (tab completes).
+- Click an item, then pick how many: 1, 8, 16, 32 or 64.
+- Buy prices never change.
 - Crafted items are priced from their ingredients, so crafting before selling is never a loss or a big win. It just saves you the trouble.
 - Ores sell but aren't in the shop to buy.
+
+### Selling
+
+- `/sell` opens the sell menu: drop items in and press **Sell**, or press **Sell all** to sell everything sellable in your inventory (never armour or offhand).
+- `/sell hand` sells the stack you're holding; `/sell all` sells your whole inventory.
+- Both buttons list what each item will pay, and its market change, before you click.
+- After selling, hover the chat message to see what each item paid.
+- Only plain items sell: anything renamed, enchanted, damaged or holding items is left alone.
+
+### The market
+
+Sell prices are shared by the whole server and move.
+
+- At a normal price, selling pays **35%** of the buy price.
+- Selling lowers an item's price for everyone: every $500 sold knocks about 10% off, down to half price at worst. A big sale pays less and less as it goes.
+- Lowered prices recover over time, half way back every 6 hours.
+- Even untouched items drift up or down by up to 25% every few hours.
+- Every item in `/shop` shows its live sell price and change, like **+12%** or **-31%**.
+
+At the top of `/shop`:
+
+- **Most sold:** the top 10 items by money paid out over the last 48 hours, with what a stack sells for now.
+- **Weekly deals:** this week's bonus items (below).
+- **Trending:** the 5 items selling highest and the 5 lowest right now.
+
+Hover them for the list, or click to buy from it.
+
+**Tips:** sell what's trending high, spread big hauls across different items, and wait out a crash instead of dumping into it.
 
 ### Weekly deals
 
