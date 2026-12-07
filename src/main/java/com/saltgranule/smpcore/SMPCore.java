@@ -77,6 +77,16 @@ public final class SMPCore extends JavaPlugin implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         getConfig().options().copyDefaults(true); // add settings from newer versions to an existing config.yml
+        // copyDefaults never touches a saved list, so sidebars from before quests get the quest lines once, above the last line
+        if (!getConfig().getBoolean("scoreboard.quest-lines-added")) {
+            var lines = new java.util.ArrayList<>(getConfig().getStringList("scoreboard.lines"));
+            if (lines.stream().noneMatch(l -> l.contains("<quest"))) {
+                lines.addAll(Math.max(0, lines.size() - 1), List.of("<color:#ececec>Quest <bold><color:#ffcf9e><quest>",
+                        "<color:#ececec>Progress <bold><color:#ffffff><quest_progress>", "    "));
+                getConfig().set("scoreboard.lines", lines);
+            }
+            getConfig().set("scoreboard.quest-lines-added", true);
+        }
         saveConfig();
         try {
             getDataFolder().mkdirs();
