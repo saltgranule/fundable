@@ -1,0 +1,407 @@
+# /shop categories, shown in this order. Prices come from prices.yml.
+# "*" matches any text: "*_WOOL" lists every wool. Items without a price are skipped.
+
+# Never bought or sold, even if a price can be calculated.
+excluded:
+  - "*SHULKER_BOX"
+  - BEACON
+  - CONDUIT
+  - END_CRYSTAL
+  - "*SPAWN_EGG"
+
+categories:
+  building:
+    name: "<gold>Building Blocks"
+    icon: BRICKS
+    items:
+      - "*_PLANKS"
+      - "*_LOG"
+      - "*_WOOD"
+      - "*_STEM"
+      - "*_HYPHAE"
+      - BAMBOO_BLOCK
+      - STONE
+      - COBBLESTONE
+      - SMOOTH_STONE
+      - STONE_BRICKS
+      - MOSSY_STONE_BRICKS
+      - CHISELED_STONE_BRICKS
+      - DEEPSLATE
+      - COBBLED_DEEPSLATE
+      - POLISHED_DEEPSLATE
+      - DEEPSLATE_BRICKS
+      - DEEPSLATE_TILES
+      - GRANITE
+      - POLISHED_GRANITE
+      - DIORITE
+      - POLISHED_DIORITE
+      - ANDESITE
+      - POLISHED_ANDESITE
+      - TUFF
+      - POLISHED_TUFF
+      - TUFF_BRICKS
+      - CALCITE
+      - BRICKS
+      - MUD_BRICKS
+      - PACKED_MUD
+      - SANDSTONE
+      - SMOOTH_SANDSTONE
+      - CUT_SANDSTONE
+      - RED_SANDSTONE
+      - SMOOTH_RED_SANDSTONE
+      - QUARTZ_BLOCK
+      - SMOOTH_QUARTZ
+      - QUARTZ_BRICKS
+      - QUARTZ_PILLAR
+      - PRISMARINE
+      - PRISMARINE_BRICKS
+      - DARK_PRISMARINE
+      - SEA_LANTERN
+      - GLASS
+      - GLASS_PANE
+      - OBSIDIAN
+      - "*COPPER"
+      - COPPER_BLOCK
+
+  stairs:
+    name: "<yellow>Stairs, Slabs & Walls"
+    icon: OAK_STAIRS
+    items:
+      - "*_STAIRS"
+      - "*_SLAB"
+      - "*_WALL"
+      - "*_FENCE"
+      - "*_FENCE_GATE"
+
+  colored:
+    name: "<light_purple>Colored Blocks"
+    icon: RED_WOOL
+    items:
+      - "*_DYE"
+      - "*_WOOL"
+      - "*_CARPET"
+      - TERRACOTTA
+      - "*_TERRACOTTA"
+      - "*_CONCRETE"
+      - "*_CONCRETE_POWDER"
+      - "*_STAINED_GLASS"
+      - "*_STAINED_GLASS_PANE"
+      - "*_BED"
+      - "*_CANDLE"
+      - "*_BANNER"
+
+  natural:
+    name: "<green>Natural"
+    icon: GRASS_BLOCK
+    items:
+      - DIRT
+      - GRASS_BLOCK
+      - COARSE_DIRT
+      - PODZOL
+      - ROOTED_DIRT
+      - MYCELIUM
+      - MUD
+      - CLAY
+      - SAND
+      - RED_SAND
+      - GRAVEL
+      - ICE
+      - PACKED_ICE
+      - BLUE_ICE
+      - SNOW_BLOCK
+      - MOSS_BLOCK
+      - POINTED_DRIPSTONE
+      - DRIPSTONE_BLOCK
+      - AMETHYST_BLOCK
+      - "*_SAPLING"
+      - "*_LEAVES"
+      - VINE
+      - LILY_PAD
+      - CACTUS
+      - SUGAR_CANE
+      - BAMBOO
+      - KELP
+      - RED_MUSHROOM
+      - BROWN_MUSHROOM
+
+  ores:
+    name: "<aqua>Ores & Minerals"
+    icon: DIAMOND
+    items:
+      - COAL
+      - CHARCOAL
+      - RAW_COPPER
+      - COPPER_INGOT
+      - RAW_IRON
+      - IRON_INGOT
+      - IRON_NUGGET
+      - RAW_GOLD
+      - GOLD_INGOT
+      - GOLD_NUGGET
+      - REDSTONE
+      - LAPIS_LAZULI
+      - QUARTZ
+      - AMETHYST_SHARD
+      - EMERALD
+      - DIAMOND
+      - NETHERITE_SCRAP
+      - NETHERITE_INGOT
+      - COAL_BLOCK
+      - RAW_COPPER_BLOCK
+      - RAW_IRON_BLOCK
+      - RAW_GOLD_BLOCK
+      - IRON_BLOCK
+      - GOLD_BLOCK
+      - REDSTONE_BLOCK
+      - LAPIS_BLOCK
+      - EMERALD_BLOCK
+      - DIAMOND_BLOCK
+      - NETHERITE_BLOCK
+
+  farming:
+    name: "<dark_green>Farming & Food"
+    icon: WHEAT
+    items:
+      - WHEAT
+      - WHEAT_SEEDS
+      - CARROT
+      - POTATO
+      - BEETROOT
+      - BEETROOT_SEEDS
+      - MELON_SLICE
+      - MELON
+      - MELON_SEEDS
+      - PUMPKIN
+      - PUMPKIN_SEEDS
+      - SWEET_BERRIES
+      - GLOW_BERRIES
+      - COCOA_BEANS
+      - SUGAR
+      - HAY_BLOCK
+      - BONE_MEAL
+      - HONEYCOMB
+      - HONEY_BOTTLE
+      - APPLE
+      - EGG
+      - BREAD
+      - BAKED_POTATO
+      - COOKED_BEEF
+      - COOKED_PORKCHOP
+      - COOKED_CHICKEN
+      - COOKED_MUTTON
+      - COOKED_RABBIT
+      - COOKED_COD
+      - COOKED_SALMON
+      - GOLDEN_CARROT
+      - GOLDEN_APPLE
+      - PUMPKIN_PIE
+      - CAKE
+      - COOKIE
+
+  mobs:
+    name: "<red>Mob Drops"
+    icon: BONE
+    items:
+      - ROTTEN_FLESH
+      - BONE
+      - STRING
+      - SPIDER_EYE
+      - GUNPOWDER
+      - ENDER_PEARL
+      - BLAZE_ROD
+      - BREEZE_ROD
+      - GHAST_TEAR
+      - SLIME_BALL
+      - MAGMA_CREAM
+      - LEATHER
+      - FEATHER
+      - RABBIT_HIDE
+      - RABBIT_FOOT
+      - PHANTOM_MEMBRANE
+      - INK_SAC
+      - GLOW_INK_SAC
+      - PRISMARINE_SHARD
+      - PRISMARINE_CRYSTALS
+      - ARMADILLO_SCUTE
+      - TURTLE_SCUTE
+      - BEEF
+      - PORKCHOP
+      - CHICKEN
+      - MUTTON
+      - RABBIT
+      - COD
+      - SALMON
+      - TROPICAL_FISH
+      - PUFFERFISH
+
+  redstone:
+    name: "<dark_red>Redstone"
+    icon: REDSTONE
+    items:
+      - REDSTONE
+      - REDSTONE_BLOCK
+      - REDSTONE_TORCH
+      - REPEATER
+      - COMPARATOR
+      - PISTON
+      - STICKY_PISTON
+      - OBSERVER
+      - HOPPER
+      - DROPPER
+      - DISPENSER
+      - CRAFTER
+      - LEVER
+      - "*_BUTTON"
+      - "*_PRESSURE_PLATE"
+      - TARGET
+      - DAYLIGHT_DETECTOR
+      - REDSTONE_LAMP
+      - TRIPWIRE_HOOK
+      - SLIME_BLOCK
+      - HONEY_BLOCK
+      - TNT
+      - RAIL
+      - POWERED_RAIL
+      - DETECTOR_RAIL
+      - ACTIVATOR_RAIL
+      - MINECART
+      - HOPPER_MINECART
+      - CHEST_MINECART
+      - CHEST
+      - TRAPPED_CHEST
+      - BARREL
+      - "*_DOOR"
+      - "*_TRAPDOOR"
+
+  tools:
+    name: "<white>Tools & Combat"
+    icon: IRON_SWORD
+    items:
+      - "*_SWORD"
+      - "*_PICKAXE"
+      - "*_AXE"
+      - "*_SHOVEL"
+      - "*_HOE"
+      - "*_HELMET"
+      - "*_CHESTPLATE"
+      - "*_LEGGINGS"
+      - "*_BOOTS"
+      - BOW
+      - CROSSBOW
+      - ARROW
+      - SPECTRAL_ARROW
+      - SHIELD
+      - FISHING_ROD
+      - SHEARS
+      - FLINT_AND_STEEL
+      - BUCKET
+      - COMPASS
+      - CLOCK
+      - SPYGLASS
+      - LEAD
+      - NAME_TAG
+
+  brewing:
+    name: "<blue>Brewing"
+    icon: BREWING_STAND
+    items:
+      - BREWING_STAND
+      - CAULDRON
+      - GLASS_BOTTLE
+      - NETHER_WART
+      - BLAZE_POWDER
+      - SUGAR
+      - GLISTERING_MELON_SLICE
+      - FERMENTED_SPIDER_EYE
+      - GOLDEN_CARROT
+      - MAGMA_CREAM
+      - GHAST_TEAR
+      - RABBIT_FOOT
+      - PHANTOM_MEMBRANE
+      - GLOWSTONE_DUST
+      - GUNPOWDER
+      - SPIDER_EYE
+
+  nether:
+    name: "<dark_red>Nether"
+    icon: NETHERRACK
+    items:
+      - NETHERRACK
+      - NETHER_BRICK
+      - NETHER_BRICKS
+      - RED_NETHER_BRICKS
+      - SOUL_SAND
+      - SOUL_SOIL
+      - BASALT
+      - POLISHED_BASALT
+      - SMOOTH_BASALT
+      - BLACKSTONE
+      - POLISHED_BLACKSTONE
+      - POLISHED_BLACKSTONE_BRICKS
+      - GILDED_BLACKSTONE
+      - MAGMA_BLOCK
+      - GLOWSTONE
+      - QUARTZ
+      - CRIMSON_NYLIUM
+      - WARPED_NYLIUM
+      - CRIMSON_FUNGUS
+      - WARPED_FUNGUS
+      - NETHER_WART_BLOCK
+      - WARPED_WART_BLOCK
+      - SHROOMLIGHT
+      - WEEPING_VINES
+      - TWISTING_VINES
+      - CRYING_OBSIDIAN
+      - ANCIENT_DEBRIS
+      - RESPAWN_ANCHOR
+
+  end:
+    name: "<dark_purple>The End"
+    icon: END_STONE
+    items:
+      - END_STONE
+      - END_STONE_BRICKS
+      - PURPUR_BLOCK
+      - PURPUR_PILLAR
+      - CHORUS_FRUIT
+      - POPPED_CHORUS_FRUIT
+      - CHORUS_FLOWER
+      - END_ROD
+      - ENDER_EYE
+      - ENDER_CHEST
+
+  misc:
+    name: "<gray>Miscellaneous"
+    icon: CHEST
+    items:
+      - TORCH
+      - SOUL_TORCH
+      - LANTERN
+      - SOUL_LANTERN
+      - CAMPFIRE
+      - LADDER
+      - SCAFFOLDING
+      - CRAFTING_TABLE
+      - FURNACE
+      - BLAST_FURNACE
+      - SMOKER
+      - ANVIL
+      - ENCHANTING_TABLE
+      - GRINDSTONE
+      - STONECUTTER
+      - SMITHING_TABLE
+      - CARTOGRAPHY_TABLE
+      - FLETCHING_TABLE
+      - LOOM
+      - COMPOSTER
+      - LECTERN
+      - BOOKSHELF
+      - BOOK
+      - PAPER
+      - ITEM_FRAME
+      - GLOW_ITEM_FRAME
+      - PAINTING
+      - FLOWER_POT
+      - ARMOR_STAND
+      - "*_BOAT"
+      - "*_SIGN"

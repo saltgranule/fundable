@@ -1,3 +1,16 @@
 economy:
   # Money a new player starts with.
   starting-balance: 500
+
+shop:
+  # Selling pays this share of the buy price (before diminishing returns).
+  sell-ratio: 0.35
+  # Crafted items cost their ingredients plus this share.
+  craft-markup: 0.05
+  # Diminishing returns on /sell, per player, per item:
+  # after selling this many dollars' worth of one item, it sells for half...
+  fatigue-scale: 2000
+  # ...that penalty halves every this many hours...
+  fatigue-half-life-hours: 6
+  # ...and the price never drops below this share.
+  fatigue-floor: 0.10

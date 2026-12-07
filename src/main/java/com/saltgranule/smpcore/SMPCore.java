@@ -5,6 +5,13 @@ import com.saltgranule.smpcore.economy.EconomyCommands;
 import com.saltgranule.smpcore.economy.EconomyService;
 import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.economy.VaultEconomy;
+import com.saltgranule.smpcore.gui.Menu;
+import com.saltgranule.smpcore.gui.MenuListener;
+import com.saltgranule.smpcore.shop.SellPricing;
+import com.saltgranule.smpcore.shop.SellService;
+import com.saltgranule.smpcore.shop.ShopCatalog;
+import com.saltgranule.smpcore.shop.ShopCommands;
+import com.saltgranule.smpcore.shop.ShopGui;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -37,7 +44,18 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var commands = new EconomyCommands(economy);
         for (String name : List.of("balance", "pay", "baltop", "eco")) getCommand(name).setExecutor(commands);
 
+        var cfg = getConfig();
+        double sellRatio = cfg.getDouble("shop.sell-ratio", 0.35);
+        var catalog = ShopCatalog.load(this, cfg.getDouble("shop.craft-markup", 0.05), sellRatio);
+        var sell = new SellService(catalog, economy, new SellPricing(sellRatio,
+                cfg.getDouble("shop.fatigue-scale", 2000) * 100,
+                cfg.getDouble("shop.fatigue-half-life-hours", 6) * 3_600_000,
+                cfg.getDouble("shop.fatigue-floor", 0.10)));
+        var shopCommands = new ShopCommands(new ShopGui(catalog, sell, economy), sell);
+        for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);
+
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(new MenuListener(this), this);
         for (Player p : getServer().getOnlinePlayers()) economy.join(p.getUniqueId(), p.getName()); // covers /reload
 
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
@@ -48,6 +66,10 @@ public final class SMPCore extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        // Close open menus so the sell GUI hands items back before shutdown.
+        for (Player p : getServer().getOnlinePlayers()) {
+            if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu) p.closeInventory();
+        }
         if (db != null) db.close(); // flushes every queued write
     }
 

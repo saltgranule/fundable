@@ -19,6 +19,8 @@ The full design is in [PLAN.md](PLAN.md). Build in the phase order listed there,
 - One feature = one package under `src/main/java/.../<feature>/` (see PLAN.md §11). Shared code goes in `core/` or `gui/` only when two features need it.
 - Tunable numbers (prices, taxes, XP curves, limits) live in YAML config, not in code.
 - Comments only explain *why*.
+- Shop prices: only raw materials go in `prices.yml`; crafted items are priced from recipes by `PriceCalculator`. Don't hand-price crafted items unless they have no recipe.
+- GUIs extend `gui/Menu`; button actions run next tick via `MenuListener`. Any menu that accepts items must return them in `close()`.
 
 ## Never cut
 - **Money and items move atomically.** Every balance change goes through `EconomyService`; every item/money transfer is all-or-nothing.
