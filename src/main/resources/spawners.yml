@@ -16,8 +16,8 @@ mob-stacking:
   health-exponent: 0.5
 
 # Price in dollars per spawner. Only these mobs are sold.
-# Priced at ~5x the sell value one spawner's drops make per hour (~430 mobs/h, before sell fatigue).
-# Sell fatigue cuts big farms to ~10% of that, so each extra spawner in a stack pays back in ~50 h of
+# Priced at ~5x the sell value one spawner's drops make per hour (~430 mobs/h, at normal market price).
+# Big farms crash their item's shared market price toward 10% (shop.market in config.yml), so each extra spawner in a stack pays back in ~50 h of
 # farming. Hostile mobs are priced above their drop value for their XP and drops' crafting uses.
 prices:
   CHICKEN: 1500

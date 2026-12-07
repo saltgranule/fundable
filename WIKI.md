@@ -82,8 +82,8 @@ Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** bu
 Sell prices are shared by the whole server and move.
 
 - At a normal price, selling pays **35%** of the buy price.
-- Selling lowers an item's price for everyone: every $500 sold knocks about 10% off, down to half price at worst. A big sale pays less and less as it goes.
-- Lowered prices recover over time, half way back every 6 hours.
+- Selling lowers an item's price for everyone: every $2,500 sold knocks about 10% off. Normal play barely moves prices; huge farms can crash an item to 10% of normal. A big sale pays less and less as it goes.
+- Lowered prices recover over time, half way back every 4 hours.
 - Even untouched items drift up or down by up to 25% every few hours.
 - Every item in `/shop` shows its live sell price and change, like **+12%** or **-31%**.
 

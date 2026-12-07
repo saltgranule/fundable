@@ -11,11 +11,13 @@ shop:
   market:
     # Selling this many dollars of one item (all players together) lowers its sell price by 100%,
     # so a tenth of it lowers it by 10%. Each item in a sale is priced after the drop the ones before it caused.
-    impact: 5000
+    # Balanced so normal play barely moves prices (a solo miner selling diamonds: about -16%), while
+    # big AFK and spawner farms crash their own item (ten iron golem spawners: -90%, ~$6.8K/h, ~44 h payback).
+    impact: 25000
     # Lowest sell price, as a share of normal.
-    min: 0.5
+    min: 0.1
     # A lowered price recovers half way back every this many hours.
-    recovery-half-life-hours: 6
+    recovery-half-life-hours: 4
     # Where prices settle wanders randomly within +/- this share, changing every drift-hours.
     # Keep 0.35 x (1 + drift) x (1 + the biggest weekly deal) under 1, so buying to resell never pays.
     drift: 0.25
