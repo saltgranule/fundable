@@ -140,7 +140,13 @@ public final class SMPCore extends JavaPlugin implements Listener {
         double sellRatio = cfg.getDouble("shop.sell-ratio", 0.35);
         var catalog = ShopCatalog.load(this, cfg.getDouble("shop.craft-markup", 0.05), sellRatio);
         var farmable = gatherables.stream().filter(m -> catalog.price(m) != null).toList();
-        var deals = new WeeklyDeals(farmable, cfg.getConfigurationSection("shop.weekly-deals"));
+        var dealGroups = new java.util.LinkedHashMap<List<Material>, Integer>();
+        var groupSection = cfg.getConfigurationSection("shop.weekly-deals.groups");
+        for (String group : groupSection.getKeys(false)) {
+            dealGroups.put(groupSection.getStringList(group + ".items").stream().flatMap(p -> Materials.items(p, getLogger()).stream())
+                    .filter(m -> catalog.price(m) != null).distinct().toList(), groupSection.getInt(group + ".count", 1));
+        }
+        var deals = new WeeklyDeals(dealGroups, cfg.getConfigurationSection("shop.weekly-deals"));
         deals.start(this);
         var sell = new SellService(catalog, economy, market, deals, farmable);
         var shopGui = new ShopGui(catalog, sell, economy, deals, cfg.getLong("shop.market.stats-hours"));

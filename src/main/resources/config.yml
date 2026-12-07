@@ -26,17 +26,36 @@ shop:
     # "Most sold" in /shop covers this many hours.
     stats-hours: 48
   # Every rotate-hours of real time (168 = weekly, on Monday at the server's local midnight),
-  # this many items from shop.gatherables sell for more,
+  # count items from each group below sell for more,
   # each with its own random bonus between min-bonus and max-bonus (0.17 = +17%).
   # Only categories worth gathering, so a deal is worth chasing.
   weekly-deals:
     rotate-hours: 168
-    count: 6
     min-bonus: 0.25
     max-bonus: 0.60
+    # One group per playstyle, so every week has a deal worth farming for everyone. Only commonly
+    # farmed items: a week-long deal on armadillo scutes helps nobody. Niche items still drift (gatherables).
+    groups:
+      mob-drops:
+        count: 2
+        items: [ROTTEN_FLESH, BONE, STRING, SPIDER_EYE, GUNPOWDER, ENDER_PEARL, BLAZE_ROD, SLIME_BALL, MAGMA_CREAM,
+                PHANTOM_MEMBRANE, IRON_INGOT, GOLD_NUGGET, LEATHER, FEATHER, WHITE_WOOL, INK_SAC, PRISMARINE_SHARD,
+                COOKED_BEEF, COOKED_PORKCHOP, COOKED_CHICKEN, COOKED_MUTTON, COD, SALMON]
+      crops:
+        count: 2
+        items: [WHEAT, CARROT, POTATO, BEETROOT, MELON_SLICE, PUMPKIN, SUGAR_CANE, CACTUS, BAMBOO, KELP, COCOA_BEANS,
+                SWEET_BERRIES, NETHER_WART, HONEYCOMB, EGG]
+      mining:
+        count: 1
+        items: [COAL, RAW_COPPER, RAW_IRON, RAW_GOLD, REDSTONE, LAPIS_LAZULI, QUARTZ, AMETHYST_SHARD, EMERALD, DIAMOND,
+                ANCIENT_DEBRIS, COBBLESTONE, COBBLED_DEEPSLATE, SAND, GRAVEL, NETHERRACK, OBSIDIAN]
+      wood:
+        count: 1
+        items: [OAK_LOG, SPRUCE_LOG, BIRCH_LOG, JUNGLE_LOG, ACACIA_LOG, DARK_OAK_LOG, MANGROVE_LOG, CHERRY_LOG,
+                PALE_OAK_LOG, CRIMSON_STEM, WARPED_STEM]
 
-  # Things players farm or gather in bulk. Weekly deals are picked from these, only these drift in
-  # price on their own, and Trending shows these plus anything sold lately. Patterns like *_LOG work.
+  # Things players farm or gather. Only these drift in price on their own, and the Market button's
+  # Rising and Crashed lists show these plus anything sold lately. Patterns like *_LOG work.
   gatherables:
     # mob drops and farms
     - ROTTEN_FLESH

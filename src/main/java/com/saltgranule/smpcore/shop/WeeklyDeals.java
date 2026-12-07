@@ -13,23 +13,22 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Every rotation (a real week by default) a few items from the configured categories sell for more, each with its own
- * random bonus in [min, max]. The pick is seeded by the week number, so it's the same after a restart.
+ * Every rotation (a real week by default) a few items sell for more, each with its own random bonus in [min, max].
+ * Items are picked per group (mob drops, crops, mining, wood), so every playstyle gets a deal each week.
+ * The pick is seeded by the week number, so it's the same after a restart.
  */
 public final class WeeklyDeals {
 
-    private final List<Material> pool;
-    private final int count;
+    private final Map<List<Material>, Integer> groups; // items → how many deals from them
     private final Period period;
     private final double minBonus;
     private final double maxBonus;
     private long cachedWeek = -1;
     private Map<Material, Double> cached = Map.of();
 
-    /** {@code pool}: the farmable items deals are picked from (shop.gatherables). */
-    public WeeklyDeals(List<Material> pool, ConfigurationSection cfg) {
-        this.pool = List.copyOf(pool);
-        this.count = cfg.getInt("count", 5);
+    /** {@code groups}: item lists (shop.weekly-deals.groups) and how many deals to pick from each. */
+    public WeeklyDeals(Map<List<Material>, Integer> groups, ConfigurationSection cfg) {
+        this.groups = groups;
         this.period = Period.hours(cfg.getDouble("rotate-hours", 168));
         this.minBonus = cfg.getDouble("min-bonus", 0.25);
         this.maxBonus = Math.max(minBonus, cfg.getDouble("max-bonus", 0.60));
@@ -72,7 +71,11 @@ public final class WeeklyDeals {
     private Map<Material, Double> current() {
         long week = period.current();
         if (week != cachedWeek) {
-            cached = pick(pool, week, count, minBonus, maxBonus);
+            Map<Material, Double> picked = new LinkedHashMap<>();
+            int g = 0;
+            for (var group : groups.entrySet()) picked.putAll(pick(group.getKey(), week * 31 + g++, group.getValue(), minBonus, maxBonus));
+            cached = new LinkedHashMap<>();
+            picked.entrySet().stream().sorted(Map.Entry.<Material, Double>comparingByValue().reversed()).forEach(e -> cached.put(e.getKey(), e.getValue()));
             cachedWeek = week;
         }
         return cached;

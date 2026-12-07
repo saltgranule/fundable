@@ -85,7 +85,7 @@ Sell prices are shared by the whole server and move.
 - Selling lowers an item's price for everyone: every $2,500 sold knocks about 10% off. Normal play barely moves prices; huge farms can crash an item to 10% of normal. A big sale pays less and less as it goes.
 - Lowered prices recover over time, half way back every 4 hours.
 - Farmable items (mob drops, crops, ores, logs, fish) also drift up or down by up to 35% every few hours.
-- **Weekly deals:** every week (Monday at midnight, server time), **6 farmable items** get a **+25% to +60%** sell bonus on top of the market price. The whole server is told when new deals start.
+- **Weekly deals:** every week (Monday at midnight, server time), **6 farmable items** get a **+25% to +60%** sell bonus on top of the market price: 2 mob drops, 2 crops, 1 mined item and 1 log, so there's always a deal for how you play. The whole server is told when new deals start.
 - Every item shows one sell price and one change against normal, like **+12%** or **-31%**, with the weekly deal and the market already included.
 
 At the top of `/shop`:
