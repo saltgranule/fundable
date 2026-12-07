@@ -1,0 +1,112 @@
+package com.saltgranule.smpcore.skills;
+
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.title.Title;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.Locale;
+
+/** Levels, XP gain (with notifications) and skill settings from skills.yml. */
+public final class SkillService implements Listener {
+
+    private final JavaPlugin plugin;
+    private final SkillStore store;
+    private final SkillCurve curve;
+    private final YamlConfiguration cfg;
+    private final NamespacedKey healthKey;
+
+    public SkillService(JavaPlugin plugin, SkillStore store, YamlConfiguration cfg) {
+        this.plugin = plugin;
+        this.store = store;
+        this.cfg = cfg;
+        this.curve = new SkillCurve(cfg.getDouble("curve-base", 20), cfg.getDouble("curve-exponent", 1.5), cfg.getInt("max-level", 100));
+        this.healthKey = new NamespacedKey(plugin, "endurance_health");
+    }
+
+    public void start() {
+        plugin.getServer().getScheduler().runTaskTimer(plugin, store::flush, 1200, 1200);
+    }
+
+    public SkillCurve curve() { return curve; }
+
+    public YamlConfiguration config() { return cfg; }
+
+    public long xp(Player player, Skill skill) {
+        return store.xp(player.getUniqueId(), skill.key());
+    }
+
+    public int level(Player player, Skill skill) {
+        return curve.level(xp(player, skill));
+    }
+
+    /** level / max level, 0.0–1.0. Bonuses scale with this. */
+    public double progress(Player player, Skill skill) {
+        return curve.progress(level(player, skill));
+    }
+
+    /** A skill setting scaled by the player's level: value at max level × progress. */
+    public double scaled(Player player, Skill skill, String setting) {
+        return cfg.getDouble(skill.key() + "." + setting) * progress(player, skill);
+    }
+
+    public double setting(Skill skill, String setting) {
+        return cfg.getDouble(skill.key() + "." + setting);
+    }
+
+    public void give(Player player, Skill skill, double amount) {
+        int before = level(player, skill);
+        long added = store.add(player.getUniqueId(), skill.key(), Math.round(amount), System.currentTimeMillis());
+        if (added <= 0) return;
+        int after = level(player, skill);
+        long xp = xp(player, skill);
+        player.sendActionBar(MiniMessage.miniMessage().deserialize(
+                "<aqua>+<added> <skill> XP <gray>(<xp>/<next>)",
+                Placeholder.unparsed("added", String.valueOf(added)),
+                Placeholder.unparsed("skill", skill.displayName),
+                Placeholder.unparsed("xp", String.format(Locale.US, "%,d", xp - curve.start(after))),
+                Placeholder.unparsed("next", after >= curve.maxLevel() ? "MAX" : String.format(Locale.US, "%,d", curve.next(after) - curve.start(after)))));
+        if (after > before) {
+            player.showTitle(Title.title(
+                    MiniMessage.miniMessage().deserialize("<gold><bold>" + skill.displayName + " " + after),
+                    MiniMessage.miniMessage().deserialize("<yellow>Level up! <gray>/skills to see your bonuses")));
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 1.2f);
+            if (skill == Skill.ENDURANCE) applyHealth(player);
+        }
+    }
+
+    /** Endurance: +1 heart per 25 levels (by default), as an attribute modifier so it stacks with everything else. */
+    private void applyHealth(Player player) {
+        var attribute = player.getAttribute(Attribute.MAX_HEALTH);
+        if (attribute == null) return;
+        attribute.removeModifier(healthKey);
+        int hearts = level(player, Skill.ENDURANCE) / Math.max(1, cfg.getInt("endurance.levels-per-heart", 25));
+        if (hearts > 0) attribute.addModifier(new AttributeModifier(healthKey, hearts * 2.0, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ANY));
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        applyHealth(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        store.flush();
+    }
+
+    /** Saves everything (shutdown). */
+    public void flush() {
+        store.flush();
+    }
+}

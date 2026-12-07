@@ -1,0 +1,117 @@
+# Skills: levels 0 to max-level. XP needed for level L = curve-base × L^curve-exponent.
+# With the defaults, level 10 takes minutes and level 100 takes ~800,000 XP (a long grind).
+# Every "max-..." bonus is the value at max level; it grows evenly from 0 at level 0.
+max-level: 100
+curve-base: 20
+curve-exponent: 1.5
+
+# Max XP each skill can earn per player per minute (stops AFK farms maxing skills).
+max-xp-per-minute: 600
+# XP from mobs that came from a spawner is multiplied by this.
+spawner-mob-xp-multiplier: 0.25
+
+acrobatics:
+  xp-per-damage: 10            # per half-heart of fall damage taken (and survived; at least 1 heart)
+  cooldown-seconds: 5          # no XP again until this long has passed...
+  min-distance: 8              # ...AND you're this many blocks from your last XP fall
+  max-reduction: 0.5           # fall damage reduced by up to 50%
+  max-roll-chance: 0.10        # chance to take no fall damage at all
+
+brawler:
+  xp-per-hit: 3                # hitting a mob or player with an empty hand
+  max-bonus-damage: 6          # extra fist damage (half-hearts)
+
+mining:
+  max-extra-drop-chance: 0.6   # two rolls per drop at this chance ≈ Fortune III at max level
+  bonus-blocks: ["*_ORE"]      # only these get extra drops (and never with Silk Touch)
+  xp:
+    STONE: 1
+    DEEPSLATE: 1
+    GRANITE: 1
+    DIORITE: 1
+    ANDESITE: 1
+    TUFF: 1
+    CALCITE: 1
+    NETHERRACK: 1
+    BLACKSTONE: 1
+    BASALT: 1
+    END_STONE: 2
+    "*COAL_ORE": 8
+    "*COPPER_ORE": 8
+    "*IRON_ORE": 15
+    "*GOLD_ORE": 20
+    "*REDSTONE_ORE": 12
+    "*LAPIS_ORE": 15
+    NETHER_QUARTZ_ORE: 10
+    "*EMERALD_ORE": 50
+    "*DIAMOND_ORE": 60
+    AMETHYST_CLUSTER: 10
+    ANCIENT_DEBRIS: 150
+
+woodcutting:
+  max-double-chance: 0.5       # chance a log drops double
+  tree-feller-level: 50        # tree feller unlocks at this level...
+  max-tree-feller-chance: 0.10 # ...with up to this chance per log chopped
+  tree-feller-max-logs: 64
+  xp:
+    "*_LOG": 4
+    "*_STEM": 4
+
+farming:
+  max-double-chance: 0.5       # chance a harvest drops double
+  replant-level: 50            # from this level, wheat/carrots/potatoes/beetroot/nether wart replant themselves
+  xp:                          # only fully grown crops count
+    WHEAT: 4
+    CARROTS: 4
+    POTATOES: 4
+    BEETROOTS: 4
+    NETHER_WART: 4
+    COCOA: 4
+    SWEET_BERRY_BUSH: 2
+    MELON: 3
+    PUMPKIN: 3
+    SUGAR_CANE: 1
+    CACTUS: 1
+
+combat:
+  xp-per-max-health: 1         # killing a mob with a weapon gives XP equal to its max health
+  max-bonus-damage: 0.3        # weapon damage +30%
+
+archery:
+  xp-per-damage: 2
+  max-bonus-damage: 0.3        # arrow damage +30%
+  max-save-arrow-chance: 0.3   # chance a shot doesn't use up the arrow
+
+fishing:
+  xp-per-catch: 20
+  max-faster-bite: 0.5         # fish bite up to 50% sooner
+  max-double-chance: 0.3       # chance a catch comes in doubled
+
+excavation:
+  xp:
+    DIRT: 2
+    GRASS_BLOCK: 2
+    COARSE_DIRT: 2
+    ROOTED_DIRT: 2
+    PODZOL: 2
+    MYCELIUM: 2
+    MUD: 2
+    SAND: 2
+    RED_SAND: 2
+    GRAVEL: 2
+    CLAY: 3
+    SOUL_SAND: 2
+    SOUL_SOIL: 2
+    SNOW_BLOCK: 1
+  # Chance per block at max level of digging up each item (scales with level).
+  rare-finds:
+    DIAMOND: 0.002
+    EMERALD: 0.003
+    GOLD_NUGGET: 0.02
+    IRON_NUGGET: 0.03
+    NAME_TAG: 0.001
+
+endurance:
+  xp-per-sprint-second: 1
+  xp-per-damage: 2             # per half-heart of damage taken and survived
+  levels-per-heart: 25         # +1 max heart every 25 levels

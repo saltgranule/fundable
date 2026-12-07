@@ -27,7 +27,16 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import com.saltgranule.smpcore.skills.PlacedBlocks;
+import com.saltgranule.smpcore.skills.SkillListeners;
+import com.saltgranule.smpcore.skills.SkillService;
+import com.saltgranule.smpcore.skills.SkillStore;
+import com.saltgranule.smpcore.skills.SkillsCommand;
+import org.bukkit.configuration.file.YamlConfiguration;
+
 import java.io.File;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.util.List;
@@ -40,6 +49,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private AuctionHouse auctions;
     private TradeEscrow tradeEscrow;
     private CoinflipTable coinflips;
+    private YamlConfiguration skillConfig;
+    private SkillStore skillStore;
+    private SkillService skills;
 
     @Override
     public void onEnable() {
@@ -61,6 +73,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
                     Money.parse(cf.getString("min-bet")), Money.parse(cf.getString("max-bet")), cf.getDouble("tax"),
                     (long) (cf.getDouble("expire-minutes") * 60_000), cf.getInt("max-open-per-player")),
                     new SecureRandom());
+            skillConfig = loadWithDefaults("skills.yml");
+            skillStore = new SkillStore(db, skillConfig.getLong("max-xp-per-minute"));
         } catch (SQLException | IllegalArgumentException e) {
             getLogger().log(Level.SEVERE, "Could not start economy or auction house, disabling SMPCore", e);
             getServer().getPluginManager().disablePlugin(this);
@@ -102,6 +116,16 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var cfCommands = new CoinflipCommands(this, coinflips, economy);
         getCommand("coinflip").setExecutor(cfCommands);
         cfCommands.start();
+
+        skills = new SkillService(this, skillStore, skillConfig);
+        var placed = new PlacedBlocks(this);
+        var skillListeners = new SkillListeners(this, skills, placed);
+        getCommand("skills").setExecutor(new SkillsCommand(skills));
+        getServer().getPluginManager().registerEvents(skills, this);
+        getServer().getPluginManager().registerEvents(placed, this);
+        getServer().getPluginManager().registerEvents(skillListeners, this);
+        skills.start();
+        skillListeners.start();
         for (Player p : getServer().getOnlinePlayers()) economy.join(p.getUniqueId(), p.getName()); // covers /reload
 
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
@@ -117,12 +141,26 @@ public final class SMPCore extends JavaPlugin implements Listener {
             if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu) p.closeInventory();
         }
         if (coinflips != null) coinflips.refundAll();
+        if (skills != null) skills.flush();
         if (db != null) db.close(); // flushes every queued write
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         economy.join(event.getPlayer().getUniqueId(), event.getPlayer().getName());
+    }
+
+    /** Loads plugins/SMPCore/<name>, creating it on first run; keys missing from it fall back to the jar's copy. */
+    private YamlConfiguration loadWithDefaults(String name) {
+        File file = new File(getDataFolder(), name);
+        if (!file.exists()) saveResource(name, false);
+        var yaml = YamlConfiguration.loadConfiguration(file);
+        try (var in = getResource(name)) {
+            if (in != null) yaml.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
+        } catch (java.io.IOException e) {
+            getLogger().log(Level.WARNING, "Could not read default " + name, e);
+        }
+        return yaml;
     }
 
     public EconomyService economy() {

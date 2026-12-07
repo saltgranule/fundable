@@ -23,6 +23,7 @@ The full design is in [PLAN.md](PLAN.md). Build in the phase order listed there,
 - Tunable numbers (prices, taxes, XP curves, limits) live in YAML config, not in code.
 - Comments only explain *why*.
 - Shop prices: only raw materials go in `prices.yml`; crafted items are priced from recipes by `PriceCalculator`. Don't hand-price crafted items unless they have no recipe.
+- Feature config files (e.g. `skills.yml`) load with `SMPCore.loadWithDefaults`, so keys missing from a server's copy fall back to the jar. Config patterns like `*_ORE` go through `core/Materials`.
 - GUIs extend `gui/Menu`; button actions run next tick via `MenuListener`. Any menu that accepts items must return them in `close()`.
 
 ## Never cut

@@ -1,5 +1,6 @@
 package com.saltgranule.smpcore.shop;
 
+import com.saltgranule.smpcore.core.Materials;
 import com.saltgranule.smpcore.economy.Money;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -23,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
-import java.util.regex.Pattern;
 
 /** Item prices (from prices.yml + recipes) and shop categories (from shop.yml). */
 public final class ShopCatalog {
@@ -61,13 +61,13 @@ public final class ShopCatalog {
                 log.warning("prices.yml: " + key + " has an invalid price, skipped");
                 continue;
             }
-            for (Material m : expand(key, log)) base.put(m.name(), cents);
+            for (Material m : Materials.items(key, log)) base.put(m.name(), cents);
         }
 
         Map<String, Long> computed = PriceCalculator.compute(base, recipes(), markup, sellRatio, w -> log.warning("prices.yml: " + w));
         Map<Material, Long> prices = new EnumMap<>(Material.class);
         computed.forEach((name, cents) -> prices.put(Material.valueOf(name), cents));
-        for (String pattern : shopFile.getStringList("excluded")) expand(pattern, log).forEach(prices::remove);
+        for (String pattern : shopFile.getStringList("excluded")) Materials.items(pattern, log).forEach(prices::remove);
 
         List<Category> categories = new ArrayList<>();
         ConfigurationSection section = shopFile.getConfigurationSection("categories");
@@ -75,7 +75,7 @@ public final class ShopCatalog {
             ConfigurationSection c = section.getConfigurationSection(id);
             Set<Material> items = new LinkedHashSet<>();
             for (String pattern : c.getStringList("items")) {
-                for (Material m : expand(pattern, log)) {
+                for (Material m : Materials.items(pattern, log)) {
                     if (prices.containsKey(m)) items.add(m);
                     else if (!pattern.contains("*")) log.warning("shop.yml: " + m + " in '" + id + "' has no price, skipped");
                 }
@@ -91,22 +91,6 @@ public final class ShopCatalog {
         File file = new File(plugin.getDataFolder(), name);
         if (!file.exists()) plugin.saveResource(name, false);
         return YamlConfiguration.loadConfiguration(file);
-    }
-
-    /** "DIAMOND" → [DIAMOND]; "*_WOOL" → every wool. Unknown names are logged and skipped. */
-    private static List<Material> expand(String pattern, Logger log) {
-        if (!pattern.contains("*")) {
-            Material m = Material.matchMaterial(pattern);
-            if (m == null || !m.isItem()) {
-                log.warning("Unknown item '" + pattern + "', skipped");
-                return List.of();
-            }
-            return List.of(m);
-        }
-        Pattern regex = Pattern.compile(pattern.toUpperCase().replace("*", ".*"));
-        return Arrays.stream(Material.values())
-                .filter(m -> m.isItem() && !m.isAir() && !m.name().startsWith("LEGACY_") && regex.matcher(m.name()).matches())
-                .toList();
     }
 
     /** Every crafting, smelting and stonecutting recipe whose ingredients are plain materials. */

@@ -38,6 +38,9 @@ commands:
     description: Bet money against another player, 50/50.
     usage: /coinflip [amount|cancel]
     aliases: [cf]
+  skills:
+    description: See your skill levels and bonuses.
+    usage: /skills
   leaderboard:
     description: Show the richest players.
     usage: /lb

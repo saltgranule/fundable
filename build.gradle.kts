@@ -40,3 +40,5 @@ val deployLocal by tasks.registering(Copy::class) {
     into("localserver/plugins")
 }
 tasks.build { finalizedBy(deployLocal) }
+
+tasks.withType<JavaCompile> { options.compilerArgs.add("-Xlint:deprecation") }
