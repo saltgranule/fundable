@@ -11,7 +11,8 @@ The full design is in [PLAN.md](PLAN.md). Build in the phase order listed there,
 - Money is a `long` of cents everywhere; `Money.parse` / `Money.format` convert.
 
 ## Build
-- `./gradlew build` → `build/libs/SMPCore-<version>.jar` (runs tests too)
+- Claude builds the plugin, not the user: after every change, run `./gradlew build` (compiles + runs tests) and fix any failure before committing.
+- Report the jar's full path to the user: `build/libs/SMPCore-<version>.jar`, ready to drop into `plugins/`.
 
 ## Working rules
 - Ponytail mode: smallest change that fully solves the task. No speculative abstractions, options or "for later" code.
