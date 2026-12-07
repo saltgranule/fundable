@@ -40,6 +40,8 @@ You start with **$500**.
 | `/tpaccept [player]` (`/tpyes`) | Accept a teleport request |
 | `/tpdeny [player]` (`/tpno`) | Deny a teleport request |
 | `/tptoggle` | Turn teleport requests on or off |
+| `/spawn` | Go back to the world spawn |
+| `/rtp` (`/wild`) | Teleport to a random safe spot in the overworld |
 | `/sethome [name]` | Save a home where you stand |
 | `/home [name]` | Teleport to a home |
 | `/homes` | List your homes |
@@ -131,6 +133,8 @@ Hover them for the list, or click to buy from it.
 
 ## Homes and warps
 
+- **Spawn:** `/spawn` takes you back to the world spawn.
+- **Random teleport:** `/rtp` drops you on safe ground **500 to 5,000 blocks** from spawn, never in water, lava or a tree. Once every **5 minutes**.
 - **Homes:** up to **5**. `/sethome` with a name you already use moves that home.
 - **Player warps:** anyone can make a public warp.
   - Creating one costs **$500**. You pick a name and an icon. Up to **2** per player.

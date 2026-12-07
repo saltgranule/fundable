@@ -214,3 +214,63 @@ Each phase ends with a jar you can drop into `plugins/` and test.
 5. Should skills reset on death? (Plan assumes **no**.)
 7. `/trade`: distance limit, or allow trading from anywhere on the server?
 6. Any items that must never be in `/shop` beyond the obvious (elytra, beacon, totems, shulker shells…)?
+
+---
+
+## 14. Land claims (`claims/`)
+
+Our own claim system, so protection, the economy and spawners work together. Claims are **whole chunks**: one map lookup per event, easy for players to picture, and simple to show on a map.
+
+### Getting land
+- `/claim` opens a **chunk map GUI**: a 9×5 grid of the chunks around you. Wild chunks are gray glass, your chunks orange, trusted chunks light orange, other players' chunks red. Click a wild chunk next to land you own to buy it; click your own chunk to unclaim it.
+- `/claim` while standing in a wild chunk with no claims yet starts your first claim right there (one click, no GUI needed).
+- **Price:** the first few chunks are free (e.g. 4), then each chunk costs more than the last (e.g. `$2,000 × 1.08^owned`). This is a money sink that grows with the base. Unclaiming refunds a share (e.g. 50%). Every purchase and refund goes through `EconomyService` and the audit log.
+- Claims must touch each other (one connected area per player, or a small limit of separate areas) so nobody claims a checkerboard across the map.
+- Configurable buffer: no claiming within N chunks of spawn or of someone else's claim unless you're trusted there.
+
+### Trust
+- `/claim trust <player>` / `/claim untrust <player>` and a trust list in the GUI. Trust applies to **all** your chunks.
+- Two levels: **member** (build, break, containers, redstone, animals) and **visitor** (doors, buttons, levers and pressure plates only). Everyone else can only walk through.
+- Admin: `smpcore.claims.bypass` to build anywhere; `/claim admin delete` to remove a claim; a **server claim** owned by no player protects spawn.
+
+### What's protected inside a claim (from non-trusted players)
+- Breaking and placing blocks, buckets, and changing signs.
+- Opening containers (chests, barrels, shulker boxes, hoppers, furnaces), item frames, armour stands, lecterns and brewing stands.
+- Hurting animals, villagers and pets. Hostile mobs can still be killed, so nobody can hide a creeper in a claim.
+- Stacked spawners: only members can pop spawners off a stack. This is the main reason claims matter on this server.
+- **Border edge cases** (where most claim plugins fail): pistons pushing or pulling across a claim edge, water and lava flowing in from outside, fire spreading in, explosions (TNT, creepers, withers, beds and respawn anchors) breaking claimed blocks, hoppers or hopper minecarts pulling from claimed containers, and dispensers placing liquids across the edge.
+- PvP inside claims: off by default (configurable).
+
+### Feedback
+- Action bar on crossing a border: "Entering <owner>'s land" or "Entering the wild".
+- `/claim show` draws particle borders around nearby claim edges for 10 seconds, rendered only for that player.
+- A clear red message when an action is blocked, rate-limited so mining against a wall doesn't spam chat.
+
+### Interplay with other features
+- `/rtp` skips claimed chunks.
+- `/sethome` and `/pwarp create` in someone else's claim need member trust. Visiting a warp inside a claim is fine.
+- The scoreboard shows the claim you're standing in.
+- Skills: blocks broken in claims still give XP to the owner and members as normal.
+
+### Expiry
+- Claims of players offline for longer than a set number of days (e.g. 45) expire and the land becomes wild. There's no refund. Containers stay as they are, so abandoned bases are lootable.
+- Admins see an "expires in" line in `/claim admin info`.
+
+### Technical
+- Table `claims(world, chunk_x, chunk_z, owner, claimed_at)` and `claim_trust(owner, member, level)`. Everything is loaded into memory at startup in a `Map<Long, UUID>` per world, keyed by chunk key. Protection checks never touch the database; writes are queued on the DB thread.
+- One listener class per kind of event (blocks, containers, entities, border cases). Each check is "owner of this chunk, and is the player trusted?".
+- Tests: the price curve, the refund, the "must touch your land" rule, trust levels and expiry. None of these need Bukkit.
+
+### Build order
+1. Store, pricing, `/claim` (buy where you stand), trust commands, block break/place and container protection.
+2. The chunk map GUI, enter/leave messages and `/claim show`.
+3. Border edge cases (pistons, liquids, fire, explosions, hoppers) and entity protection.
+4. The server claim for spawn, admin commands, expiry, and the `/rtp` and `/sethome` interplay.
+
+### Decisions still needed
+1. Free chunks, the base price and the growth rate per chunk.
+2. Refund share on unclaim.
+3. One connected area per player, or a few separate areas?
+4. PvP in claims on or off?
+5. Expiry: how many days offline?
+6. Team claims (shared land with a co-owner), or keep it to trust only?

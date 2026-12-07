@@ -87,6 +87,13 @@ commands:
   tptoggle:
     description: Turn teleport requests on or off.
     usage: /tptoggle
+  spawn:
+    description: Teleport to the world spawn.
+    usage: /spawn
+  rtp:
+    description: Teleport to a random safe spot in the overworld.
+    usage: /rtp
+    aliases: [wild]
   quests:
     description: Weekly quests.
     usage: /quests
