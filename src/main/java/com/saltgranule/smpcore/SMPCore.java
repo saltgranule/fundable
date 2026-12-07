@@ -1,5 +1,8 @@
 package com.saltgranule.smpcore;
 
+import com.saltgranule.smpcore.auction.AuctionCommands;
+import com.saltgranule.smpcore.auction.AuctionGui;
+import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.core.Database;
 import com.saltgranule.smpcore.economy.EconomyCommands;
 import com.saltgranule.smpcore.economy.EconomyService;
@@ -29,6 +32,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
 
     private Database db;
     private EconomyService economy;
+    private AuctionHouse auctions;
 
     @Override
     public void onEnable() {
@@ -39,8 +43,13 @@ public final class SMPCore extends JavaPlugin implements Listener {
             getDataFolder().mkdirs();
             db = new Database("jdbc:sqlite:" + new File(getDataFolder(), "data.db"), getLogger());
             economy = new EconomyService(db, Money.parse(getConfig().getString("economy.starting-balance", "500")));
+            var ah = getConfig().getConfigurationSection("auction");
+            auctions = new AuctionHouse(db, economy, new AuctionHouse.Settings(
+                    ah.getDouble("listing-fee"), Money.parse(ah.getString("min-listing-fee")),
+                    ah.getDouble("sales-tax"), (long) (ah.getDouble("duration-hours") * 3_600_000),
+                    ah.getInt("max-listings"), Money.parse(ah.getString("min-price"))));
         } catch (SQLException | IllegalArgumentException e) {
-            getLogger().log(Level.SEVERE, "Could not start economy, disabling SMPCore", e);
+            getLogger().log(Level.SEVERE, "Could not start economy or auction house, disabling SMPCore", e);
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -66,6 +75,11 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
         getServer().getPluginManager().registerEvents(scoreboard, this);
         scoreboard.start();
+
+        var ahCommands = new AuctionCommands(auctions, new AuctionGui(auctions, economy));
+        getCommand("ah").setExecutor(ahCommands);
+        getServer().getPluginManager().registerEvents(ahCommands, this);
+        ahCommands.start(this);
         for (Player p : getServer().getOnlinePlayers()) economy.join(p.getUniqueId(), p.getName()); // covers /reload
 
         if (getServer().getPluginManager().getPlugin("Vault") != null) {

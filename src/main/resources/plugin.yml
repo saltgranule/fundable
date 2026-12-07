@@ -27,6 +27,10 @@ commands:
   sell:
     description: Sell items (GUI, held item, or whole inventory).
     usage: /sell [hand|all]
+  ah:
+    description: Open the auction house, or list the item in your hand.
+    usage: /ah [list <price>]
+    aliases: [auction, auctionhouse]
   leaderboard:
     description: Show the richest players.
     usage: /lb

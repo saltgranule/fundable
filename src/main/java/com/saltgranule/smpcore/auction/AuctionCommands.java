@@ -1,0 +1,93 @@
+package com.saltgranule.smpcore.auction;
+
+import com.saltgranule.smpcore.auction.AuctionHouse.AuctionException;
+import com.saltgranule.smpcore.auction.AuctionHouse.Listing;
+import com.saltgranule.smpcore.auction.AuctionHouse.Status;
+import com.saltgranule.smpcore.economy.Money;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+
+import java.util.List;
+
+/** /ah, /ah list <price>; also expires listings every minute and reminds sellers about claims. */
+public final class AuctionCommands implements TabExecutor, Listener {
+
+    private final AuctionHouse house;
+    private final AuctionGui gui;
+
+    public AuctionCommands(AuctionHouse house, AuctionGui gui) {
+        this.house = house;
+        this.gui = gui;
+    }
+
+    public void start(Plugin plugin) {
+        plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+            for (Listing l : house.expire(System.currentTimeMillis())) {
+                Player seller = Bukkit.getPlayer(l.seller());
+                if (seller != null) seller.sendRichMessage("<yellow>One of your auction listings expired. Claim it in <white>/ah</white>.");
+            }
+        }, 20, 1200);
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendRichMessage("<red>Only players can use this.");
+            return true;
+        }
+        if (args.length == 0) {
+            gui.openMarket(player, 0, AuctionGui.Sort.NEWEST);
+            return true;
+        }
+        if (!args[0].equalsIgnoreCase("list") || args.length != 2) {
+            player.sendRichMessage("<red>Usage: /ah or /ah list <price>");
+            return true;
+        }
+        long price;
+        try {
+            price = Money.parse(args[1]);
+        } catch (IllegalArgumentException e) {
+            player.sendRichMessage("<red>Not a valid price: <input>", Placeholder.unparsed("input", args[1]));
+            return true;
+        }
+        ItemStack hand = player.getInventory().getItemInMainHand().clone(); // the original mirrors the slot and empties when cleared
+        if (hand.isEmpty()) {
+            player.sendRichMessage("<red>Hold the item you want to sell.");
+            return true;
+        }
+        try {
+            house.create(player.getUniqueId(), player.getName(), hand.serializeAsBytes(), price, System.currentTimeMillis());
+        } catch (AuctionException e) {
+            player.sendRichMessage("<red><reason>", Placeholder.unparsed("reason", e.getMessage()));
+            return true;
+        }
+        player.getInventory().setItemInMainHand(null); // same tick as create(): the item is now held by the auction house
+        player.sendRichMessage("<gray>Listed <white><amount>x <item></white> for <gold><price></gold> (fee paid: <fee>).",
+                Placeholder.unparsed("amount", String.valueOf(hand.getAmount())),
+                Placeholder.component("item", hand.effectiveName()),
+                Placeholder.unparsed("price", Money.format(price)),
+                Placeholder.unparsed("fee", Money.format(house.fee(price))));
+        return true;
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        long claimable = house.ofSeller(event.getPlayer().getUniqueId()).stream().filter(l -> l.status() == Status.EXPIRED).count();
+        if (claimable > 0) event.getPlayer().sendRichMessage("<yellow>You have <white><count></white> expired auction item(s) to claim in <white>/ah</white>.",
+                Placeholder.unparsed("count", String.valueOf(claimable)));
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
+        return args.length == 1 ? List.of("list") : List.of();
+    }
+}

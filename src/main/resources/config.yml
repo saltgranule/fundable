@@ -27,3 +27,14 @@ scoreboard:
     - "<gray>play.yourserver.net"
   # How often the sidebar updates (20 ticks = 1 second).
   update-ticks: 20
+
+auction:
+  # Charged when listing: this share of the price, but at least min-listing-fee dollars. Not refunded.
+  listing-fee: 0.02
+  min-listing-fee: 5
+  # Taken from the seller's payout when an item sells.
+  sales-tax: 0.05
+  # Unsold listings expire after this long and go to the seller's claims.
+  duration-hours: 48
+  max-listings: 10
+  min-price: 1
