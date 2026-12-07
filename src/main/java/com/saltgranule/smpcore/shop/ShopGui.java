@@ -1,5 +1,6 @@
 package com.saltgranule.smpcore.shop;
 
+import com.saltgranule.smpcore.core.Inventories;
 import com.saltgranule.smpcore.economy.EconomyService;
 import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.gui.Icons;
@@ -12,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /** /shop: category list → item pages → quantity picker → buy. */
 public final class ShopGui {
@@ -23,6 +25,7 @@ public final class ShopGui {
     private final ShopCatalog catalog;
     private final SellService sell;
     private final EconomyService economy;
+    private Consumer<Player> spawnerMenu;
 
     public ShopGui(ShopCatalog catalog, SellService sell, EconomyService economy) {
         this.catalog = catalog;
@@ -39,7 +42,13 @@ public final class ShopGui {
                     p -> openCategory(p, c, 0));
         }
         menu.button(49, balanceIcon(player), null);
+        if (spawnerMenu != null) menu.button(40, Icons.named(Material.SPAWNER, "<light_purple>Spawners", "<gray>Stack them for bigger farms", "", "<yellow>Click to browse"), spawnerMenu);
         menu.open(player);
+    }
+
+    /** Adds the Spawners button (set by the spawners feature). */
+    public void setSpawnerMenu(Consumer<Player> open) {
+        this.spawnerMenu = open;
     }
 
     private void openCategory(Player player, Category category, int page) {
@@ -76,7 +85,7 @@ public final class ShopGui {
         Long unit = catalog.price(material);
         if (unit == null) return;
         long cost = Math.multiplyExact(unit, amount);
-        if (space(player, material) < amount) {
+        if (Inventories.space(player, ItemStack.of(material)) < amount) {
             player.sendRichMessage("<red>Not enough inventory space.");
             return;
         }
@@ -84,26 +93,11 @@ public final class ShopGui {
             player.sendRichMessage("<red>You need <amount>.", Placeholder.unparsed("amount", Money.format(cost)));
             return;
         }
-        for (int left = amount; left > 0; left -= material.getMaxStackSize()) {
-            ItemStack stack = ItemStack.of(material, Math.min(left, material.getMaxStackSize()));
-            player.getInventory().addItem(stack).values()
-                    .forEach(overflow -> player.getWorld().dropItemNaturally(player.getLocation(), overflow)); // shouldn't happen after space()
-        }
+        Inventories.give(player, ItemStack.of(material), amount);
         player.sendRichMessage("<gray>Bought <white><amount>x <item></white> for <gold><cost>",
                 Placeholder.unparsed("amount", String.valueOf(amount)),
                 Placeholder.component("item", Component.translatable(material)),
                 Placeholder.unparsed("cost", Money.format(cost)));
-    }
-
-    /** How many of this item fit in the player's main inventory. */
-    private static int space(Player player, Material material) {
-        ItemStack probe = ItemStack.of(material);
-        int space = 0;
-        for (ItemStack slot : player.getInventory().getStorageContents()) {
-            if (slot == null || slot.isEmpty()) space += material.getMaxStackSize();
-            else if (slot.isSimilar(probe)) space += Math.max(0, slot.getMaxStackSize() - slot.getAmount());
-        }
-        return space;
     }
 
     private ItemStack priceIcon(Player player, Material material, int amount, String action) {

@@ -4,6 +4,7 @@ import com.saltgranule.smpcore.core.Materials;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.enchantments.Enchantment;
@@ -300,7 +301,8 @@ public final class SkillListeners implements Listener {
         return name.endsWith("_SWORD") || name.endsWith("_AXE") || name.endsWith("_SPEAR") || type == Material.TRIDENT || type == Material.MACE;
     }
 
-    private static boolean fromSpawner(LivingEntity entity) {
-        return entity.getEntitySpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER;
+    private boolean fromSpawner(LivingEntity entity) {
+        return entity.getEntitySpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER
+                || entity.getPersistentDataContainer().has(new NamespacedKey(plugin, "mob_stack")); // stacked mobs respawn as CUSTOM
     }
 }

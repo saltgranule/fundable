@@ -38,7 +38,7 @@ public final class Icons {
         return java.util.Arrays.stream(lines).map(Icons::text).toList();
     }
 
-    private static Component text(String miniMessage) {
+    public static Component text(String miniMessage) {
         return MiniMessage.miniMessage().deserialize(miniMessage).decoration(TextDecoration.ITALIC, false);
     }
 }

@@ -1,0 +1,29 @@
+# Spawners bought in /shop. Placing one touching a spawner of the same mob stacks them.
+max-stack: 64
+# Placed spawners only drop with Silk Touch; without it the break is blocked so nobody loses a stack.
+require-silk-touch: true
+# Natural dungeon spawners drop as an item when mined with Silk Touch.
+natural-spawners-silk-touch: true
+
+# Mobs from a stacked spawner merge into one mob with a count ("Zombie x12").
+# Each spawn adds the spawner's stack size; killing one leaves the rest behind.
+mob-stacking:
+  enabled: true
+  radius: 8
+  max-stack: 200
+
+# Price in dollars per spawner. Only these mobs are sold.
+prices:
+  CHICKEN: 2000
+  PIG: 2500
+  SHEEP: 2500
+  COW: 3000
+  ZOMBIE: 5000
+  SPIDER: 5000
+  SKELETON: 6000
+  CAVE_SPIDER: 6000
+  CREEPER: 10000
+  SLIME: 15000
+  BLAZE: 25000
+  ENDERMAN: 30000
+  IRON_GOLEM: 75000

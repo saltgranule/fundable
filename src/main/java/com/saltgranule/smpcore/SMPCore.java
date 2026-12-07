@@ -19,6 +19,10 @@ import com.saltgranule.smpcore.shop.SellService;
 import com.saltgranule.smpcore.shop.ShopCatalog;
 import com.saltgranule.smpcore.shop.ShopCommands;
 import com.saltgranule.smpcore.shop.ShopGui;
+import com.saltgranule.smpcore.spawners.MobStacks;
+import com.saltgranule.smpcore.spawners.SpawnerItems;
+import com.saltgranule.smpcore.spawners.SpawnerShop;
+import com.saltgranule.smpcore.spawners.SpawnerStacks;
 import com.saltgranule.smpcore.trade.TradeEscrow;
 import com.saltgranule.smpcore.trade.TradeService;
 import org.bukkit.entity.Player;
@@ -91,7 +95,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
                 cfg.getDouble("shop.fatigue-scale", 2000) * 100,
                 cfg.getDouble("shop.fatigue-half-life-hours", 6) * 3_600_000,
                 cfg.getDouble("shop.fatigue-floor", 0.10)));
-        var shopCommands = new ShopCommands(new ShopGui(catalog, sell, economy), sell);
+        var shopGui = new ShopGui(catalog, sell, economy);
+        var shopCommands = new ShopCommands(shopGui, sell);
         for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);
 
         var scoreboard = new ScoreboardService(this, economy);
@@ -126,6 +131,14 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(skillListeners, this);
         skills.start();
         skillListeners.start();
+        var spawnerConfig = loadWithDefaults("spawners.yml");
+        var spawnerItems = new SpawnerItems(this);
+        var spawnerStacks = new SpawnerStacks(this, spawnerItems, spawnerConfig);
+        var spawnerShop = new SpawnerShop(spawnerItems, economy, spawnerConfig, shopGui::openMain, getLogger());
+        shopGui.setSpawnerMenu(spawnerShop::open);
+        getServer().getPluginManager().registerEvents(spawnerStacks, this);
+        getServer().getPluginManager().registerEvents(new MobStacks(this, spawnerStacks, spawnerConfig), this);
+
         for (Player p : getServer().getOnlinePlayers()) economy.join(p.getUniqueId(), p.getName()); // covers /reload
 
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
