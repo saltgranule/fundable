@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 
@@ -30,13 +31,15 @@ public final class WorldTeleports implements CommandExecutor {
             Material.SOUL_CAMPFIRE, Material.POINTED_DRIPSTONE);
 
     private final JavaPlugin plugin;
+    private final Predicate<Block> claimed;
     private final int minRadius, maxRadius, attempts;
     private final long cooldownMs;
     private final Map<UUID, Long> lastRtp = new HashMap<>();
     private final Set<UUID> searching = new HashSet<>();
 
-    public WorldTeleports(JavaPlugin plugin) {
+    public WorldTeleports(JavaPlugin plugin, Predicate<Block> claimed) {
         this.plugin = plugin;
+        this.claimed = claimed;
         var cfg = plugin.getConfig();
         this.minRadius = cfg.getInt("rtp.min-radius", 500);
         this.maxRadius = Math.max(minRadius + 1, cfg.getInt("rtp.max-radius", 5000));
@@ -102,7 +105,7 @@ public final class WorldTeleports implements CommandExecutor {
                 return;
             }
             Block ground = world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
-            if (!safe(ground)) {
+            if (!safe(ground) || claimed.test(ground)) {
                 search(player, world, left - 1);
                 return;
             }

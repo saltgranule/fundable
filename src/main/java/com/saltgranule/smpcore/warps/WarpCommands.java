@@ -25,8 +25,10 @@ public final class WarpCommands implements TabExecutor {
     private static final int PAGE_SIZE = 36; // rows 2-5; the top row is for featured warps
 
     private final WarpStore store;
+    private final java.util.function.Predicate<Player> canSetHere;
 
-    public WarpCommands(WarpStore store) {
+    public WarpCommands(WarpStore store, java.util.function.Predicate<Player> canSetHere) {
+        this.canSetHere = canSetHere;
         this.store = store;
     }
 
@@ -71,6 +73,10 @@ public final class WarpCommands implements TabExecutor {
     private void create(Player player, String name) {
         if (!NAME.matcher(name).matches() || List.of("create", "delete", "feature").contains(name.toLowerCase())) {
             player.sendRichMessage("<color:#ff6e6e>Warp names are 1-20 letters, numbers, _ or -.");
+            return;
+        }
+        if (!canSetHere.test(player)) {
+            player.sendRichMessage("<color:#ff6e6e>You can't make a warp in this claim.");
             return;
         }
         ItemStack hand = player.getInventory().getItemInMainHand();

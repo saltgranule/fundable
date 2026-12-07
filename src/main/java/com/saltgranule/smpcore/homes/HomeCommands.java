@@ -22,8 +22,10 @@ public final class HomeCommands implements TabExecutor {
 
     private final HomeStore store;
     private final int max;
+    private final java.util.function.Predicate<Player> canSetHere;
 
-    public HomeCommands(HomeStore store, int max) {
+    public HomeCommands(HomeStore store, int max, java.util.function.Predicate<Player> canSetHere) {
+        this.canSetHere = canSetHere;
         this.store = store;
         this.max = max;
     }
@@ -48,6 +50,10 @@ public final class HomeCommands implements TabExecutor {
     private void setHome(Player player, String name) {
         if (!NAME.matcher(name).matches()) {
             player.sendRichMessage("<color:#ff6e6e>Home names are 1-16 letters, numbers, _ or -.");
+            return;
+        }
+        if (!canSetHere.test(player)) {
+            player.sendRichMessage("<color:#ff6e6e>You can't set a home in this claim.");
             return;
         }
         Location l = player.getLocation();

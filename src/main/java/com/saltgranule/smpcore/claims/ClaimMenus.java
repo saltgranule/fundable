@@ -101,8 +101,16 @@ public final class ClaimMenus {
         }
     }
 
+    /** The owner's name, or "Server" for spawn. */
+    static String ownerName(Claim claim) {
+        if (claim.owner.equals(ClaimStore.SERVER)) return "Server";
+        String name = Bukkit.getOfflinePlayer(claim.owner).getName();
+        return name == null ? "?" : name;
+    }
+
     private boolean owns(Player player, Claim claim) {
-        if (store.exists(claim) && claim.owner.equals(player.getUniqueId())) return true;
+        // Admins can manage any claim, including the server's spawn claim.
+        if (store.exists(claim) && (claim.owner.equals(player.getUniqueId()) || player.hasPermission("smpcore.claims.admin"))) return true;
         player.sendRichMessage("<color:#ff6e6e>That claim isn't yours any more.");
         player.closeInventory();
         return false;
@@ -157,7 +165,7 @@ public final class ClaimMenus {
                     : Icons.named(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "<color:#ececec>Wild", coords, "", "<color:#ffcf9e>Click to claim");
         } else {
             Role role = store.role(claim, player.getUniqueId());
-            String owner = Bukkit.getOfflinePlayer(claim.owner).getName();
+            String owner = ownerName(claim);
             icon = switch (role) {
                 case OWNER -> Icons.named(Material.LIME_STAINED_GLASS_PANE, "<color:#ffffff>" + claim.name, coords, "",
                         "<color:#ffcf9e>Click to unclaim");

@@ -6,6 +6,7 @@ import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.claims.ClaimBorders;
 import com.saltgranule.smpcore.claims.ClaimCommands;
 import com.saltgranule.smpcore.claims.ClaimEdges;
+import com.saltgranule.smpcore.claims.ClaimExpiry;
 import com.saltgranule.smpcore.claims.ClaimEntities;
 import com.saltgranule.smpcore.claims.ClaimMenus;
 import com.saltgranule.smpcore.claims.ClaimProtection;
@@ -215,16 +216,20 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(spawnerStacks, this);
         getServer().getPluginManager().registerEvents(new MobStacks(this, spawnerStacks, spawnerConfig), this);
 
-        var homeCommands = new HomeCommands(homes, getConfig().getInt("homes.max", 5));
+        java.util.function.Predicate<Player> canSetHere = p -> p.hasPermission("smpcore.claims.bypass")
+                || claims.allowed(p.getUniqueId(), ClaimProtection.pos(p.getLocation().getBlock()), ClaimStore.Perm.HOMES);
+        var homeCommands = new HomeCommands(homes, getConfig().getInt("homes.max", 5), canSetHere);
         for (String name : List.of("sethome", "home", "homes", "delhome")) getCommand(name).setExecutor(homeCommands);
-        getCommand("pwarp").setExecutor(new WarpCommands(warps));
+        getCommand("pwarp").setExecutor(new WarpCommands(warps, canSetHere));
         var tpa = new TeleportRequests(this);
         for (String name : List.of("tpa", "tpahere", "tpaccept", "tpdeny", "tptoggle")) getCommand(name).setExecutor(tpa);
         getServer().getPluginManager().registerEvents(tpa, this);
-        var worldTeleports = new WorldTeleports(this);
+        var worldTeleports = new WorldTeleports(this, b -> claims.at(ClaimProtection.pos(b)) != null);
         getCommand("spawn").setExecutor(worldTeleports);
         var claimBorders = new ClaimBorders(this, claims);
-        getCommand("claim").setExecutor(new ClaimCommands(claims, new ClaimMenus(claims, claimBorders, claimConfig.getInt("spawn-radius-chunks")), claimBorders));
+        long claimExpiry = (long) (claimConfig.getDouble("expire-days") * 86_400_000);
+        getCommand("claim").setExecutor(new ClaimCommands(claims, new ClaimMenus(claims, claimBorders, claimConfig.getInt("spawn-radius-chunks")), claimBorders, claimExpiry));
+        new ClaimExpiry(this, claims, claimExpiry).start();
         getServer().getPluginManager().registerEvents(claimBorders, this);
         var claimGuard = new ClaimProtection(claims);
         getServer().getPluginManager().registerEvents(claimGuard, this);

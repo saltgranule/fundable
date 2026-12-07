@@ -46,9 +46,10 @@ public final class ClaimBorders implements Listener {
         } else if (after.owner.equals(player.getUniqueId())) {
             player.sendActionBar(MiniMessage.miniMessage().deserialize("<color:#ececec>Entering your <white>" + after.name));
         } else {
-            String owner = Bukkit.getOfflinePlayer(after.owner).getName();
-            player.sendActionBar(MiniMessage.miniMessage().deserialize("<color:#ececec>Entering <white><owner>'s " + after.name,
-                    Placeholder.unparsed("owner", owner == null ? "?" : owner)));
+            player.sendActionBar(after.owner.equals(ClaimStore.SERVER)
+                    ? MiniMessage.miniMessage().deserialize("<color:#ececec>Entering <white>" + after.name)
+                    : MiniMessage.miniMessage().deserialize("<color:#ececec>Entering <white><owner>'s " + after.name,
+                            Placeholder.unparsed("owner", ClaimMenus.ownerName(after))));
         }
     }
 

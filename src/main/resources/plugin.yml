@@ -104,6 +104,9 @@ commands:
     aliases: [quest]
 
 permissions:
+  smpcore.claims.admin:
+    description: /claim admin (spawn claims, deleting claims, editing any claim's settings).
+    default: op
   smpcore.claims.bypass:
     description: Build and open containers in any claim.
     default: false

@@ -27,6 +27,9 @@ public final class ClaimStore {
 
     public enum Role { OWNER, MEMBER, VISITOR }
 
+    /** Owner of server claims (spawn): no chunk balance, claim limit or buffer, and named "Spawn". */
+    public static final UUID SERVER = new UUID(0, 0);
+
     public enum Result { CLAIMED, EXTENDED, TAKEN, NO_CHUNKS, MAX_CLAIMS, TOO_CLOSE, NOT_YOURS, SPLITS, UNCLAIMED, REMOVED, BOUGHT, NO_MONEY }
 
     /** An extra chunk costs {@code chunkPrice × priceGrowth^(chunks bought so far)} cents. */
@@ -208,11 +211,12 @@ public final class ClaimStore {
     /** Claims a chunk: added to a touching claim of the owner's, or starts a new claim. */
     public synchronized Result claim(UUID owner, Pos pos) {
         if (byChunk.containsKey(pos)) return Result.TAKEN;
-        if (chunksLeft(owner) <= 0) return Result.NO_CHUNKS;
+        boolean server = owner.equals(SERVER);
+        if (!server && chunksLeft(owner) <= 0) return Result.NO_CHUNKS;
         for (int dx = -settings.buffer(); dx <= settings.buffer(); dx++) {
             for (int dz = -settings.buffer(); dz <= settings.buffer(); dz++) {
                 Claim near = byChunk.get(pos.offset(dx, dz));
-                if (near != null && role(near, owner) == Role.VISITOR) return Result.TOO_CLOSE;
+                if (!server && near != null && role(near, owner) == Role.VISITOR) return Result.TOO_CLOSE;
             }
         }
         Claim target = null;
@@ -226,14 +230,14 @@ public final class ClaimStore {
         Result result = Result.EXTENDED;
         if (target == null) {
             List<Claim> mine = claims(owner);
-            if (mine.size() >= settings.maxClaims()) return Result.MAX_CLAIMS;
+            if (!server && mine.size() >= settings.maxClaims()) return Result.MAX_CLAIMS;
             int number = 1;
             while (true) {
                 String n = "Claim " + number;
                 if (mine.stream().noneMatch(c -> c.name.equals(n))) break;
                 number++;
             }
-            target = new Claim(nextId++, owner, "Claim " + number, mask(settings.memberDefaults()), mask(settings.visitorDefaults()));
+            target = new Claim(nextId++, owner, server ? "Spawn" : "Claim " + number, mask(settings.memberDefaults()), mask(settings.visitorDefaults()));
             byId.put(target.id, target);
             Claim created = target;
             db.write(conn -> {
@@ -268,6 +272,35 @@ public final class ClaimStore {
         Claim c = byChunk.get(pos);
         if (c == null || !c.owner.equals(owner)) return Result.NOT_YOURS;
         if (c.chunks.size() > 1 && !connectedWithout(c, pos)) return Result.SPLITS;
+        return remove(c, pos);
+    }
+
+    /** Admin removal of one chunk, even if it splits the claim. Returns null if the chunk was wild. */
+    public synchronized Result forceUnclaim(Pos pos) {
+        Claim c = byChunk.get(pos);
+        return c == null ? null : remove(c, pos);
+    }
+
+    /** Removes a whole claim; its chunks go back to the owner's balance. */
+    public synchronized void delete(Claim claim) {
+        for (Pos p : Set.copyOf(claim.chunks)) remove(claim, p);
+    }
+
+    /** Removes every claim the owner has (expiry). Returns how many. */
+    public synchronized int deleteAll(UUID owner) {
+        List<Claim> mine = claims(owner);
+        mine.forEach(this::delete);
+        return mine.size();
+    }
+
+    /** Owners of at least one claim, apart from the server. */
+    public synchronized Set<UUID> owners() {
+        var set = new HashSet<UUID>();
+        for (Claim c : byId.values()) if (!c.owner.equals(SERVER)) set.add(c.owner);
+        return set;
+    }
+
+    private Result remove(Claim c, Pos pos) {
         c.chunks.remove(pos);
         byChunk.remove(pos);
         boolean last = c.chunks.isEmpty();

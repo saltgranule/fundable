@@ -169,6 +169,11 @@ Natural hostile mobs can always be killed anywhere.
 
 Add members from the **Members** button, or with `/claim add <player>` while standing in the claim.
 
+- Homes and player warps can only be set in a claim if your role there has **Set homes and warps**. Visiting is always fine.
+- `/rtp` never lands you in a claim.
+- **Expiry:** if you're offline for **30 days**, your claims are removed and the land becomes wild. Your chunk balance stays.
+- Spawn is a server claim.
+
 ---
 
 ## Homes and warps

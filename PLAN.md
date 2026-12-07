@@ -263,7 +263,7 @@ Every claim has three roles. Each one has the permissions of the roles below it,
   - **Kill spawner mobs** (taking spawners off a stack needs Break blocks).
   - Set homes and player warps here.
 - Claim-wide toggles (not per role, all off by default): **PvP**, explosions, fire spread, mob griefing (endermen, zombies breaking doors).
-- Admins with `smpcore.claims.bypass` can build anywhere. `/claim admin delete|info` manages claims. A **server claim**, owned by no player, protects spawn.
+- Admins with `smpcore.claims.bypass` can build anywhere. `smpcore.claims.admin` (op) gives `/claim admin spawn [radius] | unclaim | delete | settings | info`. The **server claim** (`/claim admin spawn`) protects spawn, with no chunk balance or claim limit.
 
 ### What's protected
 For each action, the player's role in that claim needs the matching permission:
@@ -315,7 +315,7 @@ For each action, the player's role in that claim needs the matching permission:
 1. **Done.** Store, chunk balance, `/claim` (claim where you stand), roles with default permissions, block and container protection.
 2. **Done.** The chunk map GUI, buying chunks, the claim settings GUI (permission toggles, members, PvP and the other flags), enter/leave messages and `/claim show`.
 3. **Done.** Spawner mob and entity protection, then the border edge cases (pistons, liquids, fire, explosions, hoppers, projectiles).
-4. The server claim for spawn, admin commands, expiry, and the `/rtp`, `/sethome` and `/pwarp` interplay.
+4. **Done.** The server claim for spawn, admin commands, expiry, and the `/rtp`, `/sethome` and `/pwarp` interplay.
 
 ### Decided
 - 5 free chunks. Unclaiming returns the chunk to the balance.

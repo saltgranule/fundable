@@ -10,6 +10,8 @@ price-growth: 1.08
 max-claims: 3
 # Chunks of space required between your claims and anyone else's (unless you're a member there).
 buffer-chunks: 1
+# Claims of players offline this many real days are removed (the land becomes wild; their chunk balance stays).
+expire-days: 30
 # No claiming within this many chunks of the overworld spawn.
 spawn-radius-chunks: 8
 

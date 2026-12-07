@@ -85,6 +85,38 @@ class ClaimStoreTest {
     }
 
     @Test
+    void serverClaimsAndAdminRemoval() throws Exception {
+        Database db = open();
+        var store = new ClaimStore(db, economy(db), settings);
+        UUID server = ClaimStore.SERVER;
+        for (int x = 0; x < 8; x++) assertEquals(x == 0 ? Result.CLAIMED : Result.EXTENDED, store.claim(server, p(x, 0)), "no chunk balance");
+        assertEquals(Result.CLAIMED, store.claim(server, p(50, 50)));
+        assertEquals(Result.CLAIMED, store.claim(server, p(60, 60)));
+        assertEquals(Result.CLAIMED, store.claim(server, p(70, 70)), "no claim limit");
+        assertEquals("Spawn", store.at(p(0, 0)).name);
+        assertEquals(Result.TOO_CLOSE, store.claim(a, p(8, 0)), "players keep their distance from spawn");
+        assertTrue(store.owners().isEmpty(), "the server never expires");
+
+        assertEquals(Result.UNCLAIMED, store.forceUnclaim(p(3, 0)), "admins can split a claim");
+        assertNull(store.forceUnclaim(p(3, 0)));
+        store.delete(store.at(p(0, 0)));
+        assertNull(store.at(p(7, 0)), "delete removes every chunk, on both sides of the split");
+        assertNotNull(store.at(p(50, 50)), "other server claims stay");
+
+        store.claim(a, p(-20, 0));
+        store.claim(a, p(-30, 0));
+        assertEquals(Set.of(a), store.owners());
+        assertEquals(2, store.deleteAll(a));
+        assertEquals(5, store.chunksLeft(a), "expired chunks go back to the balance");
+        db.close();
+
+        store = new ClaimStore(db = open(), economy(db), settings);
+        assertNull(store.at(p(-20, 0)), "removals are saved");
+        assertNull(store.at(p(0, 0)));
+        db.close();
+    }
+
+    @Test
     void rolesAndBuffer() throws Exception {
         Database db = open();
         var store = new ClaimStore(db, economy(db), settings);

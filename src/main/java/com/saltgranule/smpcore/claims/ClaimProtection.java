@@ -61,7 +61,7 @@ public final class ClaimProtection implements Listener {
         this.store = store;
     }
 
-    static Pos pos(Block block) {
+    public static Pos pos(Block block) {
         return new Pos(block.getWorld().getName(), block.getX() >> 4, block.getZ() >> 4);
     }
 
