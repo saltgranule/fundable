@@ -262,7 +262,7 @@ Every claim has three roles. Each one has the permissions of the roles below it,
   - Hurt animals and villagers.
   - **Kill spawner mobs**, take spawners off a stack.
   - Set homes and player warps here.
-- Claim-wide toggles (not per role): **PvP** (off by default), explosions, fire spread, mob griefing (endermen, creepers), and the entry message.
+- Claim-wide toggles (not per role, all off by default): **PvP**, explosions, fire spread, mob griefing (endermen, zombies breaking doors).
 - Admins with `smpcore.claims.bypass` can build anywhere. `/claim admin delete|info` manages claims. A **server claim**, owned by no player, protects spawn.
 
 ### What's protected
@@ -299,7 +299,7 @@ For each action, the player's role in that claim needs the matching permission:
   - `claims(id, owner, name, settings)`
   - `claim_chunks(world, chunk_x, chunk_z, claim_id)`
   - `claim_members(claim, player)` (owner is on the claim; everyone else is a visitor)
-  - `chunk_balance(owner, bought)` (free chunks come from config)
+  - `claim_balance(owner, bought)` (free chunks come from config)
 - Settings are a bitmask per role, plus the claim-wide flags.
 - Everything is loaded into memory at startup in a `Map<Long, Claim>` per world, keyed by chunk key. Protection checks never touch the database; writes are queued on the DB thread.
 - One listener class per kind of event (blocks, containers, entities, border cases). Each check asks one thing: does the player's role in this chunk's claim allow this action?
@@ -313,7 +313,7 @@ For each action, the player's role in that claim needs the matching permission:
 
 ### Build order
 1. **Done.** Store, chunk balance, `/claim` (claim where you stand), roles with default permissions, block and container protection.
-2. The chunk map GUI, buying chunks, the claim settings GUI (permission toggles, members, PvP and the other flags), enter/leave messages and `/claim show`.
+2. **Done.** The chunk map GUI, buying chunks, the claim settings GUI (permission toggles, members, PvP and the other flags), enter/leave messages and `/claim show`.
 3. Spawner mob and entity protection, then the border edge cases (pistons, liquids, fire, explosions, hoppers, projectiles).
 4. The server claim for spawn, admin commands, expiry, and the `/rtp`, `/sethome` and `/pwarp` interplay.
 

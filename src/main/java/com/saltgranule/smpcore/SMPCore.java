@@ -3,7 +3,9 @@ package com.saltgranule.smpcore;
 import com.saltgranule.smpcore.auction.AuctionCommands;
 import com.saltgranule.smpcore.auction.AuctionGui;
 import com.saltgranule.smpcore.auction.AuctionHouse;
+import com.saltgranule.smpcore.claims.ClaimBorders;
 import com.saltgranule.smpcore.claims.ClaimCommands;
+import com.saltgranule.smpcore.claims.ClaimMenus;
 import com.saltgranule.smpcore.claims.ClaimProtection;
 import com.saltgranule.smpcore.claims.ClaimStore;
 import com.saltgranule.smpcore.coinflip.CoinflipCommands;
@@ -120,8 +122,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
             skillStore = new SkillStore(db, skillConfig.getLong("max-xp-per-minute"));
             homes = new HomeStore(db);
             claimConfig = loadWithDefaults("claims.yml");
-            claims = new ClaimStore(db, new ClaimStore.Settings(claimConfig.getInt("free-chunks"), claimConfig.getInt("max-claims"),
-                    claimConfig.getInt("buffer-chunks"), perms(claimConfig.getStringList("roles.member")), perms(claimConfig.getStringList("roles.visitor"))));
+            claims = new ClaimStore(db, economy, new ClaimStore.Settings(claimConfig.getInt("free-chunks"), claimConfig.getInt("max-claims"),
+                    claimConfig.getInt("buffer-chunks"), Money.parse(claimConfig.getString("chunk-price")), claimConfig.getDouble("price-growth"),
+                    perms(claimConfig.getStringList("roles.member")), perms(claimConfig.getStringList("roles.visitor"))));
             var wc = getConfig().getConfigurationSection("warps");
             warps = new WarpStore(db, economy, new WarpStore.Settings(Money.parse(wc.getString("create-fee")), wc.getInt("max-per-player"),
                     wc.getInt("featured-slots"), Money.parse(wc.getString("featured-price")), (long) (wc.getDouble("featured-days") * 86_400_000)));
@@ -218,7 +221,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(tpa, this);
         var worldTeleports = new WorldTeleports(this);
         getCommand("spawn").setExecutor(worldTeleports);
-        getCommand("claim").setExecutor(new ClaimCommands(claims, claimConfig.getInt("spawn-radius-chunks")));
+        var claimBorders = new ClaimBorders(this, claims);
+        getCommand("claim").setExecutor(new ClaimCommands(claims, new ClaimMenus(claims, claimBorders, claimConfig.getInt("spawn-radius-chunks")), claimBorders));
+        getServer().getPluginManager().registerEvents(claimBorders, this);
         getServer().getPluginManager().registerEvents(new ClaimProtection(claims), this);
         getCommand("rtp").setExecutor(worldTeleports);
 

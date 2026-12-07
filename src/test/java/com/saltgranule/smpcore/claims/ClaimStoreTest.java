@@ -4,6 +4,7 @@ import com.saltgranule.smpcore.claims.ClaimStore.Perm;
 import com.saltgranule.smpcore.claims.ClaimStore.Pos;
 import com.saltgranule.smpcore.claims.ClaimStore.Result;
 import com.saltgranule.smpcore.core.Database;
+import com.saltgranule.smpcore.economy.EconomyService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -19,11 +20,18 @@ class ClaimStoreTest {
 
     @TempDir Path dir;
     final UUID a = UUID.randomUUID(), b = UUID.randomUUID();
-    final ClaimStore.Settings settings = new ClaimStore.Settings(5, 3, 1,
+    final ClaimStore.Settings settings = new ClaimStore.Settings(5, 3, 1, 200_000, 1.5,
             EnumSet.of(Perm.BREAK, Perm.PLACE, Perm.CONTAINERS, Perm.DOORS), EnumSet.of(Perm.DOORS));
 
     Database open() throws Exception {
         return new Database("jdbc:sqlite:" + dir.resolve("claims.db"), Logger.getLogger("test"));
+    }
+
+    EconomyService economy(Database db) throws Exception {
+        var economy = new EconomyService(db, 400_000);
+        economy.join(a, "a");
+        economy.join(b, "b");
+        return economy;
     }
 
     static Pos p(int x, int z) {
@@ -33,7 +41,7 @@ class ClaimStoreTest {
     @Test
     void sharedBalanceAcrossThreeClaims() throws Exception {
         Database db = open();
-        var store = new ClaimStore(db, settings);
+        var store = new ClaimStore(db, economy(db), settings);
         assertEquals(Result.CLAIMED, store.claim(a, p(0, 0)));
         assertEquals(Result.EXTENDED, store.claim(a, p(1, 0)));
         assertEquals(Result.EXTENDED, store.claim(a, p(2, 0)));
@@ -53,18 +61,33 @@ class ClaimStoreTest {
         assertEquals(Set.of("Claim 1", "Claim 2", "Claim 3"), Set.copyOf(store.claims(a).stream().map(c -> c.name).toList()));
         db.close();
 
-        store = new ClaimStore(db = open(), settings);
+        store = new ClaimStore(db = open(), economy(db), settings);
         assertEquals(3, store.claims(a).size(), "claims survive a restart");
         assertEquals(2, store.size(store.at(p(1, 0))));
         assertNull(store.at(p(20, 20)));
         assertEquals(1, store.chunksLeft(a));
+
+        var economy = new EconomyService(db, 400_000);
+        store = new ClaimStore(db, economy, settings);
+        economy.join(a, "a");
+        assertEquals(200_000, store.price(a));
+        assertEquals(Result.BOUGHT, store.buy(a));
+        assertEquals(2, store.chunksLeft(a), "bought chunks add to the balance");
+        assertEquals(300_000, store.price(a), "each extra chunk costs more");
+        assertEquals(Result.NO_MONEY, store.buy(a));
+        assertEquals(200_000, economy.balance(a), "a failed purchase takes nothing");
+        assertEquals(2, store.chunksLeft(a));
+        db.close();
+
+        store = new ClaimStore(db = open(), economy(db), settings);
+        assertEquals(2, store.chunksLeft(a), "bought chunks survive a restart");
         db.close();
     }
 
     @Test
     void rolesAndBuffer() throws Exception {
         Database db = open();
-        var store = new ClaimStore(db, settings);
+        var store = new ClaimStore(db, economy(db), settings);
         store.claim(a, p(0, 0));
         assertEquals(Result.TOO_CLOSE, store.claim(b, p(1, 1)), "no claiming right against someone else");
         assertEquals(Result.CLAIMED, store.claim(b, p(2, 0)));
@@ -81,11 +104,23 @@ class ClaimStoreTest {
         assertFalse(store.allowed(b, p(0, 0), Perm.REDSTONE), "members only get the member defaults");
         db.close();
 
-        store = new ClaimStore(db = open(), settings);
+        store = new ClaimStore(db = open(), economy(db), settings);
         claim = store.at(p(0, 0));
         assertEquals(ClaimStore.Role.MEMBER, store.role(claim, b), "members survive a restart");
         assertTrue(store.setMember(claim, b, false));
         assertFalse(store.allowed(b, p(0, 0), Perm.BREAK));
+
+        store.togglePerm(claim, ClaimStore.Role.VISITOR, Perm.SPAWNER_MOBS);
+        store.toggleFlag(claim, ClaimStore.Flag.PVP);
+        assertFalse(store.flag(p(0, 0), ClaimStore.Flag.EXPLOSIONS), "flags start off");
+        assertTrue(store.flag(p(5, 5), ClaimStore.Flag.EXPLOSIONS), "the wild allows everything");
+        db.close();
+
+        store = new ClaimStore(db = open(), economy(db), settings);
+        assertTrue(store.allowed(b, p(0, 0), Perm.SPAWNER_MOBS), "permission toggles survive a restart");
+        assertTrue(store.flag(p(0, 0), ClaimStore.Flag.PVP));
+        store.unclaim(a, p(0, 0));
+        assertFalse(store.exists(claim), "a removed claim can't be edited");
         db.close();
     }
 }

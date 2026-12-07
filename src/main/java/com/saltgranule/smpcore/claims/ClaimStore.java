@@ -1,6 +1,7 @@
 package com.saltgranule.smpcore.claims;
 
 import com.saltgranule.smpcore.core.Database;
+import com.saltgranule.smpcore.economy.EconomyService;
 
 import java.sql.SQLException;
 import java.util.ArrayDeque;
@@ -21,11 +22,16 @@ public final class ClaimStore {
     /** Stored as bits in each claim's role masks, so only ever append new values. */
     public enum Perm { BREAK, PLACE, CONTAINERS, DOORS, REDSTONE, STATIONS, ANIMALS, SPAWNER_MOBS, HOMES }
 
+    /** Claim-wide toggles, all off in a new claim. Stored as bits, so only ever append. */
+    public enum Flag { PVP, EXPLOSIONS, FIRE, MOB_GRIEFING }
+
     public enum Role { OWNER, MEMBER, VISITOR }
 
-    public enum Result { CLAIMED, EXTENDED, TAKEN, NO_CHUNKS, MAX_CLAIMS, TOO_CLOSE, NOT_YOURS, SPLITS, UNCLAIMED, REMOVED }
+    public enum Result { CLAIMED, EXTENDED, TAKEN, NO_CHUNKS, MAX_CLAIMS, TOO_CLOSE, NOT_YOURS, SPLITS, UNCLAIMED, REMOVED, BOUGHT, NO_MONEY }
 
-    public record Settings(int freeChunks, int maxClaims, int buffer, Set<Perm> memberDefaults, Set<Perm> visitorDefaults) { }
+    /** An extra chunk costs {@code chunkPrice × priceGrowth^(chunks bought so far)} cents. */
+    public record Settings(int freeChunks, int maxClaims, int buffer, long chunkPrice, double priceGrowth,
+                           Set<Perm> memberDefaults, Set<Perm> visitorDefaults) { }
 
     public record Pos(String world, int x, int z) {
         Pos offset(int dx, int dz) { return new Pos(world, x + dx, z + dz); }
@@ -35,7 +41,7 @@ public final class ClaimStore {
         public final int id;
         public final UUID owner;
         public final String name;
-        int memberPerms, visitorPerms;
+        int memberPerms, visitorPerms, flags;
         final Set<UUID> members = new HashSet<>();
         final Set<Pos> chunks = new HashSet<>();
 
@@ -49,13 +55,16 @@ public final class ClaimStore {
     }
 
     private final Database db;
+    private final EconomyService economy;
     private final Settings settings;
+    private final Map<UUID, Integer> bought = new HashMap<>();
     private final Map<Pos, Claim> byChunk = new HashMap<>();
     private final Map<Integer, Claim> byId = new HashMap<>();
     private int nextId = 1;
 
-    public ClaimStore(Database db, Settings settings) throws SQLException {
+    public ClaimStore(Database db, EconomyService economy, Settings settings) throws SQLException {
         this.db = db;
+        this.economy = economy;
         this.settings = settings;
         db.runNow(conn -> {
             try (var st = conn.createStatement()) {
@@ -65,9 +74,19 @@ public final class ClaimStore {
                         + " claim INTEGER NOT NULL REFERENCES claims(id) ON DELETE CASCADE, PRIMARY KEY (world, x, z))");
                 st.execute("CREATE TABLE IF NOT EXISTS claim_members (claim INTEGER NOT NULL REFERENCES claims(id) ON DELETE CASCADE,"
                         + " player TEXT NOT NULL, PRIMARY KEY (claim, player))");
-                try (var rs = st.executeQuery("SELECT id, owner, name, member_perms, visitor_perms FROM claims")) {
+                st.execute("CREATE TABLE IF NOT EXISTS claim_balance (owner TEXT PRIMARY KEY, bought INTEGER NOT NULL)");
+                boolean hasFlags = false;
+                try (var rs = st.executeQuery("PRAGMA table_info(claims)")) {
+                    while (rs.next()) hasFlags |= rs.getString("name").equals("flags");
+                }
+                if (!hasFlags) st.execute("ALTER TABLE claims ADD COLUMN flags INTEGER NOT NULL DEFAULT 0");
+                try (var rs = st.executeQuery("SELECT owner, bought FROM claim_balance")) {
+                    while (rs.next()) bought.put(UUID.fromString(rs.getString(1)), rs.getInt(2));
+                }
+                try (var rs = st.executeQuery("SELECT id, owner, name, member_perms, visitor_perms, flags FROM claims")) {
                     while (rs.next()) {
                         var c = new Claim(rs.getInt(1), UUID.fromString(rs.getString(2)), rs.getString(3), rs.getInt(4), rs.getInt(5));
+                        c.flags = rs.getInt(6);
                         byId.put(c.id, c);
                         nextId = Math.max(nextId, c.id + 1);
                     }
@@ -96,7 +115,74 @@ public final class ClaimStore {
     }
 
     public synchronized int chunksLeft(UUID owner) {
-        return settings.freeChunks() - claims(owner).stream().mapToInt(c -> c.chunks.size()).sum();
+        return settings.freeChunks() + bought.getOrDefault(owner, 0) - claims(owner).stream().mapToInt(c -> c.chunks.size()).sum();
+    }
+
+    /** Price of the owner's next extra chunk, in cents. */
+    public synchronized long price(UUID owner) {
+        return Math.round(settings.chunkPrice() * Math.pow(settings.priceGrowth(), bought.getOrDefault(owner, 0)));
+    }
+
+    /** Buys one extra chunk for the balance: the money is taken first, or nothing changes. */
+    public synchronized Result buy(UUID owner) {
+        long price = price(owner);
+        if (!economy.withdraw(owner, price, "claim chunk")) return Result.NO_MONEY;
+        int now = bought.merge(owner, 1, Integer::sum);
+        db.write(conn -> {
+            try (var ps = conn.prepareStatement("INSERT OR REPLACE INTO claim_balance VALUES (?, ?)")) {
+                ps.setString(1, owner.toString());
+                ps.setInt(2, now);
+                ps.executeUpdate();
+            }
+        });
+        return Result.BOUGHT;
+    }
+
+    /** False once the claim has been removed, so a menu left open can't edit it. */
+    public synchronized boolean exists(Claim claim) {
+        return byId.get(claim.id) == claim;
+    }
+
+    public synchronized Set<Pos> chunks(Claim claim) {
+        return Set.copyOf(claim.chunks);
+    }
+
+    public synchronized boolean has(Claim claim, Role role, Perm perm) {
+        return role == Role.OWNER || ((role == Role.MEMBER ? claim.memberPerms : claim.visitorPerms) & 1 << perm.ordinal()) != 0;
+    }
+
+    public synchronized void togglePerm(Claim claim, Role role, Perm perm) {
+        if (role == Role.MEMBER) claim.memberPerms ^= 1 << perm.ordinal();
+        else if (role == Role.VISITOR) claim.visitorPerms ^= 1 << perm.ordinal();
+        saveSettings(claim);
+    }
+
+    /** Whether the flag is on for this chunk. The wild allows everything. */
+    public synchronized boolean flag(Pos pos, Flag flag) {
+        Claim c = byChunk.get(pos);
+        return c == null || has(c, flag);
+    }
+
+    public synchronized boolean has(Claim claim, Flag flag) {
+        return (claim.flags & 1 << flag.ordinal()) != 0;
+    }
+
+    public synchronized void toggleFlag(Claim claim, Flag flag) {
+        claim.flags ^= 1 << flag.ordinal();
+        saveSettings(claim);
+    }
+
+    private void saveSettings(Claim claim) {
+        int member = claim.memberPerms, visitor = claim.visitorPerms, flags = claim.flags;
+        db.write(conn -> {
+            try (var ps = conn.prepareStatement("UPDATE claims SET member_perms = ?, visitor_perms = ?, flags = ? WHERE id = ?")) {
+                ps.setInt(1, member);
+                ps.setInt(2, visitor);
+                ps.setInt(3, flags);
+                ps.setInt(4, claim.id);
+                ps.executeUpdate();
+            }
+        });
     }
 
     public synchronized int size(Claim claim) {
@@ -116,12 +202,7 @@ public final class ClaimStore {
     public synchronized boolean allowed(UUID player, Pos pos, Perm perm) {
         Claim c = byChunk.get(pos);
         if (c == null) return true;
-        int mask = switch (role(c, player)) {
-            case OWNER -> -1;
-            case MEMBER -> c.memberPerms;
-            case VISITOR -> c.visitorPerms;
-        };
-        return (mask & 1 << perm.ordinal()) != 0;
+        return has(c, role(c, player), perm);
     }
 
     /** Claims a chunk: added to a touching claim of the owner's, or starts a new claim. */
@@ -156,7 +237,7 @@ public final class ClaimStore {
             byId.put(target.id, target);
             Claim created = target;
             db.write(conn -> {
-                try (var ps = conn.prepareStatement("INSERT INTO claims VALUES (?, ?, ?, ?, ?)")) {
+                try (var ps = conn.prepareStatement("INSERT INTO claims (id, owner, name, member_perms, visitor_perms) VALUES (?, ?, ?, ?, ?)")) {
                     ps.setInt(1, created.id);
                     ps.setString(2, owner.toString());
                     ps.setString(3, created.name);

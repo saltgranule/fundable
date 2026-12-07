@@ -17,7 +17,18 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.SignChangeEvent;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockIgniteEvent;
+import org.bukkit.event.block.BlockSpreadEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityPlaceEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
+import com.saltgranule.smpcore.claims.ClaimStore.Flag;
 import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
@@ -31,7 +42,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Block and container protection: every action in a claim needs the matching permission for the player's role. */
+/**
+ * Block and container protection (every action in a claim needs the matching permission for the player's role)
+ * and the claim-wide flags: PvP, explosions, fire and mob griefing.
+ */
 public final class ClaimProtection implements Listener {
 
     private static final Set<Material> STATIONS = Set.of(Material.CRAFTING_TABLE, Material.ENCHANTING_TABLE, Material.GRINDSTONE,
@@ -104,6 +118,65 @@ public final class ClaimProtection implements Listener {
         Perm perm = event.getAction() == Action.PHYSICAL ? physical(block)
                 : event.getAction() == Action.RIGHT_CLICK_BLOCK ? rightClick(block, event.getItem(), event.getPlayer().isSneaking()) : null;
         if (perm != null) check(event.getPlayer(), block, perm, event);
+    }
+
+    // ---- flags ----
+
+    private static Player attacker(org.bukkit.entity.Entity damager) {
+        if (damager instanceof Player p) return p;
+        return damager instanceof Projectile proj && proj.getShooter() instanceof Player p ? p : null;
+    }
+
+    private boolean pvpAllowed(Player a, Player b) {
+        return store.flag(pos(a.getLocation().getBlock()), Flag.PVP) && store.flag(pos(b.getLocation().getBlock()), Flag.PVP);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onPvp(EntityDamageByEntityEvent event) {
+        Player attacker = attacker(event.getDamager());
+        if (!(event.getEntity() instanceof Player victim) || attacker == null || attacker.equals(victim) || pvpAllowed(attacker, victim)) return;
+        event.setCancelled(true);
+        attacker.sendActionBar(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<color:#ff6e6e>PvP is off here."));
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onSplash(PotionSplashEvent event) {
+        if (!(event.getPotion().getShooter() instanceof Player thrower)) return;
+        for (var hit : event.getAffectedEntities()) {
+            if (hit instanceof Player victim && !victim.equals(thrower) && !pvpAllowed(thrower, victim)) event.setIntensity(victim, 0);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        event.blockList().removeIf(b -> !store.flag(pos(b), Flag.EXPLOSIONS));
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent event) { // beds and respawn anchors
+        event.blockList().removeIf(b -> !store.flag(pos(b), Flag.EXPLOSIONS));
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBurn(BlockBurnEvent event) {
+        if (!store.flag(pos(event.getBlock()), Flag.FIRE)) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onFireSpread(BlockSpreadEvent event) {
+        Material source = event.getSource().getType();
+        if ((source == Material.FIRE || source == Material.SOUL_FIRE) && !store.flag(pos(event.getBlock()), Flag.FIRE)) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onIgnite(BlockIgniteEvent event) {
+        // Players lighting fires are covered by permissions; this stops lava, lightning, spread and mob fireballs.
+        if (!(event.getIgnitingEntity() instanceof Player) && !store.flag(pos(event.getBlock()), Flag.FIRE)) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onMobGrief(EntityChangeBlockEvent event) { // endermen, zombies breaking doors, ravagers, withers, silverfish
+        if (event.getEntity() instanceof Monster && !store.flag(pos(event.getBlock()), Flag.MOB_GRIEFING)) event.setCancelled(true);
     }
 
     @EventHandler

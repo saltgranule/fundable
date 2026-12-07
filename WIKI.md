@@ -42,8 +42,9 @@ You start with **$500**.
 | `/tptoggle` | Turn teleport requests on or off |
 | `/spawn` | Go back to the world spawn |
 | `/rtp` (`/wild`) | Teleport to a random safe spot in the overworld |
-| `/claim` | Claim the chunk you're standing in |
-| `/claim unclaim` | Give the chunk you're standing in back |
+| `/claim` | Open the claim map: claim, unclaim, buy chunks, settings |
+| `/claim here` / `/claim unclaim` | Claim or unclaim the chunk you're standing in |
+| `/claim show` | Outline nearby claims with particles for 10 seconds |
 | `/claim add\|remove <player>` | Add or remove a member of the claim you're standing in |
 | `/claim info` | Who owns this chunk, and how many chunks you have left |
 | `/sethome [name]` | Save a home where you stand |
@@ -137,22 +138,32 @@ Hover them for the list, or click to buy from it.
 
 ## Land claims
 
-Claims protect your land, one whole chunk at a time.
+Claims protect your land, one whole chunk at a time. `/claim` opens a map of the chunks around you (north is up):
+**green** is your land, **orange** is land you're a member of, **red** is someone else's, **gray** is the wild.
+Click a gray chunk to claim it, or one of your green chunks to unclaim it.
 
-- You have **5 chunks** to spend, shared between up to **3 claims**. For example, 3 chunks around your base and 2 at a farm.
-- `/claim` claims the chunk you're standing in. If it touches one of your claims, it's added to that claim; otherwise it starts a new one.
-- `/claim unclaim` gives the chunk back to your balance. A claim must stay in one piece, so you can't unclaim a chunk in the middle.
+- You start with **5 chunks**, shared between up to **3 claims**. For example, 3 chunks around your base and 2 at a farm.
+- A chunk that touches one of your claims joins it; otherwise it starts a new claim. A claim must stay in one piece.
+- Unclaiming gives the chunk back to spend anywhere.
+- **Buy more chunks** from the map. The first extra chunk is **$2,000**, and each one after costs 8% more.
 - You can't claim near spawn, or right next to someone else's claim.
+- Walking into a claim shows whose it is above your hotbar. **Show borders** (or `/claim show`) outlines nearby claims.
 
-**Who can do what**
+**Roles.** In **Your claims**, each claim has its own settings:
 
-| Role | Can |
-|---|---|
-| **Owner** | Everything |
-| **Member** | Break and place, open containers, use doors, buttons and crafting stations |
-| **Visitor** (everyone else) | Use doors, buttons, levers and pressure plates |
+| Role | Who | Default |
+|---|---|---|
+| **Owner** | You | Everything, always |
+| **Member** | Players you add | Everything except settings |
+| **Visitor** | Everyone else | Doors, buttons, levers and pressure plates |
 
-Add members with `/claim add <player>` while standing in the claim.
+You can turn every permission on or off for members and visitors separately: breaking, placing, containers, doors,
+buttons, crafting stations, animals, spawner mobs, and homes and warps. **Public farm:** let visitors kill spawner mobs
+and use buttons, while your chests and blocks stay locked.
+
+**Claim toggles** (all off by default): **PvP**, **explosions**, **fire spread** and **mob griefing**.
+
+Add members from the **Members** button, or with `/claim add <player>` while standing in the claim.
 
 ---
 
