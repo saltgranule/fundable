@@ -1,0 +1,174 @@
+package com.saltgranule.smpcore.economy;
+
+import com.saltgranule.smpcore.core.Database;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * The only place balances change. Balances live in memory (fast, main-thread safe);
+ * every change is queued to the database together with an audit-log row.
+ * All amounts are cents. Methods are synchronized because Vault callers may be on other threads.
+ */
+public final class EconomyService {
+
+    public record Account(UUID id, String name, long balance) { }
+
+    // shortcut: every account is kept in memory; fine for thousands of players, move to paged DB queries past ~100k.
+    private final Map<UUID, Account> accounts = new HashMap<>();
+    private final Map<String, UUID> idsByName = new HashMap<>();
+    private final Database db;
+    private final long startingBalance;
+
+    public EconomyService(Database db, long startingBalance) throws SQLException {
+        this.db = db;
+        this.startingBalance = startingBalance;
+        db.runNow(conn -> {
+            try (var st = conn.createStatement()) {
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS accounts (
+                        uuid    TEXT PRIMARY KEY,
+                        name    TEXT NOT NULL,
+                        balance INTEGER NOT NULL)""");
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS transactions (
+                        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+                        time      INTEGER NOT NULL,
+                        type      TEXT NOT NULL,
+                        from_uuid TEXT,
+                        to_uuid   TEXT,
+                        amount    INTEGER NOT NULL,
+                        note      TEXT)""");
+                try (var rs = st.executeQuery("SELECT uuid, name, balance FROM accounts")) {
+                    while (rs.next()) cache(new Account(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getLong(3)));
+                }
+            }
+        });
+    }
+
+    /** Called on join: creates the account with the starting balance, or updates the stored name. */
+    public synchronized void join(UUID id, String name) {
+        Account existing = accounts.get(id);
+        if (existing == null) {
+            Account created = new Account(id, name, startingBalance);
+            cache(created);
+            persist("create", null, id, startingBalance, "starting balance", created);
+        } else if (!existing.name().equals(name)) {
+            idsByName.remove(existing.name().toLowerCase(Locale.ROOT));
+            Account renamed = new Account(id, name, existing.balance());
+            cache(renamed);
+            persist(null, null, null, 0, null, renamed);
+        }
+    }
+
+    public synchronized Optional<Account> account(UUID id) {
+        return Optional.ofNullable(accounts.get(id));
+    }
+
+    public synchronized Optional<Account> find(String name) {
+        return Optional.ofNullable(idsByName.get(name.toLowerCase(Locale.ROOT))).map(accounts::get);
+    }
+
+    public synchronized long balance(UUID id) {
+        Account a = accounts.get(id);
+        return a == null ? 0 : a.balance();
+    }
+
+    public synchronized boolean deposit(UUID id, long amount, String reason) {
+        Account a = accounts.get(id);
+        if (a == null || amount <= 0) return false;
+        Account updated;
+        try {
+            updated = withBalance(a, Math.addExact(a.balance(), amount));
+        } catch (ArithmeticException overflow) {
+            return false;
+        }
+        persist("deposit", null, id, amount, reason, updated);
+        return true;
+    }
+
+    public synchronized boolean withdraw(UUID id, long amount, String reason) {
+        Account a = accounts.get(id);
+        if (a == null || amount <= 0 || a.balance() < amount) return false;
+        persist("withdraw", id, null, amount, reason, withBalance(a, a.balance() - amount));
+        return true;
+    }
+
+    /** Moves money between two accounts in one step: both change, or neither does. */
+    public synchronized boolean transfer(UUID from, UUID to, long amount, String reason) {
+        Account sender = accounts.get(from);
+        Account receiver = accounts.get(to);
+        if (sender == null || receiver == null || from.equals(to) || amount <= 0 || sender.balance() < amount) return false;
+        long newReceiverBalance;
+        try {
+            newReceiverBalance = Math.addExact(receiver.balance(), amount);
+        } catch (ArithmeticException overflow) {
+            return false;
+        }
+        persist("transfer", from, to, amount, reason,
+                withBalance(sender, sender.balance() - amount), withBalance(receiver, newReceiverBalance));
+        return true;
+    }
+
+    public synchronized boolean set(UUID id, long amount, String reason) {
+        Account a = accounts.get(id);
+        if (a == null || amount < 0) return false;
+        persist("set", null, id, amount, reason, withBalance(a, amount));
+        return true;
+    }
+
+    /** Richest first. */
+    public synchronized List<Account> top() {
+        return accounts.values().stream()
+                .sorted(Comparator.comparingLong(Account::balance).reversed())
+                .toList();
+    }
+
+    private Account withBalance(Account a, long balance) {
+        Account updated = new Account(a.id(), a.name(), balance);
+        cache(updated);
+        return updated;
+    }
+
+    private void cache(Account a) {
+        accounts.put(a.id(), a);
+        idsByName.put(a.name().toLowerCase(Locale.ROOT), a.id());
+    }
+
+    /** Saves the changed accounts and (if type != null) an audit row, in one DB transaction. */
+    private void persist(String type, UUID from, UUID to, long amount, String note, Account... changed) {
+        long time = System.currentTimeMillis();
+        db.write(conn -> {
+            for (Account a : changed) upsert(conn, a);
+            if (type == null) return;
+            try (var ps = conn.prepareStatement(
+                    "INSERT INTO transactions (time, type, from_uuid, to_uuid, amount, note) VALUES (?, ?, ?, ?, ?, ?)")) {
+                ps.setLong(1, time);
+                ps.setString(2, type);
+                ps.setString(3, from == null ? null : from.toString());
+                ps.setString(4, to == null ? null : to.toString());
+                ps.setLong(5, amount);
+                ps.setString(6, note);
+                ps.executeUpdate();
+            }
+        });
+    }
+
+    private static void upsert(Connection conn, Account a) throws SQLException {
+        try (var ps = conn.prepareStatement("""
+                INSERT INTO accounts (uuid, name, balance) VALUES (?, ?, ?)
+                ON CONFLICT(uuid) DO UPDATE SET name = excluded.name, balance = excluded.balance""")) {
+            ps.setString(1, a.id().toString());
+            ps.setString(2, a.name());
+            ps.setLong(3, a.balance());
+            ps.executeUpdate();
+        }
+    }
+}

@@ -1,0 +1,3 @@
+economy:
+  # Money a new player starts with.
+  starting-balance: 500

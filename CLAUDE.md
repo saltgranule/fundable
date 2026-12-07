@@ -5,8 +5,13 @@ The full design is in [PLAN.md](PLAN.md). Build in the phase order listed there,
 
 ## Stack
 - Paper 26.3, Java 25, Gradle (Kotlin DSL)
-- SQLite via HikariCP; Vault and PlaceholderAPI as soft dependencies
-- Messages use MiniMessage
+- SQLite: one connection, writes queued on a single DB thread (`core/Database`). sqlite-jdbc is loaded by Paper via `libraries:` in plugin.yml, so there's no shaded jar.
+- Vault and PlaceholderAPI as soft dependencies
+- Messages use MiniMessage (`sendRichMessage` + `Placeholder.unparsed` for player input)
+- Money is a `long` of cents everywhere; `Money.parse` / `Money.format` convert.
+
+## Build
+- `./gradlew build` → `build/libs/SMPCore-<version>.jar` (runs tests too)
 
 ## Working rules
 - Ponytail mode: smallest change that fully solves the task. No speculative abstractions, options or "for later" code.

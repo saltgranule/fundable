@@ -1,0 +1,28 @@
+name: SMPCore
+version: '${version}'
+main: com.saltgranule.smpcore.SMPCore
+api-version: '26.3'
+softdepend: [Vault]
+libraries:
+  - org.xerial:sqlite-jdbc:${sqliteVersion}
+
+commands:
+  balance:
+    description: Show your balance or another player's.
+    usage: /balance [player]
+    aliases: [bal, money]
+  pay:
+    description: Send money to a player.
+    usage: /pay <player> <amount>
+  baltop:
+    description: Show the richest players.
+    usage: /baltop [page]
+  eco:
+    description: Admin economy controls.
+    usage: /eco <give|take|set> <player> <amount>
+    permission: smpcore.admin
+
+permissions:
+  smpcore.admin:
+    description: Use /eco.
+    default: op

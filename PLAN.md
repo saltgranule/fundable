@@ -168,7 +168,7 @@ All numbers in `skills.yml`.
 
 ```
 SMPCore/
- ├─ core/        plugin main, config loader, database (SQLite + HikariCP), async task helper
+ ├─ core/        plugin main, config loader, database (SQLite, single writer thread)
  ├─ economy/     EconomyService, Vault hook, /bal /pay /baltop /eco, audit log
  ├─ shop/        categories, price table + recipe-based pricing, /shop GUI, /sell + fatigue
  ├─ auction/     listings, escrow, claims, /ah GUI + /ah list
@@ -191,8 +191,8 @@ SMPCore/
 
 | Phase | Delivers | Playable result |
 |---|---|---|
-| **1. Foundation** | Gradle project, database, economy, Vault, `/bal /pay /baltop`, GUI framework | Money exists |
-| **2. Shop + Sell** | Categories, price table, `/shop`, `/sell` with diminishing returns | The basic loop works |
+| **1. Foundation** | Gradle project, database, economy, Vault, `/bal /pay /baltop /eco` | Money exists |
+| **2. Shop + Sell** | GUI framework, categories, price table, `/shop`, `/sell` with diminishing returns | The basic loop works |
 | **3. Scoreboard** | Sidebar with name/money/biome/rank, `/lb` | Visible progress |
 | **4. Auction house** | `/ah`, `/ah list`, own-listings head, claims, fees/tax | Player trading |
 | **5. Trade** | `/trade` requests, split GUI, items + money, ready countdown, cancel/return safety | Direct player trades |
