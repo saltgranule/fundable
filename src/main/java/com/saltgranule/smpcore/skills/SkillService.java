@@ -16,7 +16,12 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import net.kyori.adventure.bossbar.BossBar;
+
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 /** Levels, XP gain (with notifications) and skill settings from skills.yml. */
 public final class SkillService implements Listener {
@@ -26,6 +31,9 @@ public final class SkillService implements Listener {
     private final SkillCurve curve;
     private final YamlConfiguration cfg;
     private final NamespacedKey healthKey;
+    private static final int BAR_SECONDS = 3;
+    private final Map<UUID, BossBar> bars = new HashMap<>();
+    private final Map<UUID, Long> hideAt = new HashMap<>();
 
     public SkillService(JavaPlugin plugin, SkillStore store, YamlConfiguration cfg) {
         this.plugin = plugin;
@@ -37,6 +45,7 @@ public final class SkillService implements Listener {
 
     public void start() {
         plugin.getServer().getScheduler().runTaskTimer(plugin, store::flush, 1200, 1200);
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::hideExpiredBars, 10, 10);
     }
 
     public SkillCurve curve() { return curve; }
@@ -70,13 +79,7 @@ public final class SkillService implements Listener {
         long added = store.add(player.getUniqueId(), skill.key(), Math.round(amount), System.currentTimeMillis());
         if (added <= 0) return;
         int after = level(player, skill);
-        long xp = xp(player, skill);
-        player.sendActionBar(MiniMessage.miniMessage().deserialize(
-                "<aqua>+<added> <skill> XP <gray>(<xp>/<next>)",
-                Placeholder.unparsed("added", String.valueOf(added)),
-                Placeholder.unparsed("skill", skill.displayName),
-                Placeholder.unparsed("xp", String.format(Locale.US, "%,d", xp - curve.start(after))),
-                Placeholder.unparsed("next", after >= curve.maxLevel() ? "MAX" : String.format(Locale.US, "%,d", curve.next(after) - curve.start(after)))));
+        showBar(player, skill, added, after);
         if (after > before) {
             player.showTitle(Title.title(
                     MiniMessage.miniMessage().deserialize("<gold><bold>" + skill.displayName + " " + after),
@@ -84,6 +87,36 @@ public final class SkillService implements Listener {
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 1.2f);
             if (skill == Skill.ENDURANCE) applyHealth(player);
         }
+    }
+
+    /** Green boss bar: skill, level and progress to the next level. One per player, hidden a few seconds after the last gain. */
+    private void showBar(Player player, Skill skill, long added, int level) {
+        long into = xp(player, skill) - curve.start(level);
+        long span = curve.next(level) - curve.start(level);
+        boolean maxed = level >= curve.maxLevel();
+        var title = MiniMessage.miniMessage().deserialize(
+                "<green><skill> <white><level></white> <gray>+<added> XP <dark_gray>(<progress>)",
+                Placeholder.unparsed("skill", skill.displayName),
+                Placeholder.unparsed("level", String.valueOf(level)),
+                Placeholder.unparsed("added", String.valueOf(added)),
+                Placeholder.unparsed("progress", maxed ? "MAX" : String.format(Locale.US, "%,d/%,d", into, span)));
+        float progress = maxed || span <= 0 ? 1f : Math.max(0f, Math.min(1f, (float) into / span));
+        BossBar bar = bars.computeIfAbsent(player.getUniqueId(), id -> BossBar.bossBar(title, progress, BossBar.Color.GREEN, BossBar.Overlay.PROGRESS));
+        bar.name(title);
+        bar.progress(progress);
+        player.showBossBar(bar);
+        hideAt.put(player.getUniqueId(), System.currentTimeMillis() + BAR_SECONDS * 1000L);
+    }
+
+    private void hideExpiredBars() {
+        long now = System.currentTimeMillis();
+        hideAt.entrySet().removeIf(e -> {
+            if (e.getValue() > now) return false;
+            Player p = plugin.getServer().getPlayer(e.getKey());
+            BossBar bar = bars.get(e.getKey());
+            if (p != null && bar != null) p.hideBossBar(bar);
+            return true;
+        });
     }
 
     /** Endurance: +1 heart per 25 levels (by default), as an attribute modifier so it stacks with everything else. */
@@ -102,6 +135,8 @@ public final class SkillService implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        bars.remove(event.getPlayer().getUniqueId());
+        hideAt.remove(event.getPlayer().getUniqueId());
         store.flush();
     }
 

@@ -79,12 +79,7 @@ public final class SkillListeners implements Listener {
     }
 
     public void start() {
-        var scheduler = plugin.getServer().getScheduler();
-        scheduler.runTaskTimer(plugin, pending::clear, 1, 1); // drops arrive the same tick; anything left had no drops
-        scheduler.runTaskTimer(plugin, () -> {
-            double xp = skills.setting(Skill.ENDURANCE, "xp-per-sprint-second");
-            for (Player p : plugin.getServer().getOnlinePlayers()) if (p.isSprinting()) skills.give(p, Skill.ENDURANCE, xp);
-        }, 20, 20);
+        plugin.getServer().getScheduler().runTaskTimer(plugin, pending::clear, 1, 1); // drops arrive the same tick; anything left had no drops
     }
 
     // ---- Blocks: mining, woodcutting, excavation, farming ----
@@ -217,8 +212,9 @@ public final class SkillListeners implements Listener {
         if (!(event.getEntity() instanceof Player player) || player.getGameMode() != GameMode.SURVIVAL) return;
         double damage = event.getFinalDamage();
         if (damage <= 0 || damage >= player.getHealth()) return; // no XP for deaths
-        skills.give(player, Skill.ENDURANCE, damage * skills.setting(Skill.ENDURANCE, "xp-per-damage"));
-        if (event.getCause() == EntityDamageEvent.DamageCause.FALL && damage >= 2 && freshFall(player)) {
+        if (event.getCause() != EntityDamageEvent.DamageCause.FALL) {
+            skills.give(player, Skill.ENDURANCE, damage * skills.setting(Skill.ENDURANCE, "xp-per-damage"));
+        } else if (damage >= 2 && freshFall(player)) {
             skills.give(player, Skill.ACROBATICS, damage * skills.setting(Skill.ACROBATICS, "xp-per-damage"));
         }
     }

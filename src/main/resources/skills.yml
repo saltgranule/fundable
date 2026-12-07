@@ -112,6 +112,5 @@ excavation:
     NAME_TAG: 0.001
 
 endurance:
-  xp-per-sprint-second: 1
-  xp-per-damage: 2             # per half-heart of damage taken and survived
+  xp-per-damage: 8             # per half-heart of damage taken and survived (not falls: those train acrobatics)
   levels-per-heart: 25         # +1 max heart every 25 levels

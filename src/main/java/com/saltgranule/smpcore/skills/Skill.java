@@ -12,7 +12,7 @@ public enum Skill {
     ARCHERY("Archery", Material.BOW, "Hit with arrows"),
     FISHING("Fishing", Material.FISHING_ROD, "Catch fish"),
     EXCAVATION("Excavation", Material.IRON_SHOVEL, "Dig dirt, sand and gravel"),
-    ENDURANCE("Endurance", Material.GOLDEN_APPLE, "Sprint and survive damage");
+    ENDURANCE("Endurance", Material.GOLDEN_APPLE, "Take damage and survive");
 
     public final String displayName;
     public final Material icon;
