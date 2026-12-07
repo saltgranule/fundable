@@ -1,0 +1,116 @@
+package com.saltgranule.smpcore.scoreboard;
+
+import com.saltgranule.smpcore.economy.EconomyService;
+import com.saltgranule.smpcore.economy.EconomyService.Account;
+import com.saltgranule.smpcore.economy.Money;
+import io.papermc.paper.scoreboard.numbers.NumberFormat;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scoreboard.Criteria;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Right-side sidebar: name, money, biome, rank. Lines are edited in place (no flicker). */
+public final class ScoreboardService implements Listener {
+
+    private static final String OBJECTIVE = "smpcore";
+    private static final int RANK_REFRESH_TICKS = 600; // ranking every player is the costly part, so every 30s
+
+    private final JavaPlugin plugin;
+    private final EconomyService economy;
+    private final NamespacedKey hiddenKey;
+    private final String title;
+    private final List<String> lines;
+    private Map<UUID, Integer> ranks = Map.of();
+
+    public ScoreboardService(JavaPlugin plugin, EconomyService economy) {
+        this.plugin = plugin;
+        this.economy = economy;
+        this.hiddenKey = new NamespacedKey(plugin, "scoreboard_hidden");
+        this.title = plugin.getConfig().getString("scoreboard.title", "<gold><bold>SMP");
+        this.lines = plugin.getConfig().getStringList("scoreboard.lines");
+    }
+
+    public void start() {
+        var scheduler = plugin.getServer().getScheduler();
+        scheduler.runTaskTimer(plugin, this::refreshRanks, 0, RANK_REFRESH_TICKS);
+        scheduler.runTaskTimer(plugin, () -> plugin.getServer().getOnlinePlayers().forEach(this::render), 1,
+                Math.max(1, plugin.getConfig().getInt("scoreboard.update-ticks", 20)));
+    }
+
+    /** 1-based rank by balance, or 0 if not ranked yet. */
+    public int rank(UUID player) {
+        return ranks.getOrDefault(player, 0);
+    }
+
+    /** Returns true if the scoreboard is now shown. Saved on the player, so it survives restarts. */
+    public boolean toggle(Player player) {
+        var data = player.getPersistentDataContainer();
+        if (data.has(hiddenKey)) {
+            data.remove(hiddenKey);
+            render(player);
+            return true;
+        }
+        data.set(hiddenKey, PersistentDataType.BOOLEAN, true);
+        player.setScoreboard(plugin.getServer().getScoreboardManager().getMainScoreboard());
+        return false;
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        refreshRanks(); // so a new player sees their rank immediately
+        render(event.getPlayer());
+    }
+
+    private void refreshRanks() {
+        List<Account> top = economy.top();
+        Map<UUID, Integer> fresh = new HashMap<>();
+        for (int i = 0; i < top.size(); i++) fresh.put(top.get(i).id(), i + 1);
+        ranks = fresh;
+    }
+
+    private void render(Player player) {
+        if (player.getPersistentDataContainer().has(hiddenKey)) return;
+        Objective objective = objective(player);
+        Key biome = player.getWorld().getBiome(player.getLocation()).key();
+        int rank = rank(player.getUniqueId());
+        for (int i = 0; i < lines.size(); i++) {
+            Component text = MiniMessage.miniMessage().deserialize(lines.get(i),
+                    Placeholder.unparsed("name", player.getName()),
+                    Placeholder.unparsed("money", Money.format(economy.balance(player.getUniqueId()))),
+                    Placeholder.component("biome", Component.translatable("biome." + biome.namespace() + "." + biome.value())),
+                    Placeholder.unparsed("rank", rank == 0 ? "-" : String.valueOf(rank)));
+            var score = objective.getScore("line" + i);
+            score.setScore(lines.size() - i); // higher score = higher on the sidebar
+            score.customName(text);
+        }
+    }
+
+    /** The player's own sidebar, created on first use. */
+    private Objective objective(Player player) {
+        Scoreboard board = player.getScoreboard();
+        Objective objective = board.getObjective(OBJECTIVE);
+        if (objective != null) return objective;
+        board = plugin.getServer().getScoreboardManager().getNewScoreboard();
+        objective = board.registerNewObjective(OBJECTIVE, Criteria.DUMMY, MiniMessage.miniMessage().deserialize(title));
+        objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+        objective.numberFormat(NumberFormat.blank());
+        player.setScoreboard(board);
+        return objective;
+    }
+}

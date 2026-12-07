@@ -14,3 +14,16 @@ shop:
   fatigue-half-life-hours: 6
   # ...and the price never drops below this share.
   fatigue-floor: 0.10
+
+scoreboard:
+  title: "<gold><bold>✦ SMP ✦"
+  # Sidebar lines, top to bottom. Placeholders: <name> <money> <biome> <rank>
+  lines:
+    - "<gray>Name: <white><name>"
+    - "<gray>Money: <gold><money>"
+    - "<gray>Biome: <green><biome>"
+    - "<gray>Rank: <yellow>#<rank>"
+    - "<dark_gray>───────────"
+    - "<gray>play.yourserver.net"
+  # How often the sidebar updates (20 ticks = 1 second).
+  update-ticks: 20

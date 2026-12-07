@@ -27,6 +27,14 @@ commands:
   sell:
     description: Sell items (GUI, held item, or whole inventory).
     usage: /sell [hand|all]
+  leaderboard:
+    description: Show the richest players.
+    usage: /lb
+    aliases: [lb]
+  scoreboard:
+    description: Show or hide the sidebar.
+    usage: /sb
+    aliases: [sb]
 
 permissions:
   smpcore.admin:

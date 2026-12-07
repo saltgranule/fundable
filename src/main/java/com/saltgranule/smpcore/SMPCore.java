@@ -7,6 +7,8 @@ import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.economy.VaultEconomy;
 import com.saltgranule.smpcore.gui.Menu;
 import com.saltgranule.smpcore.gui.MenuListener;
+import com.saltgranule.smpcore.scoreboard.LeaderboardCommands;
+import com.saltgranule.smpcore.scoreboard.ScoreboardService;
 import com.saltgranule.smpcore.shop.SellPricing;
 import com.saltgranule.smpcore.shop.SellService;
 import com.saltgranule.smpcore.shop.ShopCatalog;
@@ -56,8 +58,14 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var shopCommands = new ShopCommands(new ShopGui(catalog, sell, economy), sell);
         for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);
 
-        getServer().getPluginManager().registerEvents(this, this);
+        var scoreboard = new ScoreboardService(this, economy);
+        var lbCommands = new LeaderboardCommands(economy, scoreboard);
+        for (String name : List.of("leaderboard", "scoreboard")) getCommand(name).setExecutor(lbCommands);
+
+        getServer().getPluginManager().registerEvents(this, this); // must run before the scoreboard's join handler
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
+        getServer().getPluginManager().registerEvents(scoreboard, this);
+        scoreboard.start();
         for (Player p : getServer().getOnlinePlayers()) economy.join(p.getUniqueId(), p.getName()); // covers /reload
 
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
