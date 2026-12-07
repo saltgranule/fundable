@@ -95,15 +95,18 @@ public final class TagService implements CommandExecutor, Listener {
         String symbol = style.icon() == null ? null : cfg.getString("icons." + style.icon());
         String iconColor = colors == null ? "#ffa95e" : colors.split(":")[0];
         boolean named = style.name() != null;
-        StringBuilder mm = new StringBuilder();
-        if (named) mm.append("<color:#b5b5b5>[</color>");
-        if (symbol != null) mm.append("<color:").append(iconColor).append("><symbol></color> ");
-        if (style.bold()) mm.append("<bold>");
-        String label = named ? "<label>" : "<player>";
-        mm.append(colors != null ? "<gradient:" + colors + ">" + label + "</gradient>" : named ? "<color:#ffa95e>" + label + "</color>" : label);
-        if (style.bold()) mm.append("</bold>");
-        if (named) mm.append("<color:#b5b5b5>]</color> <player>");
-        return MiniMessage.miniMessage().deserialize(mm.toString(), Placeholder.unparsed("symbol", symbol == null ? "" : symbol),
+        String icon = symbol == null ? "" : "<color:" + iconColor + "><symbol></color> ";
+        String bold = style.bold() ? "<bold>" : "";
+        String unbold = style.bold() ? "</bold>" : "";
+        String mm;
+        if (!named) {
+            mm = icon + bold + (colors == null ? "<player>" : "<gradient:" + colors + "><player></gradient>") + unbold;
+        } else if (colors != null) { // one gradient across the whole "[icon name] player"
+            mm = "<gradient:" + colors + ">[" + (symbol == null ? "" : "<symbol> ") + bold + "<label>" + unbold + "] <player></gradient>";
+        } else {
+            mm = "<color:#b5b5b5>[</color>" + icon + bold + "<color:#ffa95e><label></color>" + unbold + "<color:#b5b5b5>]</color> <player>";
+        }
+        return MiniMessage.miniMessage().deserialize(mm, Placeholder.unparsed("symbol", symbol == null ? "" : symbol),
                 Placeholder.unparsed("label", named ? style.name() : ""), Placeholder.unparsed("player", player));
     }
 
