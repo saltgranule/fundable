@@ -1,7 +1,6 @@
 package com.saltgranule.smpcore.skills;
 
 import com.saltgranule.smpcore.core.Materials;
-import com.saltgranule.smpcore.spawners.MobStacks;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -57,6 +56,7 @@ public final class SkillListeners implements Listener {
     private final Map<Location, Pending> pending = new HashMap<>();
     private final Map<UUID, Location> lastFallXp = new HashMap<>();
     private final Map<UUID, Long> lastFallTime = new HashMap<>();
+    private final Set<EntityDamageEvent.DamageCause> enduranceIgnored = EnumSet.noneOf(EntityDamageEvent.DamageCause.class);
 
     public SkillListeners(JavaPlugin plugin, SkillService skills, PlacedBlocks placed) {
         this.plugin = plugin;
@@ -73,6 +73,13 @@ public final class SkillListeners implements Listener {
             blockXp.put(s, table);
         }
         for (String pattern : cfg.getStringList("mining.bonus-blocks")) oreBonus.addAll(Materials.blocks(pattern, log));
+        for (String cause : cfg.getStringList("endurance.ignored-causes")) {
+            try {
+                enduranceIgnored.add(EntityDamageEvent.DamageCause.valueOf(cause));
+            } catch (IllegalArgumentException e) {
+                log.warning("skills.yml: unknown damage cause " + cause);
+            }
+        }
         var finds = cfg.getConfigurationSection("excavation.rare-finds");
         if (finds != null) for (String item : finds.getKeys(false)) {
             for (Material m : Materials.items(item, log)) rareFinds.put(m, finds.getDouble(item));
@@ -213,9 +220,10 @@ public final class SkillListeners implements Listener {
         if (!(event.getEntity() instanceof Player player) || player.getGameMode() != GameMode.SURVIVAL) return;
         double damage = event.getFinalDamage();
         if (damage <= 0 || damage >= player.getHealth()) return; // no XP for deaths
-        if (event.getCause() != EntityDamageEvent.DamageCause.FALL) {
+        if (!enduranceIgnored.contains(event.getCause())) {
             skills.give(player, Skill.ENDURANCE, damage * skills.setting(Skill.ENDURANCE, "xp-per-damage"));
-        } else if (damage >= 2 && freshFall(player)) {
+        }
+        if (event.getCause() == EntityDamageEvent.DamageCause.FALL && damage >= 2 && freshFall(player)) {
             skills.give(player, Skill.ACROBATICS, damage * skills.setting(Skill.ACROBATICS, "xp-per-damage"));
         }
     }
@@ -262,7 +270,6 @@ public final class SkillListeners implements Listener {
         var maxHealth = dead.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
         double xp = (maxHealth == null ? 10 : maxHealth.getValue()) * skills.setting(Skill.COMBAT, "xp-per-max-health");
         if (fromSpawner(dead)) xp *= skills.config().getDouble("spawner-mob-xp-multiplier", 0.25);
-        xp *= Math.max(1, MobStacks.count(plugin, dead)); // a stacked mob dies all at once
         skills.give(killer, Skill.COMBAT, xp);
     }
 

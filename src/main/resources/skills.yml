@@ -1,5 +1,6 @@
 # Skills: levels 0 to max-level. XP needed for level L = curve-base × L^curve-exponent.
-# With the defaults, level 10 takes minutes and level 100 takes ~800,000 XP (a long grind).
+# Per-action XP is tuned so active play earns ~150-250 XP/min in every skill. At that pace
+# level 10 takes ~15 min, level 25 ~2 h, level 50 ~12 h and level 100 (~800,000 XP) ~60 h per skill.
 # Every "max-..." bonus is the value at max level; it grows evenly from 0 at level 0.
 max-level: 100
 curve-base: 20
@@ -18,7 +19,7 @@ acrobatics:
   max-roll-chance: 0.10        # chance to take no fall damage at all
 
 brawler:
-  xp-per-hit: 3                # hitting a mob or player with an empty hand
+  xp-per-hit: 2                # hitting a mob or player with an empty hand
   max-bonus-damage: 6          # extra fist damage (half-hearts)
 
 mining:
@@ -61,12 +62,12 @@ farming:
   max-double-chance: 0.5       # chance a harvest drops double
   replant-level: 50            # from this level, wheat/carrots/potatoes/beetroot/nether wart replant themselves
   xp:                          # only fully grown crops count
-    WHEAT: 4
-    CARROTS: 4
-    POTATOES: 4
-    BEETROOTS: 4
-    NETHER_WART: 4
-    COCOA: 4
+    WHEAT: 3
+    CARROTS: 3
+    POTATOES: 3
+    BEETROOTS: 3
+    NETHER_WART: 3
+    COCOA: 3
     SWEET_BERRY_BUSH: 2
     MELON: 3
     PUMPKIN: 3
@@ -74,39 +75,39 @@ farming:
     CACTUS: 1
 
 combat:
-  xp-per-max-health: 1         # killing a mob with a weapon gives XP equal to its max health
+  xp-per-max-health: 1.5       # killing a mob with a weapon: XP = max health × this (a stacked mob counts as one)
   max-bonus-damage: 0.3        # weapon damage +30%
 
 archery:
-  xp-per-damage: 2
+  xp-per-damage: 1
   max-bonus-damage: 0.3        # arrow damage +30%
   max-save-arrow-chance: 0.3   # chance a shot doesn't use up the arrow
 
 fishing:
-  xp-per-catch: 20
+  xp-per-catch: 40
   max-faster-bite: 0.5         # fish bite up to 50% sooner
   max-double-chance: 0.3       # chance a catch comes in doubled
 
 excavation:
   xp:
-    DIRT: 2
-    GRASS_BLOCK: 2
-    COARSE_DIRT: 2
-    ROOTED_DIRT: 2
-    PODZOL: 2
-    MYCELIUM: 2
-    MUD: 2
-    SAND: 2
-    RED_SAND: 2
-    GRAVEL: 2
-    CLAY: 3
-    SOUL_SAND: 2
-    SOUL_SOIL: 2
+    DIRT: 1
+    GRASS_BLOCK: 1
+    COARSE_DIRT: 1
+    ROOTED_DIRT: 1
+    PODZOL: 1
+    MYCELIUM: 1
+    MUD: 1
+    SAND: 1
+    RED_SAND: 1
+    GRAVEL: 1
+    CLAY: 2
+    SOUL_SAND: 1
+    SOUL_SOIL: 1
     SNOW_BLOCK: 1
   # Chance per block at max level of digging up each item (scales with level).
   rare-finds:
-    DIAMOND: 0.002
-    EMERALD: 0.003
+    DIAMOND: 0.0005             # ~7 an hour of digging at max level; more made excavation beat diamond mining
+    EMERALD: 0.001
     GOLD_NUGGET: 0.02
     IRON_NUGGET: 0.03
     NAME_TAG: 0.001
@@ -114,3 +115,5 @@ excavation:
 endurance:
   xp-per-damage: 8             # per half-heart of damage taken and survived (not falls: those train acrobatics)
   levels-per-heart: 25         # +1 max heart every 25 levels
+  # Damage that gives no XP: falls train acrobatics; the rest can be AFK-farmed (cactus, berry bushes, suffocation).
+  ignored-causes: [FALL, CONTACT, SUFFOCATION, STARVATION, DROWNING, VOID, KILL, WORLD_BORDER]

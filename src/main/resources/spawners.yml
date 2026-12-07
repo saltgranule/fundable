@@ -13,17 +13,20 @@ mob-stacking:
   max-stack: 200
 
 # Price in dollars per spawner. Only these mobs are sold.
+# Priced at ~5x the sell value one spawner's drops make per hour (~430 mobs/h, before sell fatigue).
+# Sell fatigue cuts big farms to ~10% of that, so each extra spawner in a stack pays back in ~50 h of
+# farming. Hostile mobs are priced above their drop value for their XP and drops' crafting uses.
 prices:
-  CHICKEN: 2000
-  PIG: 2500
-  SHEEP: 2500
-  COW: 3000
-  ZOMBIE: 5000
-  SPIDER: 5000
-  SKELETON: 6000
-  CAVE_SPIDER: 6000
-  CREEPER: 10000
-  SLIME: 15000
-  BLAZE: 25000
-  ENDERMAN: 30000
-  IRON_GOLEM: 75000
+  CHICKEN: 1500
+  ZOMBIE: 1000
+  SPIDER: 1200
+  CAVE_SPIDER: 1200
+  SKELETON: 1500
+  CREEPER: 2500
+  SLIME: 2500
+  SHEEP: 2800
+  PIG: 3000
+  BLAZE: 4000
+  ENDERMAN: 4000
+  COW: 4500
+  IRON_GOLEM: 30000

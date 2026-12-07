@@ -199,7 +199,7 @@ SMPCore/
 | **6. Coinflip** | Bets, escrow, GUI, tax, stats | Gambling sink |
 | **7. Skills** | All skills, XP curves, anti-abuse, `/skills` | Long-term grind |
 | **8. Spawners** | Shop spawners, stacking, mob stacking | Income farms |
-| **9. Balance pass** | Tune prices, sell floors, taxes, XP curves after a test with real players. Review every skill: XP per action, how often XP pops up, and bonus sizes (endurance already moved to damage-only XP) | Stable economy |
+| **9. Balance pass** | Tune prices, sell floors, taxes, XP curves after a test with real players. First pass done without player data (skill XP rates, boss bar totals, endurance AFK causes, excavation finds, spawner prices); re-tune from real numbers | Stable economy |
 
 Each phase ends with a jar you can drop into `plugins/` and test.
 

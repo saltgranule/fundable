@@ -34,6 +34,9 @@ public final class SkillService implements Listener {
     private static final int BAR_SECONDS = 3;
     private final Map<UUID, BossBar> bars = new HashMap<>();
     private final Map<UUID, Long> hideAt = new HashMap<>();
+    /** XP gained since the bar appeared, so the bar shows one running total instead of flickering "+1 XP". */
+    private final Map<UUID, Long> barTotal = new HashMap<>();
+    private final Map<UUID, Skill> barSkill = new HashMap<>();
 
     public SkillService(JavaPlugin plugin, SkillStore store, YamlConfiguration cfg) {
         this.plugin = plugin;
@@ -94,14 +97,17 @@ public final class SkillService implements Listener {
         long into = xp(player, skill) - curve.start(level);
         long span = curve.next(level) - curve.start(level);
         boolean maxed = level >= curve.maxLevel();
+        UUID id = player.getUniqueId();
+        if (barSkill.put(id, skill) != skill || !hideAt.containsKey(id)) barTotal.remove(id);
+        long total = barTotal.merge(id, added, Long::sum);
         var title = MiniMessage.miniMessage().deserialize(
                 "<green><skill> <white><level></white> <gray>+<added> XP <dark_gray>(<progress>)",
                 Placeholder.unparsed("skill", skill.displayName),
                 Placeholder.unparsed("level", String.valueOf(level)),
-                Placeholder.unparsed("added", String.valueOf(added)),
+                Placeholder.unparsed("added", String.valueOf(total)),
                 Placeholder.unparsed("progress", maxed ? "MAX" : String.format(Locale.US, "%,d/%,d", into, span)));
         float progress = maxed || span <= 0 ? 1f : Math.max(0f, Math.min(1f, (float) into / span));
-        BossBar bar = bars.computeIfAbsent(player.getUniqueId(), id -> BossBar.bossBar(title, progress, BossBar.Color.GREEN, BossBar.Overlay.PROGRESS));
+        BossBar bar = bars.computeIfAbsent(id, k -> BossBar.bossBar(title, progress, BossBar.Color.GREEN, BossBar.Overlay.PROGRESS));
         bar.name(title);
         bar.progress(progress);
         player.showBossBar(bar);
@@ -115,6 +121,7 @@ public final class SkillService implements Listener {
             Player p = plugin.getServer().getPlayer(e.getKey());
             BossBar bar = bars.get(e.getKey());
             if (p != null && bar != null) p.hideBossBar(bar);
+            barTotal.remove(e.getKey());
             return true;
         });
     }
@@ -137,6 +144,8 @@ public final class SkillService implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         bars.remove(event.getPlayer().getUniqueId());
         hideAt.remove(event.getPlayer().getUniqueId());
+        barTotal.remove(event.getPlayer().getUniqueId());
+        barSkill.remove(event.getPlayer().getUniqueId());
         store.flush();
     }
 
