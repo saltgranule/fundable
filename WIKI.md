@@ -10,7 +10,7 @@ An economy SMP: earn money by gathering and selling, then spend it in the shop, 
 
 1. Mine, farm, fish or fight.
 2. `/sell` what you gathered.
-3. Check `/shop` for this week's deals and what's trending: prices move, so selling at the right time pays more.
+3. Check **Market** in `/shop` for this week's deals and what's rising: prices move, so selling at the right time pays more.
 4. Spend it, or grow it on `/ah`.
 
 You start with **$500**.
@@ -84,22 +84,21 @@ Sell prices are shared by the whole server and move.
 - At a normal price, selling pays **35%** of the buy price.
 - Selling lowers an item's price for everyone: every $2,500 sold knocks about 10% off. Normal play barely moves prices; huge farms can crash an item to 10% of normal. A big sale pays less and less as it goes.
 - Lowered prices recover over time, half way back every 4 hours.
-- Farmable items (mob drops, crops, ores, logs, fish) also drift up or down by up to 35% every few hours, so check Trending before you sell.
-- Every item in `/shop` shows its live sell price and change, like **+12%** or **-31%**.
+- Farmable items (mob drops, crops, ores, logs, fish) also drift up or down by up to 35% every few hours.
+- **Weekly deals:** every week (Monday at midnight, server time), **6 farmable items** get a **+25% to +60%** sell bonus on top of the market price. The whole server is told when new deals start.
+- Every item shows one sell price and one change against normal, like **+12%** or **-31%**, with the weekly deal and the market already included.
 
 At the top of `/shop`:
 
 - **Most sold:** the top 10 items by money paid out over the last 48 hours, with what a stack sells for now.
-- **Weekly deals:** this week's bonus items (below).
-- **Trending:** the 5 farmable items selling highest and the 5 lowest right now.
+- **Market:** what's worth selling right now, in three parts:
+  - **This week's deals**, with how long they last.
+  - **Rising:** the 5 farmable items selling highest right now (besides the deals).
+  - **Crashed:** the 5 lowest, worth holding on to until they recover.
 
 Hover them for the list, or click to buy from it.
 
-**Tips:** sell what's trending high, spread big hauls across different items, and wait out a crash instead of dumping into it.
-
-### Weekly deals
-
-Every week (Monday at midnight, server time), **6 farmable items** (mob drops, crops, ores, logs, fish) get a random **+25% to +60%** sell bonus on top of the market price. They're listed in `/shop`, and the whole server is told when a new week starts.
+**Tips:** farm this week's deals, sell what's rising, spread big hauls across different items, and wait out a crash instead of dumping into it.
 
 ---
 

@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 /** Sells items from a range of inventory slots at the shared market price. */
 public final class SellService {
 
-    /** One item type in a sale: what it pays and its market multiplier before the sale. */
+    /** One item type in a sale: what it pays and its total multiplier (deal × market) before the sale. */
     public record Line(Material item, int amount, long cents, double multiplier) { }
 
     public record Result(int items, long cents, List<Line> lines) { }
@@ -51,6 +51,11 @@ public final class SellService {
         return market.multiplier(material.name(), System.currentTimeMillis());
     }
 
+    /** Everything that changes the sell price right now, against normal: weekly deal × market. */
+    public double total(Material material) {
+        return deals.multiplier(material) * multiplier(material);
+    }
+
     /** What {@code amount} sells for right now, counting the price drop the sale itself causes. */
     public long price(Material material, int amount) {
         Long buy = base(material);
@@ -63,7 +68,7 @@ public final class SellService {
         List<Line> lines = new ArrayList<>();
         for (var e : count(inv, from, to).entrySet()) {
             String item = e.getKey().name();
-            lines.add(new Line(e.getKey(), e.getValue(), market.quote(item, base(e.getKey()), e.getValue(), now), market.multiplier(item, now)));
+            lines.add(new Line(e.getKey(), e.getValue(), market.quote(item, base(e.getKey()), e.getValue(), now), total(e.getKey())));
         }
         return result(lines);
     }
@@ -79,7 +84,7 @@ public final class SellService {
         List<Line> lines = new ArrayList<>();
         for (var e : counts.entrySet()) {
             String item = e.getKey().name();
-            double before = market.multiplier(item, now);
+            double before = total(e.getKey());
             lines.add(new Line(e.getKey(), e.getValue(), market.sell(item, base(e.getKey()), e.getValue(), now), before));
         }
         for (int slot = from; slot <= to; slot++) {
@@ -123,12 +128,11 @@ public final class SellService {
         return out;
     }
 
-    /** The {@code count} items with the highest (or lowest) market multiplier right now, among farmable items and anything sold lately. */
+    /** The {@code count} items with the highest (or lowest) total multiplier right now, among farmable items and anything sold lately. */
     public List<Material> trending(int count, boolean highest) {
-        long now = System.currentTimeMillis();
         Set<Material> candidates = new LinkedHashSet<>(gatherables);
         topSold(100).forEach(e -> candidates.add(e.getKey()));
-        Comparator<Material> byMultiplier = Comparator.comparingDouble(m -> market.multiplier(m.name(), now));
+        Comparator<Material> byMultiplier = Comparator.comparingDouble(this::total);
         return candidates.stream().filter(m -> catalog.price(m) != null).sorted(highest ? byMultiplier.reversed() : byMultiplier).limit(count).toList();
     }
 

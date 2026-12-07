@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** /shop: category list (plus most sold, weekly deals and trending) → item pages → quantity picker → buy. */
+/** /shop: category list (plus most sold and the market: deals, rising, crashed) → item pages → quantity picker → buy. */
 public final class ShopGui {
 
     private static final int[] CATEGORY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
@@ -55,14 +55,7 @@ public final class ShopGui {
             menu.button(CATEGORY_SLOTS[i], Icons.named(c.icon(), c.name(), lore.toArray(String[]::new)), p -> openCategory(p, c, 0));
         }
         menu.button(3, mostSoldIcon(), p -> openList(p, "Most sold", sell.topSold(TOP_SOLD).stream().map(Map.Entry::getKey).toList()));
-        menu.button(4, Icons.named(Material.CLOCK, "<color:#ffa95e><bold>Weekly deals",
-                "<color:#ececec>" + deals.deals().size() + " items sell for up to <color:#ffa95e>" + deals.maxPercent() + "<color:#ececec> more this week",
-                "<color:#b5b5b5>New deals in " + deals.timeLeft(), "", "<color:#ffcf9e>Click to view"), p -> openList(p, "Weekly deals", deals.deals()));
-        menu.button(5, trendingIcon(), p -> {
-            List<Material> items = new ArrayList<>(sell.trending(TRENDING, true));
-            items.addAll(sell.trending(TRENDING, false));
-            openList(p, "Trending", items);
-        });
+        menu.button(4, marketIcon(), p -> openList(p, "Market", marketSections().stream().flatMap(List::stream).distinct().toList()));
         menu.button(49, balanceIcon(player), null);
         if (spawnerMenu != null) menu.button(40, Icons.named(Material.SPAWNER, "<color:#ffa95e>Spawners", "<color:#ececec>Stack them for bigger farms", "", "<color:#ffcf9e>Click to browse"), spawnerMenu);
         menu.open(player);
@@ -100,21 +93,34 @@ public final class ShopGui {
         return Icons.named(Material.EMERALD, "<color:#ffa95e><bold>Most sold", lore.toArray(String[]::new));
     }
 
-    private ItemStack trendingIcon() {
-        List<String> lore = new ArrayList<>(List.of("<color:#ececec>Sell prices move as players sell.", "", "<color:#ececec>Highest sell prices"));
-        trendingLines(lore, sell.trending(TRENDING, true));
-        lore.add("");
-        lore.add("<color:#ececec>Lowest sell prices");
-        trendingLines(lore, sell.trending(TRENDING, false));
-        lore.add("");
-        lore.add("<color:#ffcf9e>Click to view");
-        return Icons.named(Material.SPYGLASS, "<color:#ffa95e><bold>Trending", lore.toArray(String[]::new));
+    /** Weekly deals, the 5 farmable items selling highest right now (deals aside) and the 5 lowest, all in one place. */
+    private List<List<Material>> marketSections() {
+        List<Material> dealItems = deals.deals();
+        List<Material> rising = sell.trending(TRENDING + dealItems.size(), true).stream().filter(m -> !dealItems.contains(m) && sell.total(m) > 1.005).limit(TRENDING).toList();
+        List<Material> crashed = sell.trending(TRENDING, false).stream().filter(m -> sell.total(m) < 0.995).toList();
+        return List.of(dealItems, rising, crashed);
     }
 
-    private void trendingLines(List<String> lore, List<Material> items) {
-        for (int i = 0; i < items.size(); i++) {
-            Material m = items.get(i);
-            lore.add("<color:#ffcf9e>" + (i + 1) + ". <white><lang:" + m.translationKey() + "> " + SellService.change(sell.multiplier(m))
+    private ItemStack marketIcon() {
+        var sections = marketSections();
+        List<String> lore = new ArrayList<>(List.of("<color:#ececec>What's worth selling right now.", "<color:#b5b5b5>Prices include deals and the market.", ""));
+        lore.add("<color:#ffa95e>This week's deals <color:#b5b5b5>(new in " + deals.timeLeft() + ")");
+        marketLines(lore, sections.get(0), "No deals this week.");
+        lore.add("");
+        lore.add("<color:#ffa95e>Rising");
+        marketLines(lore, sections.get(1), "Nothing above normal.");
+        lore.add("");
+        lore.add("<color:#ffa95e>Crashed");
+        marketLines(lore, sections.get(2), "Nothing below normal.");
+        lore.add("");
+        lore.add("<color:#ffcf9e>Click to view");
+        return Icons.named(Material.CLOCK, "<color:#ffa95e><bold>Market", lore.toArray(String[]::new));
+    }
+
+    private void marketLines(List<String> lore, List<Material> items, String empty) {
+        if (items.isEmpty()) lore.add("<color:#b5b5b5>" + empty);
+        for (Material m : items) {
+            lore.add("<white><lang:" + m.translationKey() + "> " + SellService.change(sell.total(m))
                     + " <color:#b5b5b5>(" + Money.compact(sell.price(m, m.getMaxStackSize())) + "/stack)");
         }
     }
@@ -182,8 +188,8 @@ public final class ShopGui {
         long unit = catalog.price(material);
         List<String> lore = new ArrayList<>(List.of(
                 "<color:#ececec>Buy: <color:#ffa95e>" + Money.format(unit * amount),
-                "<color:#ececec>Sell: <color:#ffa95e>" + Money.format(sell.price(material, amount)) + " " + SellService.change(sell.multiplier(material))));
-        if (deals.multiplier(material) > 1) lore.add("<color:#ffa95e><bold>Weekly deal: " + deals.percent(material) + " sell price");
+                "<color:#ececec>Sell: <color:#ffa95e>" + Money.format(sell.price(material, amount)) + " " + SellService.change(sell.total(material))));
+        if (deals.multiplier(material) > 1) lore.add("<color:#ffa95e>Includes this week's deal (" + deals.percent(material) + ")");
         lore.add("");
         lore.add(action);
         return Icons.withLore(material, amount, lore.toArray(String[]::new));
