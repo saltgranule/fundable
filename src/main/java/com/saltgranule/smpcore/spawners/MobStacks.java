@@ -6,17 +6,22 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.SpawnerSpawnEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Mobs from stacked spawners merge into one mob carrying a count, so a x64 spawner doesn't flood the
- * area with entities. Killing a stacked mob spawns a fresh one with count - 1 in its place.
+ * area with entities. They stand still (no AI) and killing one kills the whole stack: drops and XP × count.
  */
 public final class MobStacks implements Listener {
 
@@ -28,7 +33,7 @@ public final class MobStacks implements Listener {
 
     public MobStacks(Plugin plugin, SpawnerStacks spawners, YamlConfiguration cfg) {
         this.spawners = spawners;
-        this.countKey = new NamespacedKey(plugin, "mob_stack"); // SkillListeners reads this key too
+        this.countKey = new NamespacedKey(plugin, "mob_stack");
         this.enabled = cfg.getBoolean("mob-stacking.enabled", true);
         this.radius = cfg.getDouble("mob-stacking.radius", 8);
         this.maxStack = Math.max(1, cfg.getInt("mob-stacking.max-stack", 200));
@@ -51,16 +56,26 @@ public final class MobStacks implements Listener {
         setCount(mob, Math.min(size, maxStack));
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH)
     public void onDeath(EntityDeathEvent event) {
-        LivingEntity dead = event.getEntity();
-        int count = count(dead);
+        int count = count(event.getEntity());
         if (count <= 1) return;
-        Class<? extends Entity> type = dead.getType().getEntityClass();
-        if (type == null) return;
-        dead.getWorld().spawn(dead.getLocation(), type, e -> {
-            if (e instanceof LivingEntity next) setCount(next, count - 1);
-        });
+        List<ItemStack> drops = new ArrayList<>();
+        for (ItemStack drop : event.getDrops()) {
+            for (int left = drop.getAmount() * count; left > 0; left -= drop.getMaxStackSize()) {
+                ItemStack stack = drop.clone();
+                stack.setAmount(Math.min(left, drop.getMaxStackSize()));
+                drops.add(stack);
+            }
+        }
+        event.getDrops().clear();
+        event.getDrops().addAll(drops);
+        event.setDroppedExp(event.getDroppedExp() * count);
+    }
+
+    /** Mob count of a stacked spawner mob, 0 for anything else. */
+    public static int count(Plugin plugin, Entity entity) {
+        return entity.getPersistentDataContainer().getOrDefault(new NamespacedKey(plugin, "mob_stack"), PersistentDataType.INTEGER, 0);
     }
 
     private int count(Entity entity) {
@@ -72,5 +87,6 @@ public final class MobStacks implements Listener {
         mob.customName(Component.translatable(mob.getType()).color(NamedTextColor.YELLOW)
                 .append(Component.text(" x" + count, NamedTextColor.WHITE)));
         mob.setCustomNameVisible(true);
+        if (mob instanceof Mob m) m.setAware(false); // no pathfinding or attacks, but gravity and water still move it into kill chambers
     }
 }

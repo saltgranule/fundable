@@ -1,10 +1,10 @@
 package com.saltgranule.smpcore.skills;
 
 import com.saltgranule.smpcore.core.Materials;
+import com.saltgranule.smpcore.spawners.MobStacks;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.enchantments.Enchantment;
@@ -262,6 +262,7 @@ public final class SkillListeners implements Listener {
         var maxHealth = dead.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
         double xp = (maxHealth == null ? 10 : maxHealth.getValue()) * skills.setting(Skill.COMBAT, "xp-per-max-health");
         if (fromSpawner(dead)) xp *= skills.config().getDouble("spawner-mob-xp-multiplier", 0.25);
+        xp *= Math.max(1, MobStacks.count(plugin, dead)); // a stacked mob dies all at once
         skills.give(killer, Skill.COMBAT, xp);
     }
 
@@ -301,8 +302,7 @@ public final class SkillListeners implements Listener {
         return name.endsWith("_SWORD") || name.endsWith("_AXE") || name.endsWith("_SPEAR") || type == Material.TRIDENT || type == Material.MACE;
     }
 
-    private boolean fromSpawner(LivingEntity entity) {
-        return entity.getEntitySpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER
-                || entity.getPersistentDataContainer().has(new NamespacedKey(plugin, "mob_stack")); // stacked mobs respawn as CUSTOM
+    private static boolean fromSpawner(LivingEntity entity) {
+        return entity.getEntitySpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER;
     }
 }
