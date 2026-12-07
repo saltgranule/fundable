@@ -29,6 +29,7 @@ public final class MobStacks implements Listener {
 
     private final SpawnerStacks spawners;
     private final NamespacedKey countKey;
+    private final NamespacedKey healthKey;
     private final boolean enabled;
     private final double radius;
     private final int maxStack;
@@ -37,6 +38,7 @@ public final class MobStacks implements Listener {
     public MobStacks(Plugin plugin, SpawnerStacks spawners, YamlConfiguration cfg) {
         this.spawners = spawners;
         this.countKey = new NamespacedKey(plugin, "mob_stack");
+        this.healthKey = new NamespacedKey(plugin, "mob_stack_single_health");
         this.enabled = cfg.getBoolean("mob-stacking.enabled", true);
         this.radius = cfg.getDouble("mob-stacking.radius", 8);
         this.maxStack = Math.max(1, cfg.getInt("mob-stacking.max-stack", 200));
@@ -94,7 +96,10 @@ public final class MobStacks implements Listener {
         var health = mob.getAttribute(Attribute.MAX_HEALTH);
         if (health != null) { // one mob's health × count^exponent; 1024 is Paper's default attribute cap
             double before = health.getValue();
-            health.setBaseValue(Math.min(1024, health.getDefaultValue() * Math.pow(count, healthExponent)));
+            // one mob's health, saved the first time since the base value is scaled after that
+            double single = mob.getPersistentDataContainer().getOrDefault(healthKey, PersistentDataType.DOUBLE, health.getBaseValue());
+            mob.getPersistentDataContainer().set(healthKey, PersistentDataType.DOUBLE, single);
+            health.setBaseValue(Math.min(1024, single * Math.pow(count, healthExponent)));
             mob.setHealth(Math.max(1, Math.min(health.getValue(), mob.getHealth() + health.getValue() - before))); // merged mobs add their health; damage taken stays
         }
         if (mob instanceof Mob m) m.setAware(false); // no pathfinding or attacks, but gravity and water still move it into kill chambers
