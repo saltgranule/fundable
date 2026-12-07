@@ -11,7 +11,9 @@ import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
+import org.bukkit.inventory.SmithingTransformRecipe;
 import org.bukkit.inventory.StonecuttingRecipe;
+import org.bukkit.inventory.TransmuteRecipe;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -67,6 +69,15 @@ public final class ShopCatalog {
         Map<String, Long> computed = PriceCalculator.compute(base, recipes(), markup, sellRatio, w -> log.warning("prices.yml: " + w));
         Map<Material, Long> prices = new EnumMap<>(Material.class);
         computed.forEach((name, cents) -> prices.put(Material.valueOf(name), cents));
+        // Oxidised copper has no recipe (it ages in the world), so it's worth the same as the fresh item.
+        for (Material m : Material.values()) {
+            if (m.isLegacy() || prices.containsKey(m)) continue;
+            String fresh = m.name().replaceFirst("^(WAXED_)?(EXPOSED|WEATHERED|OXIDIZED)_", "");
+            if (fresh.equals(m.name())) continue;
+            Long price = prices.get(Material.getMaterial(fresh));
+            if (price == null) price = prices.get(Material.getMaterial(fresh + "_BLOCK")); // EXPOSED_COPPER -> COPPER_BLOCK
+            if (price != null) prices.put(m, price);
+        }
         for (String pattern : shopFile.getStringList("excluded")) Materials.items(pattern, log).forEach(prices::remove);
 
         List<Category> categories = new ArrayList<>();
@@ -107,6 +118,8 @@ public final class ShopCatalog {
                 case ShapelessRecipe r -> r.getChoiceList();
                 case CookingRecipe<?> r -> List.of(r.getInputChoice());
                 case StonecuttingRecipe r -> List.of(r.getInputChoice());
+                case SmithingTransformRecipe r -> List.of(r.getTemplate(), r.getBase(), r.getAddition());
+                case TransmuteRecipe r -> List.of(r.getInput(), r.getMaterial());
                 default -> null;
             };
             if (choices == null || choices.isEmpty()) continue;
