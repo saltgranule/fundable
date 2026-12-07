@@ -1,0 +1,27 @@
+# SMPCore
+
+One Paper plugin for an economy SMP: shop, sell, auction house, trade, coinflip, skills, stacked spawners, scoreboard.
+The full design is in [PLAN.md](PLAN.md). Build in the phase order listed there, one phase per commit series.
+
+## Stack
+- Paper 26.3, Java 25, Gradle (Kotlin DSL)
+- SQLite via HikariCP; Vault and PlaceholderAPI as soft dependencies
+- Messages use MiniMessage
+
+## Working rules
+- Ponytail mode: smallest change that fully solves the task. No speculative abstractions, options or "for later" code.
+- One feature = one package under `src/main/java/.../<feature>/` (see PLAN.md §11). Shared code goes in `core/` or `gui/` only when two features need it.
+- Tunable numbers (prices, taxes, XP curves, limits) live in YAML config, not in code.
+- Comments only explain *why*.
+
+## Never cut
+- **Money and items move atomically.** Every balance change goes through `EconomyService`; every item/money transfer is all-or-nothing.
+- **Escrow first.** Items and money leave the player when listed/offered, and are returned on cancel, quit, expiry or crash.
+- **Server is the authority.** Validate every command argument and GUI click server-side; never trust the clicked item.
+- **No main-thread database I/O.**
+- **Audit log** every money and item transfer.
+- Money/escrow logic ships with a small test.
+
+## Git
+- Remote: https://github.com/saltgranule/fundable
+- Small, focused commits with a clear message.
