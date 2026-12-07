@@ -1,0 +1,162 @@
+# /quests: every 7 Minecraft days a new set of quests is picked from the pool below.
+# Players work on one quest at a time and can finish each quest once a week.
+
+# Per difficulty: how many quests are offered each week, and the reward for finishing one.
+# money is in dollars; items are MATERIAL: amount; spawners gives one random spawner from the list.
+# announce: tell the whole server when someone finishes one.
+difficulties:
+  easy:
+    offered: 3
+    money: 2000
+  medium:
+    offered: 3
+    money: 6000
+    items:
+      DIAMOND: 3
+  hard:
+    offered: 2
+    money: 15000
+    items:
+      DIAMOND: 8
+    spawners: [ZOMBIE, SKELETON, SPIDER, CREEPER, BLAZE]
+    announce: true
+
+# The pool. Keys are stored with players' progress, so rename them carefully.
+#   type: kill    - target: mob type(s)
+#         break   - target: block(s), patterns like *_LOG work. Blocks placed by players don't count.
+#         harvest - target: crop(s); only fully grown crops count
+#         walk    - walking or sprinting, in blocks
+#         fish    - anything caught
+#   what: shown in the quest name, "Kill 40 zombies"
+quests:
+  # easy
+  zombies:
+    difficulty: easy
+    type: kill
+    target: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER]
+    amount: 40
+    what: zombies
+  skeletons:
+    difficulty: easy
+    type: kill
+    target: [SKELETON, STRAY, BOGGED]
+    amount: 40
+    what: skeletons
+  spiders:
+    difficulty: easy
+    type: kill
+    target: [SPIDER, CAVE_SPIDER]
+    amount: 30
+    what: spiders
+  logs:
+    difficulty: easy
+    type: break
+    target: ["*_LOG", "*_STEM"]
+    amount: 256
+    what: logs
+  stone:
+    difficulty: easy
+    type: break
+    target: [STONE, DEEPSLATE, TUFF, GRANITE, DIORITE, ANDESITE]
+    amount: 1000
+    what: stone
+  wheat:
+    difficulty: easy
+    type: harvest
+    target: [WHEAT]
+    amount: 256
+    what: wheat
+  stroll:
+    difficulty: easy
+    type: walk
+    amount: 5000
+  angler:
+    difficulty: easy
+    type: fish
+    amount: 25
+
+  # medium
+  creepers:
+    difficulty: medium
+    type: kill
+    target: [CREEPER]
+    amount: 40
+    what: creepers
+  endermen:
+    difficulty: medium
+    type: kill
+    target: [ENDERMAN]
+    amount: 30
+    what: endermen
+  blazes:
+    difficulty: medium
+    type: kill
+    target: [BLAZE]
+    amount: 40
+    what: blazes
+  iron:
+    difficulty: medium
+    type: break
+    target: ["*IRON_ORE"]
+    amount: 96
+    what: iron ore
+  diggers:
+    difficulty: medium
+    type: break
+    target: [SAND, RED_SAND, GRAVEL]
+    amount: 1000
+    what: sand or gravel
+  crops:
+    difficulty: medium
+    type: harvest
+    target: [WHEAT, CARROTS, POTATOES, BEETROOTS]
+    amount: 1000
+    what: crops
+  hike:
+    difficulty: medium
+    type: walk
+    amount: 20000
+  fisher:
+    difficulty: medium
+    type: fish
+    amount: 75
+
+  # hard
+  diamonds:
+    difficulty: hard
+    type: break
+    target: ["*DIAMOND_ORE"]
+    amount: 24
+    what: diamond ore
+  debris:
+    difficulty: hard
+    type: break
+    target: [ANCIENT_DEBRIS]
+    amount: 16
+    what: ancient debris
+  wither_skeletons:
+    difficulty: hard
+    type: kill
+    target: [WITHER_SKELETON]
+    amount: 40
+    what: wither skeletons
+  ender_hunt:
+    difficulty: hard
+    type: kill
+    target: [ENDERMAN]
+    amount: 150
+    what: endermen
+  guardians:
+    difficulty: hard
+    type: kill
+    target: [GUARDIAN, ELDER_GUARDIAN]
+    amount: 60
+    what: guardians
+  expedition:
+    difficulty: hard
+    type: walk
+    amount: 50000
+  master_angler:
+    difficulty: hard
+    type: fish
+    amount: 200

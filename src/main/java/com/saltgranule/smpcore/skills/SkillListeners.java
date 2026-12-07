@@ -269,7 +269,8 @@ public final class SkillListeners implements Listener {
         Player killer = dead.getKiller();
         if (killer == null || dead instanceof Player || !isWeapon(killer.getInventory().getItemInMainHand().getType())) return;
         var maxHealth = dead.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
-        double xp = (maxHealth == null ? 10 : maxHealth.getValue()) * skills.setting(Skill.COMBAT, "xp-per-max-health");
+        Double single = MobStacks.singleHealth(plugin, dead); // a stack's health is scaled up; XP scales by stack size below instead
+        double xp = (single != null ? single : maxHealth == null ? 10 : maxHealth.getValue()) * skills.setting(Skill.COMBAT, "xp-per-max-health");
         if (fromSpawner(dead)) xp *= skills.config().getDouble("spawner-mob-xp-multiplier", 0.25);
         int stack = MobStacks.count(plugin, dead);
         if (stack > 1) xp *= Math.pow(stack, skills.config().getDouble("stacked-mob-xp-exponent", 0.5)); // bigger stacks give more, but far less than per mob

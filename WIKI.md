@@ -50,6 +50,7 @@ You start with **$500**.
 | `/pwarp delete <name>` | Delete your warp |
 | `/pwarp feature <name>` | Buy a featured spot for your warp |
 | `/skills` | Your skill levels and bonuses |
+| `/quests` (`/quest`) | This week's quests |
 | `/tag` (`/tags`) | Create, edit and take off name tags |
 | `/sb` | Show or hide the sidebar |
 
@@ -105,6 +106,25 @@ Every 7 Minecraft days, **5 items** from the gathering categories (ores, farming
   - Creating one costs **$500**. You pick a name and an icon. Up to **2** per player.
   - **Featured spots:** **7** spots at the top of `/pwarp`, **$10,000** for **7 days**. Buying again extends your time.
   - Warps show how many visits they've had.
+
+---
+
+## Quests
+
+Every 7 Minecraft days a new set of quests goes up in `/quests`, the same for everyone.
+
+- **3 easy, 3 medium and 2 hard** quests each week: kill mobs, break blocks, harvest crops, walk or fish.
+- Pick **one at a time**. Its progress shows on your scoreboard and above your hotbar.
+- Finish it for the reward, then pick another. Each quest can be done once a week.
+- **Abandon** a quest from the menu to switch, but its progress is lost.
+
+| Difficulty | Reward |
+|---|---|
+| Easy | $2,000 |
+| Medium | $6,000 + 3 diamonds |
+| Hard | $15,000 + 8 diamonds + a random spawner (zombie, skeleton, spider, creeper or blaze), announced to the server |
+
+Only fair progress counts: blocks you placed yourself don't count as broken, only fully grown crops count as harvested, and a stack of spawner mobs counts as one kill.
 
 ---
 

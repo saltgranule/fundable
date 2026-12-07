@@ -43,7 +43,7 @@ server:
 
 scoreboard:
   title: "<bold><color:#ffa95e><server></color>"
-  # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <rank>
+  # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <rank> <quest> <quest_progress>
   lines:
     - " "
     - "<color:#ececec>Name <bold><color:#ffffff><name>"
@@ -52,6 +52,9 @@ scoreboard:
     - "<color:#ececec>Rank <bold><color:#ffcf9e>#<rank>"
     - "<color:#ececec>Biome <bold><color:#ffffff><biome>"
     - "   "
+    - "<color:#ececec>Quest <bold><color:#ffcf9e><quest>"
+    - "<color:#ececec>Progress <bold><color:#ffffff><quest_progress>"
+    - "    "
     - "<color:#ffa95e><ip>"
   # How often the sidebar updates (20 ticks = 1 second).
   update-ticks: 20

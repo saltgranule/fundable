@@ -84,6 +84,11 @@ public final class MobStacks implements Listener {
         return entity.getPersistentDataContainer().getOrDefault(new NamespacedKey(plugin, "mob_stack"), PersistentDataType.INTEGER, 0);
     }
 
+    /** One mob's max health for a stacked mob (its own max health is scaled up), or null for anything else. */
+    public static Double singleHealth(Plugin plugin, Entity entity) {
+        return entity.getPersistentDataContainer().get(new NamespacedKey(plugin, "mob_stack_single_health"), PersistentDataType.DOUBLE);
+    }
+
     private int count(Entity entity) {
         return entity.getPersistentDataContainer().getOrDefault(countKey, PersistentDataType.INTEGER, 0);
     }

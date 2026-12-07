@@ -29,7 +29,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Right-side sidebar (name, money, biome, rank) and the tab list header/footer. Lines are edited in place (no flicker). */
+/** Right-side sidebar (name, money, biome, rank, quest) and the tab list header/footer. Lines are edited in place (no flicker). */
 public final class ScoreboardService implements Listener {
 
     private static final String OBJECTIVE = "smpcore";
@@ -39,6 +39,7 @@ public final class ScoreboardService implements Listener {
     private final EconomyService economy;
     private final NamespacedKey hiddenKey;
     private final Function<Player, Component> names; // the player's name with their /tag style
+    private final Function<Player, TagResolver> quests; // <quest> and <quest_progress>
     private final TagResolver server;
     private final Component title;
     private final List<String> lines;
@@ -46,9 +47,10 @@ public final class ScoreboardService implements Listener {
     private final String tabFooter;
     private Map<UUID, Integer> ranks = Map.of();
 
-    public ScoreboardService(JavaPlugin plugin, EconomyService economy, Function<Player, Component> names) {
+    public ScoreboardService(JavaPlugin plugin, EconomyService economy, Function<Player, Component> names, Function<Player, TagResolver> quests) {
         this.plugin = plugin;
         this.names = names;
+        this.quests = quests;
         this.economy = economy;
         this.hiddenKey = new NamespacedKey(plugin, "scoreboard_hidden");
         var cfg = plugin.getConfig();
@@ -102,7 +104,7 @@ public final class ScoreboardService implements Listener {
     private void render(Player player) {
         Key biome = player.getWorld().getBiome(player.getLocation()).key();
         int rank = rank(player.getUniqueId());
-        TagResolver placeholders = TagResolver.resolver(server,
+        TagResolver placeholders = TagResolver.resolver(server, quests.apply(player),
                 Placeholder.component("name", names.apply(player)),
                 Placeholder.unparsed("money", Money.format(economy.balance(player.getUniqueId()))),
                 Placeholder.component("biome", biomeName(biome)),

@@ -6,6 +6,9 @@ import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.coinflip.CoinflipCommands;
 import com.saltgranule.smpcore.coinflip.CoinflipTable;
 import com.saltgranule.smpcore.core.Database;
+import com.saltgranule.smpcore.core.GameWeek;
+import com.saltgranule.smpcore.quests.QuestService;
+import com.saltgranule.smpcore.quests.QuestStore;
 import com.saltgranule.smpcore.economy.EconomyCommands;
 import com.saltgranule.smpcore.economy.EconomyService;
 import com.saltgranule.smpcore.economy.Money;
@@ -67,6 +70,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private HomeStore homes;
     private WarpStore warps;
     private TagStore tagStore;
+    private QuestStore questStore;
+    private QuestService quests;
 
     @Override
     public void onEnable() {
@@ -95,6 +100,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
             warps = new WarpStore(db, economy, new WarpStore.Settings(Money.parse(wc.getString("create-fee")), wc.getInt("max-per-player"),
                     wc.getInt("featured-slots"), Money.parse(wc.getString("featured-price")), (long) (wc.getDouble("featured-days") * 86_400_000)));
             tagStore = new TagStore(db, economy);
+            questStore = new QuestStore(db, GameWeek.current());
         } catch (SQLException | IllegalArgumentException e) {
             getLogger().log(Level.SEVERE, "Could not load SMPCore's data or settings, disabling SMPCore", e);
             getServer().getPluginManager().disablePlugin(this);
@@ -117,9 +123,16 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var shopCommands = new ShopCommands(shopGui, sell);
         for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);
 
+        var placed = new PlacedBlocks(this);
+        var spawnerItems = new SpawnerItems(this);
+        quests = new QuestService(this, questStore, economy, placed, spawnerItems, loadWithDefaults("quests.yml"));
+        getCommand("quests").setExecutor(quests);
+        getServer().getPluginManager().registerEvents(quests, this);
+        quests.start();
+
         var tags = new TagService(this, tagStore, loadWithDefaults("tags.yml"));
         getCommand("tag").setExecutor(tags);
-        var scoreboard = new ScoreboardService(this, economy, tags::name);
+        var scoreboard = new ScoreboardService(this, economy, tags::name, quests::placeholders);
         var lbCommands = new LeaderboardCommands(economy, scoreboard);
         for (String name : List.of("leaderboard", "scoreboard")) getCommand(name).setExecutor(lbCommands);
 
@@ -144,7 +157,6 @@ public final class SMPCore extends JavaPlugin implements Listener {
         cfCommands.start();
 
         skills = new SkillService(this, skillStore, skillConfig);
-        var placed = new PlacedBlocks(this);
         var skillListeners = new SkillListeners(this, skills, placed);
         getCommand("skills").setExecutor(new SkillsCommand(skills));
         getServer().getPluginManager().registerEvents(skills, this);
@@ -153,7 +165,6 @@ public final class SMPCore extends JavaPlugin implements Listener {
         skills.start();
         skillListeners.start();
         var spawnerConfig = loadWithDefaults("spawners.yml");
-        var spawnerItems = new SpawnerItems(this);
         var spawnerStacks = new SpawnerStacks(this, spawnerItems, spawnerConfig);
         var spawnerShop = new SpawnerShop(spawnerItems, economy, spawnerConfig, shopGui::openMain, getLogger());
         shopGui.setSpawnerMenu(spawnerShop::open);
@@ -186,6 +197,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         }
         if (coinflips != null) coinflips.refundAll();
         if (skills != null) skills.flush();
+        if (quests != null) quests.flush();
         if (db != null) db.close(); // flushes every queued write
     }
 

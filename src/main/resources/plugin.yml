@@ -87,6 +87,10 @@ commands:
   tptoggle:
     description: Turn teleport requests on or off.
     usage: /tptoggle
+  quests:
+    description: Weekly quests.
+    usage: /quests
+    aliases: [quest]
 
 permissions:
   smpcore.admin:
