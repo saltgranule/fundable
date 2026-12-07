@@ -260,7 +260,7 @@ Every claim has three roles. Each one has the permissions of the roles below it,
   - Use buttons, levers and pressure plates.
   - Use crafting tables, anvils and enchanting tables.
   - Hurt animals and villagers.
-  - **Kill spawner mobs**, take spawners off a stack.
+  - **Kill spawner mobs** (taking spawners off a stack needs Break blocks).
   - Set homes and player warps here.
 - Claim-wide toggles (not per role, all off by default): **PvP**, explosions, fire spread, mob griefing (endermen, zombies breaking doors).
 - Admins with `smpcore.claims.bypass` can build anywhere. `/claim admin delete|info` manages claims. A **server claim**, owned by no player, protects spawn.
@@ -303,7 +303,7 @@ For each action, the player's role in that claim needs the matching permission:
 - Settings are a bitmask per role, plus the claim-wide flags.
 - Everything is loaded into memory at startup in a `Map<Long, Claim>` per world, keyed by chunk key. Protection checks never touch the database; writes are queued on the DB thread.
 - One listener class per kind of event (blocks, containers, entities, border cases). Each check asks one thing: does the player's role in this chunk's claim allow this action?
-- Spawner mobs are recognised by the spawner tag `MobStacks` already sets. Mobs from vanilla spawners are tagged in `CreatureSpawnEvent`.
+- Spawner mobs are recognised by Paper's `Entity#fromMobSpawner()`, which covers stacked and vanilla spawner mobs.
 - Tests that need no Bukkit:
   - the chunk balance (spend, unclaim, buy, never below 0)
   - the 3-claim limit and the touching rule
@@ -314,7 +314,7 @@ For each action, the player's role in that claim needs the matching permission:
 ### Build order
 1. **Done.** Store, chunk balance, `/claim` (claim where you stand), roles with default permissions, block and container protection.
 2. **Done.** The chunk map GUI, buying chunks, the claim settings GUI (permission toggles, members, PvP and the other flags), enter/leave messages and `/claim show`.
-3. Spawner mob and entity protection, then the border edge cases (pistons, liquids, fire, explosions, hoppers, projectiles).
+3. **Done.** Spawner mob and entity protection, then the border edge cases (pistons, liquids, fire, explosions, hoppers, projectiles).
 4. The server claim for spawn, admin commands, expiry, and the `/rtp`, `/sethome` and `/pwarp` interplay.
 
 ### Decided

@@ -5,6 +5,8 @@ import com.saltgranule.smpcore.auction.AuctionGui;
 import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.claims.ClaimBorders;
 import com.saltgranule.smpcore.claims.ClaimCommands;
+import com.saltgranule.smpcore.claims.ClaimEdges;
+import com.saltgranule.smpcore.claims.ClaimEntities;
 import com.saltgranule.smpcore.claims.ClaimMenus;
 import com.saltgranule.smpcore.claims.ClaimProtection;
 import com.saltgranule.smpcore.claims.ClaimStore;
@@ -224,7 +226,10 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var claimBorders = new ClaimBorders(this, claims);
         getCommand("claim").setExecutor(new ClaimCommands(claims, new ClaimMenus(claims, claimBorders, claimConfig.getInt("spawn-radius-chunks")), claimBorders));
         getServer().getPluginManager().registerEvents(claimBorders, this);
-        getServer().getPluginManager().registerEvents(new ClaimProtection(claims), this);
+        var claimGuard = new ClaimProtection(claims);
+        getServer().getPluginManager().registerEvents(claimGuard, this);
+        getServer().getPluginManager().registerEvents(new ClaimEntities(claimGuard, claims), this);
+        getServer().getPluginManager().registerEvents(new ClaimEdges(claimGuard, claims), this);
         getCommand("rtp").setExecutor(worldTeleports);
 
         for (Player p : getServer().getOnlinePlayers()) { // covers /reload

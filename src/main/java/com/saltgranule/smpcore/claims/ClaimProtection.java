@@ -61,12 +61,12 @@ public final class ClaimProtection implements Listener {
         this.store = store;
     }
 
-    private static Pos pos(Block block) {
+    static Pos pos(Block block) {
         return new Pos(block.getWorld().getName(), block.getX() >> 4, block.getZ() >> 4);
     }
 
     /** Cancels the event if the player may not do {@code perm} at {@code block}. */
-    private void check(Player player, Block block, Perm perm, Cancellable event) {
+    void check(Player player, Block block, Perm perm, Cancellable event) {
         if (store.allowed(player.getUniqueId(), pos(block), perm) || player.hasPermission("smpcore.claims.bypass")) return;
         event.setCancelled(true);
         long now = System.currentTimeMillis();

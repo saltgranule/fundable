@@ -163,6 +163,10 @@ and use buttons, while your chests and blocks stay locked.
 
 **Claim toggles** (all off by default): **PvP**, **explosions**, **fire spread** and **mob griefing**.
 
+**Always protected:** pistons can't push or pull blocks across a claim edge, water and lava don't flow in, hoppers
+can't pull items out, dispensers can't fire into a claim, and arrows can't press buttons or light TNT without permission.
+Natural hostile mobs can always be killed anywhere.
+
 Add members from the **Members** button, or with `/claim add <player>` while standing in the claim.
 
 ---
