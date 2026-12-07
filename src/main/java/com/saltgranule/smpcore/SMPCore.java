@@ -3,6 +3,9 @@ package com.saltgranule.smpcore;
 import com.saltgranule.smpcore.auction.AuctionCommands;
 import com.saltgranule.smpcore.auction.AuctionGui;
 import com.saltgranule.smpcore.auction.AuctionHouse;
+import com.saltgranule.smpcore.claims.ClaimCommands;
+import com.saltgranule.smpcore.claims.ClaimProtection;
+import com.saltgranule.smpcore.claims.ClaimStore;
 import com.saltgranule.smpcore.coinflip.CoinflipCommands;
 import com.saltgranule.smpcore.coinflip.CoinflipTable;
 import com.saltgranule.smpcore.core.Database;
@@ -72,6 +75,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private SkillStore skillStore;
     private SkillService skills;
     private HomeStore homes;
+    private ClaimStore claims;
+    private YamlConfiguration claimConfig;
     private WarpStore warps;
     private TagStore tagStore;
     private QuestStore questStore;
@@ -114,6 +119,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
             skillConfig = loadWithDefaults("skills.yml");
             skillStore = new SkillStore(db, skillConfig.getLong("max-xp-per-minute"));
             homes = new HomeStore(db);
+            claimConfig = loadWithDefaults("claims.yml");
+            claims = new ClaimStore(db, new ClaimStore.Settings(claimConfig.getInt("free-chunks"), claimConfig.getInt("max-claims"),
+                    claimConfig.getInt("buffer-chunks"), perms(claimConfig.getStringList("roles.member")), perms(claimConfig.getStringList("roles.visitor"))));
             var wc = getConfig().getConfigurationSection("warps");
             warps = new WarpStore(db, economy, new WarpStore.Settings(Money.parse(wc.getString("create-fee")), wc.getInt("max-per-player"),
                     wc.getInt("featured-slots"), Money.parse(wc.getString("featured-price")), (long) (wc.getDouble("featured-days") * 86_400_000)));
@@ -210,6 +218,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(tpa, this);
         var worldTeleports = new WorldTeleports(this);
         getCommand("spawn").setExecutor(worldTeleports);
+        getCommand("claim").setExecutor(new ClaimCommands(claims, claimConfig.getInt("spawn-radius-chunks")));
+        getServer().getPluginManager().registerEvents(new ClaimProtection(claims), this);
         getCommand("rtp").setExecutor(worldTeleports);
 
         for (Player p : getServer().getOnlinePlayers()) { // covers /reload
@@ -241,6 +251,12 @@ public final class SMPCore extends JavaPlugin implements Listener {
     }
 
     /** Loads plugins/SMPCore/<name>, creating it on first run; keys missing from it fall back to the jar's copy. */
+    private static java.util.Set<ClaimStore.Perm> perms(List<String> names) {
+        var set = java.util.EnumSet.noneOf(ClaimStore.Perm.class);
+        for (String n : names) set.add(ClaimStore.Perm.valueOf(n.toUpperCase(java.util.Locale.ROOT)));
+        return set;
+    }
+
     private YamlConfiguration loadWithDefaults(String name) {
         File file = new File(getDataFolder(), name);
         if (!file.exists()) saveResource(name, false);

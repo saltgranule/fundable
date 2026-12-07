@@ -1,0 +1,18 @@
+# /claim: land claims made of whole chunks.
+
+# Every player's chunk balance, shared by all their claims. Unclaiming a chunk gives it back.
+free-chunks: 5
+# Separate claims per player. Each claim is one connected area.
+max-claims: 3
+# Chunks of space required between your claims and anyone else's (unless you're a member there).
+buffer-chunks: 1
+# No claiming within this many chunks of the overworld spawn.
+spawn-radius-chunks: 8
+
+# What each role can do in a new claim. Owners can always do everything.
+# Permissions: BREAK, PLACE, CONTAINERS, DOORS, REDSTONE (buttons, levers, pressure plates), STATIONS (crafting tables,
+# anvils, enchanting tables...), ANIMALS, SPAWNER_MOBS, HOMES.
+# Changing these only affects claims made afterwards.
+roles:
+  member: [BREAK, PLACE, CONTAINERS, DOORS, REDSTONE, STATIONS, ANIMALS, SPAWNER_MOBS, HOMES]
+  visitor: [DOORS, REDSTONE]

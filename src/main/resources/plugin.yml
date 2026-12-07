@@ -94,12 +94,19 @@ commands:
     description: Teleport to a random safe spot in the overworld.
     usage: /rtp
     aliases: [wild]
+  claim:
+    description: Claim and manage land.
+    usage: /claim [unclaim | add <player> | remove <player> | info]
+    aliases: [claims]
   quests:
     description: Weekly quests.
     usage: /quests
     aliases: [quest]
 
 permissions:
+  smpcore.claims.bypass:
+    description: Build and open containers in any claim.
+    default: false
   smpcore.admin:
     description: Use /eco.
     default: op

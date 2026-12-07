@@ -298,7 +298,7 @@ For each action, the player's role in that claim needs the matching permission:
 - Tables:
   - `claims(id, owner, name, settings)`
   - `claim_chunks(world, chunk_x, chunk_z, claim_id)`
-  - `claim_roles(claim_id, player, role)`
+  - `claim_members(claim, player)` (owner is on the claim; everyone else is a visitor)
   - `chunk_balance(owner, bought)` (free chunks come from config)
 - Settings are a bitmask per role, plus the claim-wide flags.
 - Everything is loaded into memory at startup in a `Map<Long, Claim>` per world, keyed by chunk key. Protection checks never touch the database; writes are queued on the DB thread.
@@ -312,7 +312,7 @@ For each action, the player's role in that claim needs the matching permission:
   - expiry
 
 ### Build order
-1. Store, chunk balance, `/claim` (claim where you stand), roles with default permissions, block and container protection.
+1. **Done.** Store, chunk balance, `/claim` (claim where you stand), roles with default permissions, block and container protection.
 2. The chunk map GUI, buying chunks, the claim settings GUI (permission toggles, members, PvP and the other flags), enter/leave messages and `/claim show`.
 3. Spawner mob and entity protection, then the border edge cases (pistons, liquids, fire, explosions, hoppers, projectiles).
 4. The server claim for spawn, admin commands, expiry, and the `/rtp`, `/sethome` and `/pwarp` interplay.

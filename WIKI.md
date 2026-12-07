@@ -42,6 +42,10 @@ You start with **$500**.
 | `/tptoggle` | Turn teleport requests on or off |
 | `/spawn` | Go back to the world spawn |
 | `/rtp` (`/wild`) | Teleport to a random safe spot in the overworld |
+| `/claim` | Claim the chunk you're standing in |
+| `/claim unclaim` | Give the chunk you're standing in back |
+| `/claim add\|remove <player>` | Add or remove a member of the claim you're standing in |
+| `/claim info` | Who owns this chunk, and how many chunks you have left |
 | `/sethome [name]` | Save a home where you stand |
 | `/home [name]` | Teleport to a home |
 | `/homes` | List your homes |
@@ -128,6 +132,27 @@ Hover them for the list, or click to buy from it.
 - `/coinflip <amount>` opens a flip ($10 to $1,000,000). The server announces it so others can take you on.
 - 50/50, winner takes the pot minus a **5% tax**.
 - Unmatched flips are refunded after **10 minutes**. You can have **3** open at once.
+
+---
+
+## Land claims
+
+Claims protect your land, one whole chunk at a time.
+
+- You have **5 chunks** to spend, shared between up to **3 claims**. For example, 3 chunks around your base and 2 at a farm.
+- `/claim` claims the chunk you're standing in. If it touches one of your claims, it's added to that claim; otherwise it starts a new one.
+- `/claim unclaim` gives the chunk back to your balance. A claim must stay in one piece, so you can't unclaim a chunk in the middle.
+- You can't claim near spawn, or right next to someone else's claim.
+
+**Who can do what**
+
+| Role | Can |
+|---|---|
+| **Owner** | Everything |
+| **Member** | Break and place, open containers, use doors, buttons and crafting stations |
+| **Visitor** (everyone else) | Use doors, buttons, levers and pressure plates |
+
+Add members with `/claim add <player>` while standing in the claim.
 
 ---
 
