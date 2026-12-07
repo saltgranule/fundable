@@ -10,6 +10,8 @@ curve-exponent: 1.5
 max-xp-per-minute: 600
 # XP from mobs that came from a spawner is multiplied by this.
 spawner-mob-xp-multiplier: 0.25
+# Killing a stacked spawner mob (x N) multiplies its combat XP by N^this. 0.5 = square root: x100 gives 10x.
+stacked-mob-xp-exponent: 0.5
 
 acrobatics:
   xp-per-damage: 10            # per half-heart of fall damage taken (and survived; at least 1 heart)

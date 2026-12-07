@@ -33,7 +33,7 @@ public final class AuctionCommands implements TabExecutor, Listener {
         plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
             for (Listing l : house.expire(System.currentTimeMillis())) {
                 Player seller = Bukkit.getPlayer(l.seller());
-                if (seller != null) seller.sendRichMessage("<yellow>One of your auction listings expired. Claim it in <white>/ah</white>.");
+                if (seller != null) seller.sendRichMessage("<color:#ffe6a0>One of your auction listings expired. Claim it in <white>/ah</white>.");
             }
         }, 20, 1200);
     }
@@ -41,7 +41,7 @@ public final class AuctionCommands implements TabExecutor, Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendRichMessage("<red>Only players can use this.");
+            sender.sendRichMessage("<color:#ff9eb1>Only players can use this.");
             return true;
         }
         if (args.length == 0) {
@@ -49,29 +49,29 @@ public final class AuctionCommands implements TabExecutor, Listener {
             return true;
         }
         if (!args[0].equalsIgnoreCase("list") || args.length != 2) {
-            player.sendRichMessage("<red>Usage: /ah or /ah list <price>");
+            player.sendRichMessage("<color:#ff9eb1>Usage: /ah or /ah list <price>");
             return true;
         }
         long price;
         try {
             price = Money.parse(args[1]);
         } catch (IllegalArgumentException e) {
-            player.sendRichMessage("<red>Not a valid price: <input>", Placeholder.unparsed("input", args[1]));
+            player.sendRichMessage("<color:#ff9eb1>Not a valid price: <input>", Placeholder.unparsed("input", args[1]));
             return true;
         }
         ItemStack hand = player.getInventory().getItemInMainHand().clone(); // the original mirrors the slot and empties when cleared
         if (hand.isEmpty()) {
-            player.sendRichMessage("<red>Hold the item you want to sell.");
+            player.sendRichMessage("<color:#ff9eb1>Hold the item you want to sell.");
             return true;
         }
         try {
             house.create(player.getUniqueId(), player.getName(), hand.serializeAsBytes(), price, System.currentTimeMillis());
         } catch (AuctionException e) {
-            player.sendRichMessage("<red><reason>", Placeholder.unparsed("reason", e.getMessage()));
+            player.sendRichMessage("<color:#ff9eb1><reason>", Placeholder.unparsed("reason", e.getMessage()));
             return true;
         }
         player.getInventory().setItemInMainHand(null); // same tick as create(): the item is now held by the auction house
-        player.sendRichMessage("<gray>Listed <white><amount>x <item></white> for <gold><price></gold> (fee paid: <fee>).",
+        player.sendRichMessage("<color:#cbc3e3>Listed <white><amount>x <item></white> for <color:#ffc8a2><price></color> (fee paid: <fee>).",
                 Placeholder.unparsed("amount", String.valueOf(hand.getAmount())),
                 Placeholder.component("item", hand.effectiveName()),
                 Placeholder.unparsed("price", Money.format(price)),
@@ -82,7 +82,7 @@ public final class AuctionCommands implements TabExecutor, Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         long claimable = house.ofSeller(event.getPlayer().getUniqueId()).stream().filter(l -> l.status() == Status.EXPIRED).count();
-        if (claimable > 0) event.getPlayer().sendRichMessage("<yellow>You have <white><count></white> expired auction item(s) to claim in <white>/ah</white>.",
+        if (claimable > 0) event.getPlayer().sendRichMessage("<color:#ffe6a0>You have <white><count></white> expired auction item(s) to claim in <white>/ah</white>.",
                 Placeholder.unparsed("count", String.valueOf(claimable)));
     }
 

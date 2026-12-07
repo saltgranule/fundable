@@ -37,46 +37,46 @@ public final class EconomyCommands implements TabExecutor {
     private void balance(CommandSender sender, String[] args) {
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendRichMessage("<red>Usage: /balance <player>");
+                sender.sendRichMessage("<color:#ff9eb1>Usage: /balance <player>");
                 return;
             }
-            sender.sendRichMessage("<gray>Balance: <gold><amount>",
+            sender.sendRichMessage("<color:#cbc3e3>Balance: <color:#ffc8a2><amount>",
                     Placeholder.unparsed("amount", Money.format(economy.balance(player.getUniqueId()))));
             return;
         }
-        account(sender, args[0]).ifPresent(a -> sender.sendRichMessage("<gray><name>'s balance: <gold><amount>",
+        account(sender, args[0]).ifPresent(a -> sender.sendRichMessage("<color:#cbc3e3><name>'s balance: <color:#ffc8a2><amount>",
                 Placeholder.unparsed("name", a.name()), Placeholder.unparsed("amount", Money.format(a.balance()))));
     }
 
     private void pay(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendRichMessage("<red>Only players can pay.");
+            sender.sendRichMessage("<color:#ff9eb1>Only players can pay.");
             return;
         }
         if (args.length != 2) {
-            sender.sendRichMessage("<red>Usage: /pay <player> <amount>");
+            sender.sendRichMessage("<color:#ff9eb1>Usage: /pay <player> <amount>");
             return;
         }
         Optional<Account> target = account(sender, args[0]);
         Long amount = amount(sender, args[1]);
         if (target.isEmpty() || amount == null) return;
         if (amount == 0) {
-            sender.sendRichMessage("<red>Amount must be more than 0.");
+            sender.sendRichMessage("<color:#ff9eb1>Amount must be more than 0.");
             return;
         }
         if (target.get().id().equals(player.getUniqueId())) {
-            sender.sendRichMessage("<red>You can't pay yourself.");
+            sender.sendRichMessage("<color:#ff9eb1>You can't pay yourself.");
             return;
         }
         if (!economy.transfer(player.getUniqueId(), target.get().id(), amount, "/pay")) {
-            sender.sendRichMessage("<red>You don't have enough money.");
+            sender.sendRichMessage("<color:#ff9eb1>You don't have enough money.");
             return;
         }
         String formatted = Money.format(amount);
-        sender.sendRichMessage("<gray>Sent <gold><amount></gold> to <name>.",
+        sender.sendRichMessage("<color:#cbc3e3>Sent <color:#ffc8a2><amount></color> to <name>.",
                 Placeholder.unparsed("amount", formatted), Placeholder.unparsed("name", target.get().name()));
         Player receiver = Bukkit.getPlayer(target.get().id());
-        if (receiver != null) receiver.sendRichMessage("<gray>Received <gold><amount></gold> from <name>.",
+        if (receiver != null) receiver.sendRichMessage("<color:#cbc3e3>Received <color:#ffc8a2><amount></color> from <name>.",
                 Placeholder.unparsed("amount", formatted), Placeholder.unparsed("name", player.getName()));
     }
 
@@ -85,17 +85,17 @@ public final class EconomyCommands implements TabExecutor {
         try {
             page = args.length == 0 ? 1 : Math.max(1, Integer.parseInt(args[0]));
         } catch (NumberFormatException e) {
-            sender.sendRichMessage("<red>Usage: /baltop [page]");
+            sender.sendRichMessage("<color:#ff9eb1>Usage: /baltop [page]");
             return;
         }
         List<Account> top = economy.top();
         int pages = Math.max(1, (top.size() + PAGE_SIZE - 1) / PAGE_SIZE);
         page = Math.min(page, pages);
-        sender.sendRichMessage("<gold><bold>Richest players</bold> <gray>(page <page>/<pages>)",
+        sender.sendRichMessage("<color:#ffc8a2><bold>Richest players</bold> <color:#cbc3e3>(page <page>/<pages>)",
                 Placeholder.unparsed("page", String.valueOf(page)), Placeholder.unparsed("pages", String.valueOf(pages)));
         int start = (page - 1) * PAGE_SIZE;
         for (int i = start; i < Math.min(start + PAGE_SIZE, top.size()); i++) {
-            sender.sendRichMessage("<yellow>#<rank></yellow> <white><name></white> <gray>- <gold><amount>",
+            sender.sendRichMessage("<color:#ffe6a0>#<rank></color> <white><name></white> <color:#cbc3e3>- <color:#ffc8a2><amount>",
                     Placeholder.unparsed("rank", String.valueOf(i + 1)),
                     Placeholder.unparsed("name", top.get(i).name()),
                     Placeholder.unparsed("amount", Money.format(top.get(i).balance())));
@@ -105,7 +105,7 @@ public final class EconomyCommands implements TabExecutor {
     private void eco(CommandSender sender, String[] args) {
         String action = args.length == 3 ? args[0].toLowerCase() : "";
         if (!List.of("give", "take", "set").contains(action)) {
-            sender.sendRichMessage("<red>Usage: /eco <give|take|set> <player> <amount>");
+            sender.sendRichMessage("<color:#ff9eb1>Usage: /eco <give|take|set> <player> <amount>");
             return;
         }
         Optional<Account> target = account(sender, args[1]);
@@ -119,17 +119,17 @@ public final class EconomyCommands implements TabExecutor {
             default -> economy.set(id, amount, reason);
         };
         if (!ok) {
-            sender.sendRichMessage("<red>Failed: they don't have that much, or the amount is invalid.");
+            sender.sendRichMessage("<color:#ff9eb1>Failed: they don't have that much, or the amount is invalid.");
             return;
         }
-        sender.sendRichMessage("<gray><name> now has <gold><amount>",
+        sender.sendRichMessage("<color:#cbc3e3><name> now has <color:#ffc8a2><amount>",
                 Placeholder.unparsed("name", target.get().name()),
                 Placeholder.unparsed("amount", Money.format(economy.balance(target.get().id()))));
     }
 
     private Optional<Account> account(CommandSender sender, String name) {
         Optional<Account> a = economy.find(name);
-        if (a.isEmpty()) sender.sendRichMessage("<red>No player named <name> has joined this server.", Placeholder.unparsed("name", name));
+        if (a.isEmpty()) sender.sendRichMessage("<color:#ff9eb1>No player named <name> has joined this server.", Placeholder.unparsed("name", name));
         return a;
     }
 
@@ -139,7 +139,7 @@ public final class EconomyCommands implements TabExecutor {
             long cents = Money.parse(input);
             if (cents >= 0) return cents;
         } catch (IllegalArgumentException ignored) { }
-        sender.sendRichMessage("<red>Not a valid amount: <input>", Placeholder.unparsed("input", input));
+        sender.sendRichMessage("<color:#ff9eb1>Not a valid amount: <input>", Placeholder.unparsed("input", input));
         return null;
     }
 

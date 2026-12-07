@@ -8,6 +8,7 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -25,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Right-side sidebar: name, money, biome, rank. Lines are edited in place (no flicker). */
+/** Right-side sidebar (name, money, biome, rank) and the tab list header/footer. Lines are edited in place (no flicker). */
 public final class ScoreboardService implements Listener {
 
     private static final String OBJECTIVE = "smpcore";
@@ -34,16 +35,25 @@ public final class ScoreboardService implements Listener {
     private final JavaPlugin plugin;
     private final EconomyService economy;
     private final NamespacedKey hiddenKey;
-    private final String title;
+    private final TagResolver server;
+    private final Component title;
     private final List<String> lines;
+    private final String tabHeader;
+    private final String tabFooter;
     private Map<UUID, Integer> ranks = Map.of();
 
     public ScoreboardService(JavaPlugin plugin, EconomyService economy) {
         this.plugin = plugin;
         this.economy = economy;
         this.hiddenKey = new NamespacedKey(plugin, "scoreboard_hidden");
-        this.title = plugin.getConfig().getString("scoreboard.title", "<gold><bold>SMP");
-        this.lines = plugin.getConfig().getStringList("scoreboard.lines");
+        var cfg = plugin.getConfig();
+        this.server = TagResolver.resolver(
+                Placeholder.unparsed("server", cfg.getString("server.name", "")),
+                Placeholder.unparsed("ip", cfg.getString("server.ip", "")));
+        this.title = MiniMessage.miniMessage().deserialize(cfg.getString("scoreboard.title", "<server>"), server);
+        this.lines = cfg.getStringList("scoreboard.lines");
+        this.tabHeader = cfg.getString("tablist.header", "");
+        this.tabFooter = cfg.getString("tablist.footer", "");
     }
 
     public void start() {
@@ -85,16 +95,19 @@ public final class ScoreboardService implements Listener {
     }
 
     private void render(Player player) {
-        if (player.getPersistentDataContainer().has(hiddenKey)) return;
-        Objective objective = objective(player);
         Key biome = player.getWorld().getBiome(player.getLocation()).key();
         int rank = rank(player.getUniqueId());
+        TagResolver placeholders = TagResolver.resolver(server,
+                Placeholder.unparsed("name", player.getName()),
+                Placeholder.unparsed("money", Money.format(economy.balance(player.getUniqueId()))),
+                Placeholder.component("biome", Component.translatable("biome." + biome.namespace() + "." + biome.value())),
+                Placeholder.unparsed("rank", rank == 0 ? "-" : String.valueOf(rank)));
+        player.sendPlayerListHeaderAndFooter(MiniMessage.miniMessage().deserialize(tabHeader, placeholders),
+                MiniMessage.miniMessage().deserialize(tabFooter, placeholders));
+        if (player.getPersistentDataContainer().has(hiddenKey)) return;
+        Objective objective = objective(player);
         for (int i = 0; i < lines.size(); i++) {
-            Component text = MiniMessage.miniMessage().deserialize(lines.get(i),
-                    Placeholder.unparsed("name", player.getName()),
-                    Placeholder.unparsed("money", Money.format(economy.balance(player.getUniqueId()))),
-                    Placeholder.component("biome", Component.translatable("biome." + biome.namespace() + "." + biome.value())),
-                    Placeholder.unparsed("rank", rank == 0 ? "-" : String.valueOf(rank)));
+            Component text = MiniMessage.miniMessage().deserialize(lines.get(i), placeholders);
             var score = objective.getScore("line" + i);
             score.setScore(lines.size() - i); // higher score = higher on the sidebar
             score.customName(text);
@@ -107,7 +120,7 @@ public final class ScoreboardService implements Listener {
         Objective objective = board.getObjective(OBJECTIVE);
         if (objective != null) return objective;
         board = plugin.getServer().getScoreboardManager().getNewScoreboard();
-        objective = board.registerNewObjective(OBJECTIVE, Criteria.DUMMY, MiniMessage.miniMessage().deserialize(title));
+        objective = board.registerNewObjective(OBJECTIVE, Criteria.DUMMY, title);
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         objective.numberFormat(NumberFormat.blank());
         player.setScoreboard(board);

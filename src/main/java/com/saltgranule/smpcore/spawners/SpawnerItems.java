@@ -2,7 +2,7 @@ package com.saltgranule.smpcore.spawners;
 
 import com.saltgranule.smpcore.gui.Icons;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -24,7 +24,7 @@ public final class SpawnerItems {
     }
 
     public ItemStack create(EntityType type) {
-        ItemStack item = Icons.named(Material.SPAWNER, "", "<gray>Place next to a spawner of the", "<gray>same type to stack them.");
+        ItemStack item = Icons.named(Material.SPAWNER, "", "<color:#cbc3e3>Place next to a spawner of the", "<color:#cbc3e3>same type to stack them.");
         item.editMeta(meta -> {
             meta.displayName(name(type).decoration(TextDecoration.ITALIC, false));
             meta.getPersistentDataContainer().set(typeKey, PersistentDataType.STRING, type.name());
@@ -44,6 +44,6 @@ public final class SpawnerItems {
     }
 
     public static Component name(EntityType type) {
-        return Component.translatable(type).color(NamedTextColor.YELLOW).append(Component.text(" Spawner", NamedTextColor.YELLOW));
+        return Component.translatable(type).append(Component.text(" Spawner")).color(TextColor.color(0xFFE6A0)).decorate(TextDecoration.BOLD);
     }
 }

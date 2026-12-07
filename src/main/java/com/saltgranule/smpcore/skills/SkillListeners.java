@@ -1,6 +1,7 @@
 package com.saltgranule.smpcore.skills;
 
 import com.saltgranule.smpcore.core.Materials;
+import com.saltgranule.smpcore.spawners.MobStacks;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -176,7 +177,7 @@ public final class SkillListeners implements Listener {
         for (var find : rareFinds.entrySet()) {
             if (ThreadLocalRandom.current().nextDouble() < find.getValue() * scale) {
                 block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), ItemStack.of(find.getKey()));
-                player.sendRichMessage("<aqua>Excavation: you dug up something rare!");
+                player.sendRichMessage("<color:#a8dcff>Excavation: you dug up something rare!");
                 return;
             }
         }
@@ -209,7 +210,7 @@ public final class SkillListeners implements Listener {
         if (!(event.getEntity() instanceof Player player) || event.getCause() != EntityDamageEvent.DamageCause.FALL) return;
         if (ThreadLocalRandom.current().nextDouble() < skills.scaled(player, Skill.ACROBATICS, "max-roll-chance")) {
             event.setCancelled(true);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("You rolled! No fall damage.", net.kyori.adventure.text.format.NamedTextColor.AQUA));
+            player.sendActionBar(net.kyori.adventure.text.Component.text("You rolled! No fall damage.", net.kyori.adventure.text.format.TextColor.color(0xA8DCFF)));
             return;
         }
         event.setDamage(event.getDamage() * (1 - skills.scaled(player, Skill.ACROBATICS, "max-reduction")));
@@ -270,6 +271,8 @@ public final class SkillListeners implements Listener {
         var maxHealth = dead.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
         double xp = (maxHealth == null ? 10 : maxHealth.getValue()) * skills.setting(Skill.COMBAT, "xp-per-max-health");
         if (fromSpawner(dead)) xp *= skills.config().getDouble("spawner-mob-xp-multiplier", 0.25);
+        int stack = MobStacks.count(plugin, dead);
+        if (stack > 1) xp *= Math.pow(stack, skills.config().getDouble("stacked-mob-xp-exponent", 0.5)); // bigger stacks give more, but far less than per mob
         skills.give(killer, Skill.COMBAT, xp);
     }
 

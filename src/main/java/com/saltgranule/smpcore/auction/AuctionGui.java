@@ -53,71 +53,71 @@ public final class AuctionGui {
         List<Listing> listings = house.active(System.currentTimeMillis()).stream().sorted(sort.order).toList();
         int pages = Math.max(1, (listings.size() + PAGE_SIZE - 1) / PAGE_SIZE);
         int p = Math.min(page, pages - 1);
-        Menu menu = new Menu(6, "<dark_gray>Auction House <gray>(" + (p + 1) + "/" + pages + ")");
+        Menu menu = new Menu(6, "<color:#9a92b5>Auction House <color:#cbc3e3>(" + (p + 1) + "/" + pages + ")");
         for (int i = 0; i < PAGE_SIZE && p * PAGE_SIZE + i < listings.size(); i++) {
             Listing l = listings.get(p * PAGE_SIZE + i);
             boolean own = l.seller().equals(player.getUniqueId());
-            menu.button(i, icon(l, own ? "<gray>Your listing" : "<yellow>Click to buy"),
+            menu.button(i, icon(l, own ? "<color:#cbc3e3>Your listing" : "<color:#ffe6a0>Click to buy"),
                     own ? this::openMine : viewer -> openConfirm(viewer, l, p, sort));
         }
         for (int slot = 45; slot < 54; slot++) menu.button(slot, Icons.filler(), null);
         menu.button(45, ownHead(player), this::openMine);
-        menu.button(47, Icons.named(Material.HOPPER, "<yellow>Sort: <white>" + sort.label, "<gray>Click to change"),
+        menu.button(47, Icons.named(Material.HOPPER, "<color:#ffe6a0>Sort: <white>" + sort.label, "<color:#cbc3e3>Click to change"),
                 viewer -> openMarket(viewer, 0, sort.next()));
-        if (p > 0) menu.button(48, Icons.named(Material.PAPER, "<yellow>Previous page"), viewer -> openMarket(viewer, p - 1, sort));
-        menu.button(49, Icons.named(Material.GOLD_INGOT, "<gold>Balance: " + Money.format(economy.balance(player.getUniqueId())),
-                "<gray>Sell the item in your hand:", "<white>/ah list <price>"), null);
-        if (p + 1 < pages) menu.button(50, Icons.named(Material.PAPER, "<yellow>Next page"), viewer -> openMarket(viewer, p + 1, sort));
-        menu.button(53, Icons.named(Material.SUNFLOWER, "<yellow>Refresh"), viewer -> openMarket(viewer, p, sort));
+        if (p > 0) menu.button(48, Icons.named(Material.PAPER, "<color:#ffe6a0>Previous page"), viewer -> openMarket(viewer, p - 1, sort));
+        menu.button(49, Icons.named(Material.GOLD_INGOT, "<color:#ffc8a2>Balance: " + Money.format(economy.balance(player.getUniqueId())),
+                "<color:#cbc3e3>Sell the item in your hand:", "<white>/ah list <price>"), null);
+        if (p + 1 < pages) menu.button(50, Icons.named(Material.PAPER, "<color:#ffe6a0>Next page"), viewer -> openMarket(viewer, p + 1, sort));
+        menu.button(53, Icons.named(Material.SUNFLOWER, "<color:#ffe6a0>Refresh"), viewer -> openMarket(viewer, p, sort));
         menu.open(player);
     }
 
     private void openConfirm(Player player, Listing listing, int page, Sort sort) {
-        Menu menu = new Menu(3, "<dark_gray>Confirm purchase");
+        Menu menu = new Menu(3, "<color:#9a92b5>Confirm purchase");
         menu.button(13, icon(listing, ""), null);
-        menu.button(11, Icons.named(Material.LIME_CONCRETE, "<green><bold>Buy for " + Money.format(listing.price())), viewer -> {
+        menu.button(11, Icons.named(Material.LIME_CONCRETE, "<color:#a6e8bc><bold>Buy for " + Money.format(listing.price())), viewer -> {
             buy(viewer, listing);
             openMarket(viewer, page, sort);
         });
-        menu.button(15, Icons.named(Material.RED_CONCRETE, "<red><bold>Cancel"), viewer -> openMarket(viewer, page, sort));
+        menu.button(15, Icons.named(Material.RED_CONCRETE, "<color:#ff9eb1><bold>Cancel"), viewer -> openMarket(viewer, page, sort));
         menu.open(player);
     }
 
     public void openMine(Player player) {
-        Menu menu = new Menu(6, "<dark_gray>Your listings");
+        Menu menu = new Menu(6, "<color:#9a92b5>Your listings");
         List<Listing> mine = house.ofSeller(player.getUniqueId());
         for (int i = 0; i < PAGE_SIZE && i < mine.size(); i++) {
             Listing l = mine.get(i);
             if (l.status() == Status.ACTIVE) {
-                menu.button(i, icon(l, "<red>Click to cancel <gray>(item goes to your claims)"), viewer -> {
+                menu.button(i, icon(l, "<color:#ff9eb1>Click to cancel <color:#cbc3e3>(item goes to your claims)"), viewer -> {
                     run(viewer, () -> house.cancel(viewer.getUniqueId(), l.id()));
                     openMine(viewer);
                 });
             } else {
-                menu.button(i, icon(l, "<green><bold>Expired - click to claim"), viewer -> {
+                menu.button(i, icon(l, "<color:#a6e8bc><bold>Expired - click to claim"), viewer -> {
                     claim(viewer, l);
                     openMine(viewer);
                 });
             }
         }
         for (int slot = 45; slot < 54; slot++) menu.button(slot, Icons.filler(), null);
-        menu.button(45, Icons.named(Material.ARROW, "<yellow>Back to market"), viewer -> openMarket(viewer, 0, Sort.NEWEST));
+        menu.button(45, Icons.named(Material.ARROW, "<color:#ffe6a0>Back to market"), viewer -> openMarket(viewer, 0, Sort.NEWEST));
         menu.open(player);
     }
 
     private void buy(Player player, Listing listing) {
         if (player.getInventory().firstEmpty() == -1) {
-            player.sendRichMessage("<red>Free up an inventory slot first.");
+            player.sendRichMessage("<color:#ff9eb1>Free up an inventory slot first.");
             return;
         }
         Listing sold = run(player, () -> house.buy(player.getUniqueId(), listing.id(), System.currentTimeMillis()));
         if (sold == null) return;
         ItemStack item = ItemStack.deserializeBytes(sold.item());
         player.getInventory().addItem(item);
-        player.sendRichMessage("<gray>Bought <white><item></white> for <gold><price>",
+        player.sendRichMessage("<color:#cbc3e3>Bought <white><item></white> for <color:#ffc8a2><price>",
                 Placeholder.component("item", item.effectiveName()), Placeholder.unparsed("price", Money.format(sold.price())));
         Player seller = Bukkit.getPlayer(sold.seller());
-        if (seller != null) seller.sendRichMessage("<gray><buyer> bought your <white><item></white>. You got <gold><payout></gold> after tax.",
+        if (seller != null) seller.sendRichMessage("<color:#cbc3e3><buyer> bought your <white><item></white>. You got <color:#ffc8a2><payout></color> after tax.",
                 Placeholder.unparsed("buyer", player.getName()),
                 Placeholder.component("item", item.effectiveName()),
                 Placeholder.unparsed("payout", Money.format(sold.price() - house.tax(sold.price()))));
@@ -125,7 +125,7 @@ public final class AuctionGui {
 
     private void claim(Player player, Listing listing) {
         if (player.getInventory().firstEmpty() == -1) {
-            player.sendRichMessage("<red>Free up an inventory slot first.");
+            player.sendRichMessage("<color:#ff9eb1>Free up an inventory slot first.");
             return;
         }
         Listing claimed = run(player, () -> house.claim(player.getUniqueId(), listing.id()));
@@ -137,7 +137,7 @@ public final class AuctionGui {
         try {
             return action.get();
         } catch (AuctionException e) {
-            player.sendRichMessage("<red><reason>", Placeholder.unparsed("reason", e.getMessage()));
+            player.sendRichMessage("<color:#ff9eb1><reason>", Placeholder.unparsed("reason", e.getMessage()));
             return null;
         }
     }
@@ -146,10 +146,10 @@ public final class AuctionGui {
         List<Listing> mine = house.ofSeller(player.getUniqueId());
         long active = mine.stream().filter(l -> l.status() == Status.ACTIVE).count();
         long claimable = mine.size() - active;
-        ItemStack head = Icons.named(Material.PLAYER_HEAD, "<yellow>Your listings",
-                "<gray>Active: <white>" + active,
-                "<gray>To claim: " + (claimable > 0 ? "<green>" : "<white>") + claimable,
-                "", "<yellow>Click to view");
+        ItemStack head = Icons.named(Material.PLAYER_HEAD, "<color:#ffe6a0>Your listings",
+                "<color:#cbc3e3>Active: <white>" + active,
+                "<color:#cbc3e3>To claim: " + (claimable > 0 ? "<color:#a6e8bc>" : "<white>") + claimable,
+                "", "<color:#ffe6a0>Click to view");
         head.editMeta(SkullMeta.class, meta -> meta.setOwningPlayer(player));
         return head;
     }
@@ -158,10 +158,10 @@ public final class AuctionGui {
     private static ItemStack icon(Listing listing, String action) {
         ItemStack item = ItemStack.deserializeBytes(listing.item());
         List<String> extra = new ArrayList<>(List.of(
-                "<dark_gray>──────────",
-                "<gray>Price: <gold>" + Money.format(listing.price()),
-                "<gray>Seller: <white>" + listing.sellerName(),
-                listing.status() == Status.ACTIVE ? "<gray>Ends in: <white>" + timeLeft(listing.expires() - System.currentTimeMillis()) : "<red>Expired"));
+                "<color:#9a92b5>──────────",
+                "<color:#cbc3e3>Price: <color:#ffc8a2>" + Money.format(listing.price()),
+                "<color:#cbc3e3>Seller: <white>" + listing.sellerName(),
+                listing.status() == Status.ACTIVE ? "<color:#cbc3e3>Ends in: <white>" + timeLeft(listing.expires() - System.currentTimeMillis()) : "<color:#ff9eb1>Expired"));
         if (!action.isEmpty()) extra.add(action);
         item.editMeta(meta -> {
             List<Component> lore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();

@@ -63,7 +63,7 @@ public final class SellService {
     public Result sell(Player player, Inventory inv, int from, int to) {
         Map<Material, Integer> counts = count(inv, from, to);
         if (counts.isEmpty()) {
-            player.sendRichMessage("<red>Nothing here can be sold.");
+            player.sendRichMessage("<color:#ff9eb1>Nothing here can be sold.");
             return new Result(0, 0);
         }
         long now = System.currentTimeMillis();
@@ -81,7 +81,7 @@ public final class SellService {
         }
         String note = counts.entrySet().stream().map(e -> e.getValue() + " " + e.getKey()).collect(Collectors.joining(", "));
         if (total > 0) economy.deposit(player.getUniqueId(), total, "/sell " + note);
-        player.sendRichMessage("<gray>Sold <white><items> items</white> for <gold><amount>",
+        player.sendRichMessage("<color:#cbc3e3>Sold <white><items> items</white> for <color:#ffc8a2><amount>",
                 Placeholder.unparsed("items", String.valueOf(items)), Placeholder.unparsed("amount", Money.format(total)));
         return new Result(items, total);
     }

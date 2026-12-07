@@ -6,7 +6,7 @@ import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.gui.Icons;
 import com.saltgranule.smpcore.gui.Menu;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -34,12 +34,12 @@ public final class LeaderboardCommands implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendRichMessage("<red>Only players can use this.");
+            sender.sendRichMessage("<color:#ff9eb1>Only players can use this.");
             return true;
         }
         if (command.getName().equals("scoreboard")) {
             boolean shown = scoreboard.toggle(player);
-            player.sendRichMessage(shown ? "<gray>Scoreboard <green>shown" : "<gray>Scoreboard <red>hidden");
+            player.sendRichMessage(shown ? "<color:#cbc3e3>Scoreboard <color:#a6e8bc>shown" : "<color:#cbc3e3>Scoreboard <color:#ff9eb1>hidden");
             return true;
         }
         openLeaderboard(player);
@@ -47,12 +47,12 @@ public final class LeaderboardCommands implements TabExecutor {
     }
 
     private void openLeaderboard(Player player) {
-        Menu menu = new Menu(5, "<dark_gray>Richest players");
+        Menu menu = new Menu(5, "<color:#9a92b5>Richest players");
         List<Account> top = economy.top();
         for (int i = 0; i < SLOTS.length && i < top.size(); i++) menu.button(SLOTS[i], head(top.get(i), i + 1), null);
         int rank = scoreboard.rank(player.getUniqueId());
-        menu.button(40, Icons.named(Material.GOLD_INGOT, "<yellow>Your rank: <white>#" + (rank == 0 ? "-" : rank),
-                "<gray>Balance: <gold>" + Money.format(economy.balance(player.getUniqueId()))), null);
+        menu.button(40, Icons.named(Material.GOLD_INGOT, "<color:#ffe6a0>Your rank: <white>#" + (rank == 0 ? "-" : rank),
+                "<color:#cbc3e3>Balance: <color:#ffc8a2>" + Money.format(economy.balance(player.getUniqueId()))), null);
         menu.open(player);
     }
 
@@ -60,14 +60,14 @@ public final class LeaderboardCommands implements TabExecutor {
         ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
         head.editMeta(SkullMeta.class, meta -> {
             meta.setPlayerProfile(Bukkit.createProfile(account.id(), account.name()));
-            NamedTextColor color = switch (rank) {
-                case 1 -> NamedTextColor.GOLD;
-                case 2 -> NamedTextColor.WHITE;
-                case 3 -> NamedTextColor.RED;
-                default -> NamedTextColor.GRAY;
+            TextColor color = switch (rank) {
+                case 1 -> TextColor.color(0xFFD59E); // gold
+                case 2 -> TextColor.color(0xE3E3F0); // silver
+                case 3 -> TextColor.color(0xF0B89A); // bronze
+                default -> TextColor.color(0xCBC3E3);
             };
-            meta.displayName(Component.text("#" + rank + " " + account.name(), color).decoration(TextDecoration.ITALIC, false));
-            meta.lore(List.of(Component.text(Money.format(account.balance()), NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false)));
+            meta.displayName(Component.text("#" + rank + " " + account.name(), color).decorate(TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false));
+            meta.lore(List.of(Component.text(Money.format(account.balance()), TextColor.color(0xFFC8A2)).decoration(TextDecoration.ITALIC, false)));
         });
         return head;
     }

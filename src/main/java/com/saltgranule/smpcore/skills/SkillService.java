@@ -85,8 +85,8 @@ public final class SkillService implements Listener {
         showBar(player, skill, added, after);
         if (after > before) {
             player.showTitle(Title.title(
-                    MiniMessage.miniMessage().deserialize("<gold><bold>" + skill.displayName + " " + after),
-                    MiniMessage.miniMessage().deserialize("<yellow>Level up! <gray>/skills to see your bonuses")));
+                    MiniMessage.miniMessage().deserialize("<color:#ffc8a2><bold>" + skill.displayName + " " + after),
+                    MiniMessage.miniMessage().deserialize("<color:#ffe6a0>Level up! <color:#cbc3e3>/skills to see your bonuses")));
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 1.2f);
             if (skill == Skill.ENDURANCE) applyHealth(player);
         }
@@ -101,7 +101,7 @@ public final class SkillService implements Listener {
         if (barSkill.put(id, skill) != skill || !hideAt.containsKey(id)) barTotal.remove(id);
         long total = barTotal.merge(id, added, Long::sum);
         var title = MiniMessage.miniMessage().deserialize(
-                "<green><skill> <white><level></white> <gray>+<added> XP <dark_gray>(<progress>)",
+                "<color:#a6e8bc><skill> <white><level></white> <color:#cbc3e3>+<added> XP <color:#9a92b5>(<progress>)",
                 Placeholder.unparsed("skill", skill.displayName),
                 Placeholder.unparsed("level", String.valueOf(level)),
                 Placeholder.unparsed("added", String.valueOf(total)),

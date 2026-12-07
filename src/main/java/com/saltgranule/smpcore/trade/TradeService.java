@@ -56,11 +56,11 @@ public final class TradeService implements TabExecutor, Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendRichMessage("<red>Only players can trade.");
+            sender.sendRichMessage("<color:#ff9eb1>Only players can trade.");
             return true;
         }
         if (args.length == 0) {
-            player.sendRichMessage("<red>Usage: /trade <player> | accept <player> | deny <player> | toggle");
+            player.sendRichMessage("<color:#ff9eb1>Usage: /trade <player> | accept <player> | deny <player> | toggle");
             return true;
         }
         switch (args[0].toLowerCase()) {
@@ -75,20 +75,20 @@ public final class TradeService implements TabExecutor, Listener {
     private void request(Player from, String targetName) {
         Player to = Bukkit.getPlayerExact(targetName);
         if (to == null) {
-            from.sendRichMessage("<red><name> isn't online.", Placeholder.unparsed("name", targetName));
+            from.sendRichMessage("<color:#ff9eb1><name> isn't online.", Placeholder.unparsed("name", targetName));
             return;
         }
         if (!canTrade(from, to)) return;
         if (to.getPersistentDataContainer().has(blockedKey)) {
-            from.sendRichMessage("<red><name> isn't accepting trade requests.", Placeholder.unparsed("name", to.getName()));
+            from.sendRichMessage("<color:#ff9eb1><name> isn't accepting trade requests.", Placeholder.unparsed("name", to.getName()));
             return;
         }
         requests.computeIfAbsent(to.getUniqueId(), k -> new HashMap<>()).put(from.getUniqueId(), System.currentTimeMillis() + requestTimeoutMs);
-        from.sendRichMessage("<gray>Trade request sent to <white><name></white>.", Placeholder.unparsed("name", to.getName()));
+        from.sendRichMessage("<color:#cbc3e3>Trade request sent to <white><name></white>.", Placeholder.unparsed("name", to.getName()));
         // Placeholders aren't filled inside click commands, so the name goes in directly (player names can't contain ' or <).
-        to.sendRichMessage("<yellow><name> wants to trade. "
-                        + "<green><bold><click:run_command:'/trade accept " + from.getName() + "'><hover:show_text:'Accept'>[Accept]</hover></click></bold></green> "
-                        + "<red><bold><click:run_command:'/trade deny " + from.getName() + "'><hover:show_text:'Deny'>[Deny]</hover></click></bold></red>",
+        to.sendRichMessage("<color:#ffe6a0><name> wants to trade. "
+                        + "<color:#a6e8bc><bold><click:run_command:'/trade accept " + from.getName() + "'><hover:show_text:'Accept'>[Accept]</hover></click></bold></color> "
+                        + "<color:#ff9eb1><bold><click:run_command:'/trade deny " + from.getName() + "'><hover:show_text:'Deny'>[Deny]</hover></click></bold></color>",
                 Placeholder.unparsed("name", from.getName()));
     }
 
@@ -96,7 +96,7 @@ public final class TradeService implements TabExecutor, Listener {
         Player from = fromName == null ? null : Bukkit.getPlayerExact(fromName);
         Long expiry = from == null ? null : requests.getOrDefault(to.getUniqueId(), Map.of()).get(from.getUniqueId());
         if (expiry == null || expiry < System.currentTimeMillis()) {
-            to.sendRichMessage("<red>No trade request from that player (they expire after " + requestTimeoutMs / 1000 + "s).");
+            to.sendRichMessage("<color:#ff9eb1>No trade request from that player (they expire after " + requestTimeoutMs / 1000 + "s).");
             return;
         }
         requests.get(to.getUniqueId()).remove(from.getUniqueId());
@@ -113,31 +113,31 @@ public final class TradeService implements TabExecutor, Listener {
     private void deny(Player to, String fromName) {
         Player from = fromName == null ? null : Bukkit.getPlayerExact(fromName);
         if (from == null || requests.getOrDefault(to.getUniqueId(), Map.of()).remove(from.getUniqueId()) == null) {
-            to.sendRichMessage("<red>No trade request from that player.");
+            to.sendRichMessage("<color:#ff9eb1>No trade request from that player.");
             return;
         }
-        to.sendRichMessage("<gray>Trade request denied.");
-        from.sendRichMessage("<red><name> denied your trade request.", Placeholder.unparsed("name", to.getName()));
+        to.sendRichMessage("<color:#cbc3e3>Trade request denied.");
+        from.sendRichMessage("<color:#ff9eb1><name> denied your trade request.", Placeholder.unparsed("name", to.getName()));
     }
 
     private void toggle(Player player) {
         var data = player.getPersistentDataContainer();
         if (data.has(blockedKey)) {
             data.remove(blockedKey);
-            player.sendRichMessage("<gray>Trade requests <green>enabled");
+            player.sendRichMessage("<color:#cbc3e3>Trade requests <color:#a6e8bc>enabled");
         } else {
             data.set(blockedKey, PersistentDataType.BOOLEAN, true);
-            player.sendRichMessage("<gray>Trade requests <red>disabled");
+            player.sendRichMessage("<color:#cbc3e3>Trade requests <color:#ff9eb1>disabled");
         }
     }
 
     private boolean canTrade(Player self, Player other) {
         if (self.equals(other)) {
-            self.sendRichMessage("<red>You can't trade with yourself.");
+            self.sendRichMessage("<color:#ff9eb1>You can't trade with yourself.");
         } else if (sessions.containsKey(self.getUniqueId()) || sessions.containsKey(other.getUniqueId())) {
-            self.sendRichMessage("<red>One of you is already trading.");
+            self.sendRichMessage("<color:#ff9eb1>One of you is already trading.");
         } else if (!near(self, other)) {
-            self.sendRichMessage("<red>You need to be within " + (int) maxDistance + " blocks of each other.");
+            self.sendRichMessage("<color:#ff9eb1>You need to be within " + (int) maxDistance + " blocks of each other.");
         } else {
             return true;
         }
@@ -159,7 +159,7 @@ public final class TradeService implements TabExecutor, Listener {
             player.getInventory().addItem(ItemStack.deserializeBytes(bytes)).values()
                     .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
         }
-        player.sendRichMessage("<yellow>Your items from an interrupted trade were returned.");
+        player.sendRichMessage("<color:#ffe6a0>Your items from an interrupted trade were returned.");
     }
 
     @Override

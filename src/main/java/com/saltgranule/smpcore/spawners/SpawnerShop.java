@@ -46,27 +46,27 @@ public final class SpawnerShop {
     }
 
     public void open(Player player) {
-        Menu menu = new Menu(6, "<dark_gray>Spawners");
+        Menu menu = new Menu(6, "<color:#9a92b5>Spawners");
         List<EntityType> types = List.copyOf(prices.keySet());
         for (int i = 0; i < types.size() && i < 45; i++) {
             EntityType type = types.get(i);
-            menu.button(i, icon(type, 1, "<yellow>Click to choose amount"), p -> openAmounts(p, type));
+            menu.button(i, icon(type, 1, "<color:#ffe6a0>Click to choose amount"), p -> openAmounts(p, type));
         }
-        menu.button(45, Icons.named(Material.ARROW, "<yellow>Back to categories"), back);
+        menu.button(45, Icons.named(Material.ARROW, "<color:#ffe6a0>Back to categories"), back);
         menu.button(49, balanceIcon(player), null);
         menu.open(player);
     }
 
     private void openAmounts(Player player, EntityType type) {
-        Menu menu = new Menu(3, "<dark_gray>Buy spawners");
+        Menu menu = new Menu(3, "<color:#9a92b5>Buy spawners");
         for (int i = 0; i < AMOUNTS.length; i++) {
             int amount = AMOUNTS[i];
-            menu.button(11 + i, icon(type, amount, "<yellow>Click to buy " + amount), p -> {
+            menu.button(11 + i, icon(type, amount, "<color:#ffe6a0>Click to buy " + amount), p -> {
                 buy(p, type, amount);
                 openAmounts(p, type);
             });
         }
-        menu.button(18, Icons.named(Material.ARROW, "<yellow>Back"), this::open);
+        menu.button(18, Icons.named(Material.ARROW, "<color:#ffe6a0>Back"), this::open);
         menu.button(22, balanceIcon(player), null);
         menu.open(player);
     }
@@ -77,15 +77,15 @@ public final class SpawnerShop {
         long cost = Math.multiplyExact(unit, amount);
         ItemStack item = items.create(type);
         if (Inventories.space(player, item) < amount) {
-            player.sendRichMessage("<red>Not enough inventory space.");
+            player.sendRichMessage("<color:#ff9eb1>Not enough inventory space.");
             return;
         }
         if (!economy.withdraw(player.getUniqueId(), cost, "/shop buy " + amount + " " + type + " spawner")) {
-            player.sendRichMessage("<red>You need <amount>.", Placeholder.unparsed("amount", Money.format(cost)));
+            player.sendRichMessage("<color:#ff9eb1>You need <amount>.", Placeholder.unparsed("amount", Money.format(cost)));
             return;
         }
         Inventories.give(player, item, amount);
-        player.sendRichMessage("<gray>Bought <white><amount>x <item></white> for <gold><cost>",
+        player.sendRichMessage("<color:#cbc3e3>Bought <white><amount>x <item></white> for <color:#ffc8a2><cost>",
                 Placeholder.unparsed("amount", String.valueOf(amount)),
                 Placeholder.component("item", SpawnerItems.name(type)),
                 Placeholder.unparsed("cost", Money.format(cost)));
@@ -95,11 +95,11 @@ public final class SpawnerShop {
         ItemStack icon = items.create(type);
         icon.setAmount(amount);
         icon.editMeta(meta -> meta.lore(List.of(
-                Icons.text("<gray>Price: <gold>" + Money.format(prices.get(type) * amount)), Icons.text(""), Icons.text(action))));
+                Icons.text("<color:#cbc3e3>Price: <color:#ffc8a2>" + Money.format(prices.get(type) * amount)), Icons.text(""), Icons.text(action))));
         return icon;
     }
 
     private ItemStack balanceIcon(Player player) {
-        return Icons.named(Material.GOLD_INGOT, "<gold>Balance: " + Money.format(economy.balance(player.getUniqueId())));
+        return Icons.named(Material.GOLD_INGOT, "<color:#ffc8a2>Balance: " + Money.format(economy.balance(player.getUniqueId())));
     }
 }

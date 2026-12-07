@@ -15,18 +15,35 @@ shop:
   # ...and the price never drops below this share.
   fatigue-floor: 0.10
 
+# Shown on the scoreboard and tab list as <server> and <ip>.
+server:
+  name: "salt's smp"
+  ip: "mc.statcord.xyz"
+
 scoreboard:
-  title: "<gold><bold>✦ SMP ✦"
-  # Sidebar lines, top to bottom. Placeholders: <name> <money> <biome> <rank>
+  title: "<bold><gradient:#ffb5d8:#c3b5ff><server></gradient>"
+  # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <rank>
   lines:
-    - "<gray>Name: <white><name>"
-    - "<gray>Money: <gold><money>"
-    - "<gray>Biome: <green><biome>"
-    - "<gray>Rank: <yellow>#<rank>"
-    - "<dark_gray>───────────"
-    - "<gray>play.yourserver.net"
+    - " "
+    - "<color:#cbc3e3>✿ <bold><color:#fff4fa><name>"
+    - "  "
+    - "<color:#cbc3e3>Money <bold><color:#ffc8a2><money>"
+    - "<color:#cbc3e3>Rank <bold><color:#ffe6a0>#<rank>"
+    - "<color:#cbc3e3>Biome <bold><color:#a6e8bc><biome>"
+    - "   "
+    - "<color:#a8dcff><ip>"
   # How often the sidebar updates (20 ticks = 1 second).
   update-ticks: 20
+
+# Tab list text above and below the player list. Same placeholders as the scoreboard.
+tablist:
+  header: "
+<bold><gradient:#ffb5d8:#c3b5ff><server></gradient></bold>
+"
+  footer: "
+<color:#cbc3e3>Money <bold><color:#ffc8a2><money></bold>  <color:#cbc3e3>Rank <bold><color:#ffe6a0>#<rank></bold>
+<color:#a8dcff><ip>
+"
 
 auction:
   # Charged when listing: this share of the price, but at least min-listing-fee dollars. Not refunded.

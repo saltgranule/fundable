@@ -23,10 +23,10 @@ public final class SkillsCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendRichMessage("<red>Only players have skills.");
+            sender.sendRichMessage("<color:#ff9eb1>Only players have skills.");
             return true;
         }
-        Menu menu = new Menu(4, "<dark_gray>Your skills");
+        Menu menu = new Menu(4, "<color:#9a92b5>Your skills");
         Skill[] all = Skill.values();
         for (int i = 0; i < all.length; i++) {
             Skill s = all[i];
@@ -35,11 +35,11 @@ public final class SkillsCommand implements TabExecutor {
             long into = skills.xp(player, s) - curve.start(level);
             long span = Math.max(1, curve.next(level) - curve.start(level));
             boolean maxed = level >= curve.maxLevel();
-            menu.button(SLOTS[i], Icons.named(s.icon, "<gold><bold>" + s.displayName + " <yellow>" + level + "<gray>/" + curve.maxLevel(),
-                    bar(maxed ? 1 : (double) into / span) + (maxed ? " <gold>MAX" : String.format(Locale.US, " <gray>%,d/%,d XP", into, span)),
+            menu.button(SLOTS[i], Icons.named(s.icon, "<color:#ffc8a2><bold>" + s.displayName + " <color:#ffe6a0>" + level + "<color:#cbc3e3>/" + curve.maxLevel(),
+                    bar(maxed ? 1 : (double) into / span) + (maxed ? " <color:#ffc8a2>MAX" : String.format(Locale.US, " <color:#cbc3e3>%,d/%,d XP", into, span)),
                     "",
-                    "<gray>Train: <white>" + s.howToTrain,
-                    "<gray>Bonus now: <green>" + bonus(player, s)), null);
+                    "<color:#cbc3e3>Train: <white>" + s.howToTrain,
+                    "<color:#cbc3e3>Bonus now: <color:#a6e8bc>" + bonus(player, s)), null);
         }
         menu.open(player);
         return true;
@@ -68,7 +68,7 @@ public final class SkillsCommand implements TabExecutor {
 
     private static String bar(double fraction) {
         int filled = (int) Math.round(Math.max(0, Math.min(1, fraction)) * 20);
-        return "<green>" + "|".repeat(filled) + "<dark_gray>" + "|".repeat(20 - filled);
+        return "<color:#a6e8bc>" + "|".repeat(filled) + "<color:#9a92b5>" + "|".repeat(20 - filled);
     }
 
     @Override

@@ -13,11 +13,11 @@ public final class Icons {
 
     private Icons() { }
 
-    /** An icon with a custom name and lore. */
+    /** An icon with a bold custom name and lore. */
     public static ItemStack named(Material material, String name, String... lore) {
         ItemStack item = ItemStack.of(material);
         item.editMeta(meta -> {
-            meta.displayName(text(name));
+            meta.displayName(text(name).decoration(TextDecoration.BOLD, true));
             meta.lore(lore(lore));
         });
         return item;
