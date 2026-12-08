@@ -327,3 +327,59 @@ For each action, the player's role in that claim needs the matching permission:
 ### Still open
 - The price for extra chunks: base price and growth per chunk.
 - The spawn no-claim radius and the buffer between claims.
+
+---
+
+## 15. Kits (`kits/`)
+
+Kits are sets of overpowered gear bought with money in `/kits`. They are meant to be status items: few exist, they cost a lot, and they're stronger than anything vanilla allows. They pull money out of the economy at the top end, where daily rewards and quests don't reach.
+
+### What a kit is
+- A kit is a named set of items in `kits.yml`: material, display name, lore, and enchantments that **may go past vanilla caps** (applied with `addUnsafeEnchantment`). Example starting kits (all numbers in config):
+
+| Kit | Gear | Price |
+|---|---|---|
+| **Warlord** | Netherite armour, Protection V, Unbreaking IV | $150,000 |
+| **Reaper** | Netherite sword, Sharpness VII, Fire Aspect III, Looting IV | $120,000 |
+| **Excavator** | Netherite pickaxe and shovel, Efficiency VII, Fortune IV, Unbreaking IV | $90,000 |
+| **Ranger** | Bow, Power VII, Punch III, Flame, Infinity | $80,000 |
+
+- No Mending on any kit piece, and Mending can't be added later. Kit gear wears out, so the top end keeps spending money (anvil repair with materials still works, until vanilla's "Too expensive").
+
+### Exclusivity
+- **Weekly stock:** each kit has a server-wide number of copies per week (e.g. Warlord 3, the others 5). The week is `Period.hours(168)`. When it sells out, the GUI shows "Sold out, restocks in 2d 4h".
+- **Rising price:** each copy sold this week costs more than the last (`price × growth^sold`, growth e.g. 1.15). It resets with the stock. Early buyers pay less, and late ones pay for scarcity.
+- **One per player per week** for each kit, so the richest player can't buy a whole week's stock.
+- **Numbered copies:** every piece carries its kit, a serial number and the week in lore and in its item data, e.g. "Reaper #12 (week 49)". A low number shows who got in first.
+
+### Buying
+- `/kits` opens a menu with one icon per kit: price, stock left this week, time to restock, and whether you've already bought it this week.
+- Clicking a kit opens a **preview** of every piece (read-only, with enchantments shown) and a **Buy** button that asks for confirmation.
+- Buying is all-or-nothing, on the main thread:
+  1. Check stock, the weekly limit, and that the inventory has a free slot for **every** piece. If any check fails, nothing is charged.
+  2. Withdraw the price through `EconomyService`. The audit log records `kit Reaper #12`.
+  3. Record the sale (queued DB write) and give the items.
+- Admins: `/kits admin give <player> <kit>` (free, audited, doesn't use stock) and `/kits admin restock <kit>`.
+
+### Keeping the power contained
+- **Anvil:** a kit piece can't go in the anvil's **second** slot, so its enchantments can never be moved onto normal gear. It can be repaired or renamed in the first slot. A result that would add Mending to a kit piece is blocked.
+- `/sell` and buy orders already refuse enchanted or named items, so kit gear can't be dumped for cash.
+- **The AH and `/trade` stay open** for kit gear. A resale market is what makes exclusivity worth something, and every resale pays AH tax.
+- Kit gear drops on death like any other item, so it's real PvP loot.
+
+### Technical
+- Table `kit_sales(serial, kit, buyer, week, price, time)`. It's loaded into memory at startup, so stock and limits never touch the database.
+- `KitStore` (no Bukkit) handles stock, the weekly limit, the price curve and the sale. It takes the kit as a String key, like the other stores.
+- `kits.yml` is loaded **without** jar defaults (like `shop.yml`), so a kit deleted from the server's copy doesn't come back.
+- Kit pieces are tagged with a `kit` key in their item data. The anvil guard checks the tag, never the name or lore.
+- Tests: stock runs out, one per player per week, the price rises within a week and resets the next, and a failed withdraw records no sale.
+
+### Build order
+1. `KitStore`, `kits.yml` and tests.
+2. The `/kits` menu, the preview, buying and the admin commands.
+3. The anvil guard, then the wiki.
+
+### Still open
+- Which kits, and their gear, prices and weekly stock.
+- Whether a kit needs a skill level too (e.g. Reaper needs Combat 30). That would tie the top end to the grind, not just money.
+- Whether kit gear can be traded at all (the plan says yes), or should be bound to its buyer.
