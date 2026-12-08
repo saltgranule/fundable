@@ -1,5 +1,7 @@
 package com.saltgranule.smpcore.discord;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.saltgranule.smpcore.economy.EconomyService.Transaction;
 import com.saltgranule.smpcore.economy.Money;
 
@@ -8,11 +10,14 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** The text of every Discord line: plain markdown, no embeds or emoji. No Bukkit here. */
 final class DiscordFormat {
 
     static final int MAX = 2000; // Discord's message length limit
+    static final int MAX_IN_GAME = 256; // a Discord message shown in game is cut here, like vanilla chat
+    private static final Pattern EMOJI = Pattern.compile("<a?(:\\w+:)\\d+>");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private DiscordFormat() { }
@@ -53,6 +58,38 @@ final class DiscordFormat {
         };
         String note = t.note() == null || t.note().isBlank() ? "" : " (" + escape(t.note()) + ")";
         return "`" + TIME.format(Instant.ofEpochMilli(t.time()).atZone(zone)) + "` " + what + note;
+    }
+
+    /**
+     * A Discord message (a MESSAGE_CREATE payload) as {name, text} for the game, or null when it shouldn't be shown:
+     * another channel, a bot or webhook (including this one), or nothing to show.
+     */
+    static String[] incoming(JsonObject d, String channel) {
+        if (!channel.equals(string(d.get("channel_id"))) || d.has("webhook_id")) return null;
+        JsonObject author = d.getAsJsonObject("author");
+        if (author == null || author.has("bot") && author.get("bot").getAsBoolean()) return null;
+        String name = d.has("member") ? string(d.getAsJsonObject("member").get("nick")) : null;
+        if (name == null) name = string(author.get("global_name"));
+        if (name == null) name = string(author.get("username"));
+        String text = string(d.get("content"));
+        text = text == null ? "" : text;
+        if (d.has("mentions")) {
+            for (JsonElement m : d.getAsJsonArray("mentions")) {
+                JsonObject user = m.getAsJsonObject();
+                String id = string(user.get("id")), shown = string(user.get("global_name"));
+                if (shown == null) shown = string(user.get("username"));
+                text = text.replace("<@" + id + ">", "@" + shown).replace("<@!" + id + ">", "@" + shown);
+            }
+        }
+        text = EMOJI.matcher(text).replaceAll("$1").replaceAll("\\s+", " ").strip();
+        if (text.isEmpty() && d.has("attachments") && !d.getAsJsonArray("attachments").isEmpty()) text = "[attachment]";
+        if (name == null || text.isEmpty()) return null;
+        if (text.length() > MAX_IN_GAME) text = text.substring(0, MAX_IN_GAME - 3) + "...";
+        return new String[]{name, text};
+    }
+
+    private static String string(JsonElement e) {
+        return e == null || e.isJsonNull() ? null : e.getAsString();
     }
 
     /** Packs lines into as few messages as fit under Discord's limit; an overlong line is cut. */

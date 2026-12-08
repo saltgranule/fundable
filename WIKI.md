@@ -370,7 +370,7 @@ Tags change how your name shows in **chat, the tab list and the scoreboard**, fo
 
 The server is linked to Discord. Joins, leaves and in-game chat show up in the main channel, and every money
 transfer (sales, purchases, payments, kits) is posted to the economy log channel, so the economy is out in the open.
-Chat on Discord doesn't come back into the game.
+Messages typed in the main channel show in game chat as **Discord Name: message**.
 
 ---
 

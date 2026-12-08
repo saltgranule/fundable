@@ -2,7 +2,10 @@ package com.saltgranule.smpcore.discord;
 
 import com.saltgranule.smpcore.economy.EconomyService;
 import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -31,6 +34,7 @@ import java.util.regex.Pattern;
 
 /**
  * Posts to Discord as a bot: joins, leaves and chat to the main channel, every money transfer to the economy channel.
+ * Messages people type in the main channel are shown in game chat.
  * Lines are queued and sent together every 2 seconds on one background thread, so chat never waits on Discord
  * and a busy server stays far under Discord's rate limits.
  */
@@ -49,6 +53,7 @@ public final class DiscordLink implements Listener {
         return t;
     });
     private final Set<String> warned = ConcurrentHashMap.newKeySet();
+    private DiscordGateway gateway;
 
     private DiscordLink(Logger log, String token, String mainChannel, String econChannel) {
         this.log = log;
@@ -69,7 +74,14 @@ public final class DiscordLink implements Listener {
             return null;
         }
         var link = new DiscordLink(plugin.getLogger(), token, main, econ);
-        if (!main.isEmpty()) plugin.getServer().getPluginManager().registerEvents(link, plugin);
+        if (!main.isEmpty()) {
+            plugin.getServer().getPluginManager().registerEvents(link, plugin);
+            // Bukkit.broadcast doesn't fire a chat event, so these never echo back to Discord.
+            link.gateway = new DiscordGateway(link.http, token, main, (name, text) -> Bukkit.getScheduler().runTask(plugin, () ->
+                    Bukkit.broadcast(MiniMessage.miniMessage().deserialize("<color:#b5b5b5>Discord <color:#ffffff><name><color:#b5b5b5>: <color:#ececec><text>",
+                            Placeholder.unparsed("name", name), Placeholder.unparsed("text", text)))), plugin.getLogger(), link.sender);
+            link.gateway.connect();
+        }
         if (!econ.isEmpty()) {
             ZoneId zone = ZoneId.systemDefault();
             economy.listen(t -> link.queue(econ, DiscordFormat.transaction(t, zone)));
@@ -159,6 +171,7 @@ public final class DiscordLink implements Listener {
 
     /** Stops the sender and sends whatever is still queued, so the last lines before a restart aren't lost. */
     public void stop() {
+        if (gateway != null) gateway.stop();
         sender.shutdown();
         try {
             sender.awaitTermination(5, TimeUnit.SECONDS);

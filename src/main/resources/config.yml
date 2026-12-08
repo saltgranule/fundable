@@ -257,7 +257,9 @@ discord:
   # Leave it empty to turn the link off.
   token: ""
   # Channel IDs: turn on Developer Mode in Discord (Settings > Advanced), then right-click a channel > Copy Channel ID.
-  # Joins, leaves and chat go here.
+  # Joins, leaves and chat go here, and messages people type here show in game chat.
+  # For that, turn on Message Content Intent for the bot (Developer Portal > Bot > Privileged Gateway Intents)
+  # and give it View Channel and Read Message History in this channel.
   main-channel: ""
   # Every money transfer (the audit log) goes here.
   econ-channel: ""

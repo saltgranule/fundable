@@ -39,4 +39,21 @@ class DiscordFormatTest {
         assertEquals(DiscordFormat.MAX, DiscordFormat.chunks(List.of("y".repeat(5000))).getFirst().length(), "an overlong line is cut");
         assertTrue(DiscordFormat.chunks(List.of()).isEmpty());
     }
+
+    @Test
+    void discordMessagesForTheGame() {
+        var json = """
+            {"channel_id":"1","content":"hi <@42> <:wave:123>   there","author":{"id":"7","username":"salt","global_name":"Salt"},
+             "member":{"nick":null},"mentions":[{"id":"42","username":"alex","global_name":null}]}""";
+        var d = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+        assertArrayEquals(new String[]{"Salt", "hi @alex :wave: there"}, DiscordFormat.incoming(d, "1"));
+        assertNull(DiscordFormat.incoming(d, "2"), "other channels are ignored");
+        d.getAsJsonObject("member").addProperty("nick", "Salty");
+        assertEquals("Salty", DiscordFormat.incoming(d, "1")[0], "the server nickname wins");
+        d.getAsJsonObject("author").addProperty("bot", true);
+        assertNull(DiscordFormat.incoming(d, "1"), "bots, including this one, are ignored");
+        d.getAsJsonObject("author").addProperty("bot", false);
+        d.addProperty("content", "x".repeat(400));
+        assertEquals(DiscordFormat.MAX_IN_GAME, DiscordFormat.incoming(d, "1")[1].length());
+    }
 }
