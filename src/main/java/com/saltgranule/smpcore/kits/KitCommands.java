@@ -135,18 +135,24 @@ public final class KitCommands implements TabExecutor {
     private void preview(Player player, String id) {
         var e = catalog.entries.get(id);
         long today = day.current();
-        var menu = new Menu(3, plain(Icons.text(e.name())) + " kit");
-        for (int s = 0; s < 27; s++) menu.button(s, Icons.filler(), null);
-        int[] cols = columns(e.pieces().size());
-        for (int i = 0; i < cols.length; i++) menu.button(9 + cols[i], e.pieces().get(i).clone(), null);
-        menu.button(18, Icons.named(Material.ARROW, "<color:#ffcf9e>Back"), this::open);
+        var pieces = e.pieces();
+        int pieceRows = Math.max(1, (pieces.size() + 8) / 9);
+        var menu = new Menu(pieceRows + 2, plain(Icons.text(e.name())) + " kit");
+        int size = (pieceRows + 2) * 9;
+        for (int s = 0; s < size; s++) menu.button(s, Icons.filler(), null);
+        for (int row = 0; row < pieceRows; row++) {
+            var rowPieces = pieces.subList(row * 9, Math.min(pieces.size(), row * 9 + 9));
+            int[] cols = columns(rowPieces.size());
+            for (int i = 0; i < cols.length; i++) menu.button((row + 1) * 9 + cols[i], rowPieces.get(i).clone(), null);
+        }
+        menu.button(size - 9, Icons.named(Material.ARROW, "<color:#ffcf9e>Back"), this::open);
         var result = store.check(player.getUniqueId(), id, today);
         if (result == KitStore.Result.OK) {
-            menu.button(22, Icons.named(Material.GOLD_INGOT, "<color:#ffcf9e>Buy for " + Money.format(store.price(id, today)),
+            menu.button(size - 5, Icons.named(Material.GOLD_INGOT, "<color:#ffcf9e>Buy for " + Money.format(store.price(id, today)),
                     "<color:#ececec>Needs " + e.pieces().size() + " free inventory slots.", "<color:#b5b5b5>You'll be asked to confirm."),
                     p -> confirm(p, id));
         } else {
-            menu.button(22, Icons.named(Material.BARRIER, "<color:#ff6e6e>" + reason(result)), null);
+            menu.button(size - 5, Icons.named(Material.BARRIER, "<color:#ff6e6e>" + reason(result)), null);
         }
         menu.open(player);
     }

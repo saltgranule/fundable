@@ -171,7 +171,8 @@ Buy orders work the other way round from the auction house: you say what you wan
 
 ## Kits
 
-Kits are sets of overpowered gear, with enchantments past the vanilla limits, that cost a lot and are hard to get.
+Kits are full loadouts of overpowered gear: a four-piece armour set, a weapon or tools, and supplies, with enchantments
+past the vanilla limits. They cost a lot and are hard to get.
 `/kits` shows **today's kits**. Click one to preview every piece, then buy it.
 
 - **A few kits a day.** At midnight a new set is drawn and announced in chat. A kit never comes back two days in a row,
@@ -179,13 +180,13 @@ Kits are sets of overpowered gear, with enchantments past the vanilla limits, th
 - **Limited copies**, and **one copy per player** each time a kit is on sale. Each copy costs **15%** more than the one before,
   so buying early is cheaper.
 - **Every copy is numbered**, e.g. "Reaper kit #3, 8 Dec 2026".
-- You need a free inventory slot for every piece. Nothing is charged if a purchase fails.
+- You need a free inventory slot for every piece (6 to 8 per kit). Nothing is charged if a purchase fails.
 
 | Tier | Gear | Price | Copies |
 |---|---|---|---|
-| **Rare** | Iron and diamond | $40k to $75k | 5 each time it's on sale |
-| **Epic** | Diamond | $110k to $200k | 3 each time it's on sale |
-| **Legendary** | Netherite | $400k to $500k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
+| **Rare** | Iron, chainmail or leather armour, diamond weapons and tools | $60k to $95k | 5 each time it's on sale |
+| **Epic** | Diamond | $200k to $280k | 3 each time it's on sale |
+| **Legendary** | Netherite | $650k to $800k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
 
 - **Rare:** Brawler, Ranger, Prospector, Lumberjack, Angler, Harvester, Sentinel, Burrower
 - **Epic:** Reaper, Excavator, Marksman, Tidecaller, Skyrunner, Juggernaut, Pyromancer
