@@ -25,7 +25,7 @@ kits:
     name: Bone
     tier: rare
     price: 60000
-    gradient: ["#d6cfb4", "#f7f3e6"]
+    gradient: ["#e3dcc8", "#faf7ef"]
     pieces:
       - { item: IRON_HELMET, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
       - { item: IRON_CHESTPLATE, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
@@ -40,7 +40,7 @@ kits:
     name: Knight
     tier: rare
     price: 70000
-    gradient: ["#8fa6bd", "#d4e0eb"]
+    gradient: ["#b9c9da", "#e6eef6"]
     pieces:
       - { item: IRON_HELMET, enchants: { protection: 5, unbreaking: 4 } }
       - { item: IRON_CHESTPLATE, enchants: { protection: 5, unbreaking: 4 } }
@@ -54,7 +54,7 @@ kits:
     name: Dwarf
     tier: rare
     price: 80000
-    gradient: ["#c9963a", "#ffd98a"]
+    gradient: ["#eecb94", "#fbe8c8"]
     pieces:
       - { item: IRON_HELMET, enchants: { protection: 4, respiration: 3, unbreaking: 4 } }
       - { item: IRON_CHESTPLATE, enchants: { protection: 4, unbreaking: 4 } }
@@ -70,7 +70,7 @@ kits:
     name: Paladin
     tier: epic
     price: 220000
-    gradient: ["#7eb6ff", "#cfe4ff"]
+    gradient: ["#a9cfff", "#ddecff"]
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 6, unbreaking: 5 } }
       - { item: DIAMOND_CHESTPLATE, enchants: { protection: 6, unbreaking: 5 } }
@@ -84,7 +84,7 @@ kits:
     name: Hunter
     tier: epic
     price: 200000
-    gradient: ["#4f9a3a", "#a8e08a"]
+    gradient: ["#acd9a0", "#daf1d2"]
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
       - { item: DIAMOND_CHESTPLATE, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
@@ -99,7 +99,7 @@ kits:
     name: Forge
     tier: epic
     price: 250000
-    gradient: ["#e8642a", "#ffb380"]
+    gradient: ["#ffb196", "#ffdacb"]
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 5, respiration: 3, aqua_affinity: 1, unbreaking: 5 } }
       - { item: DIAMOND_CHESTPLATE, enchants: { protection: 5, blast_protection: 6, unbreaking: 5 } }
@@ -115,7 +115,7 @@ kits:
     name: Warlord
     tier: legendary
     price: 750000
-    gradient: ["#b3261e", "#ff7a6e"]
+    gradient: ["#f59e99", "#ffd3cf"]
     pieces:
       - { item: NETHERITE_HELMET, enchants: { protection: 7, unbreaking: 6 } }
       - { item: NETHERITE_CHESTPLATE, enchants: { protection: 7, unbreaking: 6 } }
@@ -129,7 +129,7 @@ kits:
     name: Dragon
     tier: legendary
     price: 700000
-    gradient: ["#7a3fd1", "#c9a3ff"]
+    gradient: ["#c6abf2", "#e8dcff"]
     pieces:
       - { item: NETHERITE_HELMET, enchants: { protection: 6, projectile_protection: 6, unbreaking: 6 } }
       - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, projectile_protection: 6, unbreaking: 6 } }
@@ -144,7 +144,7 @@ kits:
     name: Titan
     tier: legendary
     price: 800000
-    gradient: ["#f5b800", "#fff4cc"]
+    gradient: ["#f6d982", "#fff4cf"]
     pieces:
       - { item: NETHERITE_HELMET, enchants: { protection: 6, respiration: 3, aqua_affinity: 1, unbreaking: 6 } }
       - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, blast_protection: 7, unbreaking: 6 } }
