@@ -2,6 +2,8 @@
 # Per-action XP is tuned so active play earns ~150-250 XP/min in every skill. At that pace
 # level 10 takes ~15 min, level 25 ~2 h, level 50 ~12 h and level 100 (~800,000 XP) ~60 h per skill.
 # Every "max-..." bonus is the value at bonus-max-level; it grows evenly from 0 at level 0.
+# Chance bonuses (extra drops, doubles, rolls, saved arrows, tree feller) build up instead of being rolled:
+# each action adds the bonus to a meter and every full 1 pays out, so 0.25 lands exactly every 4th time.
 # Bonuses grow until this level, then stay at their max; levels keep going for bragging rights.
 bonus-max-level: 100
 # Reaching one of these levels in any skill is announced in chat.
@@ -34,7 +36,7 @@ brawler:
   max-bonus-damage: 6          # extra fist damage (half-hearts)
 
 mining:
-  max-extra-drop-chance: 0.6   # two rolls per drop at this chance ≈ Fortune III at max level
+  max-extra-drops: 1.2         # extra ore drops per ore at max level ≈ Fortune III; level 10 adds 0.12 per ore, so 1 extra every ~8 ores
   bonus-blocks: ["*_ORE"]      # only these get extra drops (and never with Silk Touch)
   xp:
     STONE: 1

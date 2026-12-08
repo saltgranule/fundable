@@ -36,7 +36,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 /** Where every skill earns XP and applies its bonus. All numbers come from skills.yml. */
 public final class SkillListeners implements Listener {
@@ -129,22 +128,16 @@ public final class SkillListeners implements Listener {
     public void onDrops(BlockDropItemEvent event) {
         Pending p = pending.remove(event.getBlock().getLocation());
         if (p == null) return;
-        var rnd = ThreadLocalRandom.current();
         List<Item> items = event.getItems();
         switch (p.skill()) {
             case MINING -> {
-                // Two rolls: at max level this averages close to Fortune III.
-                double chance = skills.scaled(p.player(), Skill.MINING, "max-extra-drop-chance");
-                for (Item item : items) {
-                    int extra = (rnd.nextDouble() < chance ? 1 : 0) + (rnd.nextDouble() < chance ? 1 : 0);
-                    grow(item, extra);
-                }
+                for (Item item : items) grow(item, skills.buildUp(p.player(), Skill.MINING, "max-extra-drops"));
             }
             case WOODCUTTING -> {
-                if (rnd.nextDouble() < skills.scaled(p.player(), Skill.WOODCUTTING, "max-double-chance")) items.forEach(i -> grow(i, i.getItemStack().getAmount()));
+                if (skills.buildUp(p.player(), Skill.WOODCUTTING, "max-double-chance") > 0) items.forEach(i -> grow(i, i.getItemStack().getAmount()));
             }
             case FARMING -> {
-                if (rnd.nextDouble() < skills.scaled(p.player(), Skill.FARMING, "max-double-chance")) items.forEach(i -> grow(i, i.getItemStack().getAmount()));
+                if (skills.buildUp(p.player(), Skill.FARMING, "max-double-chance") > 0) items.forEach(i -> grow(i, i.getItemStack().getAmount()));
                 if (p.replant() != null) takeOneSeed(items, SEEDS.get(p.replant()));
             }
             default -> { }
@@ -153,7 +146,7 @@ public final class SkillListeners implements Listener {
 
     private void maybeFellTree(Player player, Block start) {
         if (skills.level(player, Skill.WOODCUTTING) < skills.setting(Skill.WOODCUTTING, "tree-feller-level")) return;
-        if (ThreadLocalRandom.current().nextDouble() >= skills.scaled(player, Skill.WOODCUTTING, "max-tree-feller-chance")) return;
+        if (skills.buildUp(player, Skill.WOODCUTTING, "max-tree-feller-chance") == 0) return;
         int limit = (int) skills.setting(Skill.WOODCUTTING, "tree-feller-max-logs");
         ItemStack tool = player.getInventory().getItemInMainHand();
         Set<Block> seen = new HashSet<>(List.of(start));
@@ -175,10 +168,9 @@ public final class SkillListeners implements Listener {
     private void rollRareFind(Player player, Block block) {
         double scale = skills.progress(player, Skill.EXCAVATION);
         for (var find : rareFinds.entrySet()) {
-            if (ThreadLocalRandom.current().nextDouble() < find.getValue() * scale) {
+            if (skills.buildUp(player, "excavation.find." + find.getKey(), find.getValue() * scale) > 0) { // each find has its own meter
                 block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), ItemStack.of(find.getKey()));
                 player.sendRichMessage("<color:#ffa95e>Excavation: you dug up something rare!");
-                return;
             }
         }
     }
@@ -208,7 +200,7 @@ public final class SkillListeners implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFall(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Player player) || event.getCause() != EntityDamageEvent.DamageCause.FALL) return;
-        if (ThreadLocalRandom.current().nextDouble() < skills.scaled(player, Skill.ACROBATICS, "max-roll-chance")) {
+        if (skills.buildUp(player, Skill.ACROBATICS, "max-roll-chance") > 0) {
             event.setCancelled(true);
             player.sendActionBar(net.kyori.adventure.text.Component.text("You rolled! No fall damage.", net.kyori.adventure.text.format.TextColor.color(0xFFA95E)));
             return;
@@ -280,7 +272,7 @@ public final class SkillListeners implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onShoot(EntityShootBowEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
-        if (ThreadLocalRandom.current().nextDouble() < skills.scaled(player, Skill.ARCHERY, "max-save-arrow-chance")) {
+        if (skills.buildUp(player, Skill.ARCHERY, "max-save-arrow-chance") > 0) {
             event.setConsumeItem(false);
             // The arrow wasn't paid for, so it can't be picked up (otherwise it would duplicate arrows).
             if (event.getProjectile() instanceof AbstractArrow arrow) arrow.setPickupStatus(AbstractArrow.PickupStatus.CREATIVE_ONLY);
@@ -302,7 +294,7 @@ public final class SkillListeners implements Listener {
                 Material caught = event.getCaught() instanceof Item item ? item.getItemStack().getType() : null;
                 double xp = caught == null ? 0 : skills.config().getDouble("fishing.xp." + caught.name(), skills.setting(Skill.FISHING, "xp-per-catch"));
                 skills.give(player, Skill.FISHING, xp);
-                if (event.getCaught() instanceof Item item && ThreadLocalRandom.current().nextDouble() < skills.scaled(player, Skill.FISHING, "max-double-chance")) {
+                if (event.getCaught() instanceof Item item && skills.buildUp(player, Skill.FISHING, "max-double-chance") > 0) {
                     grow(item, 1);
                 }
             }

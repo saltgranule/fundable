@@ -335,16 +335,18 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 
 | Skill | How to train | Bonus (at level 100) |
 |---|---|---|
-| Acrobatics | Take fall damage | Up to 50% less fall damage, 10% chance to take none |
+| Acrobatics | Take fall damage | Up to 50% less fall damage, and up to 1 fall in 10 taken with no damage |
 | Brawler | Punch mobs and players | Up to +3 hearts of fist damage |
-| Mining | Mine stone and ores | Extra ore drops (about Fortune III), not with Silk Touch |
-| Woodcutting | Chop logs | Double logs; from level 50, a chance to fell the whole tree |
+| Mining | Mine stone and ores | Extra ore drops that build up with level (about Fortune III at max), not with Silk Touch |
+| Woodcutting | Chop logs | Double logs; from level 50, every so often the whole tree falls |
 | Farming | Harvest fully grown crops | Double harvests; from level 50, crops replant themselves |
 | Combat | Kill mobs with weapons | Up to +30% weapon damage |
-| Archery | Hit with arrows | Up to +30% arrow damage, 30% chance to keep the arrow |
-| Fishing | Catch things (treasure is worth more) | Fish bite up to 50% faster, chance of double catches |
+| Archery | Hit with arrows | Up to +30% arrow damage, and up to 3 shots in 10 don't use the arrow |
+| Fishing | Catch things (treasure is worth more) | Fish bite up to 50% faster, and some catches come in doubled |
 | Excavation | Dig dirt, sand and gravel | Rare finds: diamonds, emeralds, nuggets, name tags |
 | Endurance | Take damage and survive | +1 max heart every 25 levels (up to +4) |
+
+**No luck involved.** Skill bonuses build up steadily instead of being rolled for. At level 10 Mining, every ore mined adds 0.12 of an extra drop, so you get one extra ore every 8 or 9 ores, every time. Higher levels fill the meter faster. The same goes for double logs and crops, double catches, saved arrows, rolls, tree feller and rare finds.
 
 - A boss bar shows your XP as you earn it.
 - Hitting levels 10, 25, 50, 75, 100, 150 and 200 is announced in chat.

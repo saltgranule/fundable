@@ -15,6 +15,21 @@ class SkillsTest {
     @TempDir Path dir;
 
     @Test
+    void bonusesBuildUpInsteadOfRolling() {
+        var meter = new java.util.HashMap<String, Double>();
+        int paid = 0;
+        for (int i = 1; i <= 100; i++) {
+            int now = SkillCurve.payout(meter, "mining", 0.12);
+            if (i < 9) assertEquals(0, now, "level 10 (0.12 per ore) pays nothing for the first 8 ores");
+            paid += now;
+        }
+        assertEquals(12, paid, "and exactly 12 extra drops per 100 ores, with no luck involved");
+        assertEquals(2, SkillCurve.payout(meter, "mining", 2.0), "a bonus over 1 pays more than one at once");
+        assertEquals(0, SkillCurve.payout(meter, "none", 0), "no bonus, no meter");
+        assertFalse(meter.containsKey("none"));
+    }
+
+    @Test
     void curveLevels() {
         var curve = new SkillCurve(20, 1.5, 100);
         assertEquals(0, curve.level(0));

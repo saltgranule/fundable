@@ -74,6 +74,22 @@ public final class SkillService implements Listener {
         return cfg.getDouble(skill.key() + "." + setting) * progress(player, skill);
     }
 
+    private final Map<UUID, Map<String, Double>> meters = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * A bonus that builds up instead of being rolled for: each call adds the setting's level-scaled value to the
+     * player's meter, and every whole 1 pays out. At 0.25 the bonus lands exactly every 4th time, never by luck.
+     * Returns how many whole bonuses paid out (usually 0 or 1). Meters live in memory; a restart only loses part of one.
+     */
+    public int buildUp(Player player, Skill skill, String setting) {
+        return buildUp(player, skill.key() + "." + setting, scaled(player, skill, setting));
+    }
+
+    /** {@link #buildUp(Player, Skill, String)} with the amount to add given directly. */
+    public int buildUp(Player player, String key, double add) {
+        return SkillCurve.payout(meters.computeIfAbsent(player.getUniqueId(), id -> new java.util.concurrent.ConcurrentHashMap<>()), key, add);
+    }
+
     public double setting(Skill skill, String setting) {
         return cfg.getDouble(skill.key() + "." + setting);
     }

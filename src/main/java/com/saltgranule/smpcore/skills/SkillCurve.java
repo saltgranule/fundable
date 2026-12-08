@@ -54,4 +54,13 @@ public final class SkillCurve {
     public double progress(int level) {
         return Math.min(1.0, (double) level / bonusLevel);
     }
+
+    /** Adds {@code add} to the meter at {@code key} and takes out every whole 1: the number of bonuses that pay out now. */
+    static int payout(java.util.Map<String, Double> meter, String key, double add) {
+        if (add <= 0) return 0;
+        double total = meter.merge(key, add, Double::sum);
+        int whole = (int) total;
+        if (whole > 0) meter.put(key, total - whole);
+        return whole;
+    }
 }

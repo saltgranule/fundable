@@ -47,9 +47,9 @@ public final class SkillsCommand implements TabExecutor {
 
     private String bonus(Player p, Skill s) {
         return switch (s) {
-            case ACROBATICS -> pct(skills.scaled(p, s, "max-reduction")) + " less fall damage, " + pct(skills.scaled(p, s, "max-roll-chance")) + " roll chance";
+            case ACROBATICS -> pct(skills.scaled(p, s, "max-reduction")) + " less fall damage, " + pct(skills.scaled(p, s, "max-roll-chance")) + " of falls rolled";
             case BRAWLER -> String.format(Locale.US, "+%.1f fist damage", skills.scaled(p, s, "max-bonus-damage"));
-            case MINING -> pct(skills.scaled(p, s, "max-extra-drop-chance")) + " chance per roll of extra ore";
+            case MINING -> String.format(Locale.US, "+%.2f ore per ore mined", skills.scaled(p, s, "max-extra-drops"));
             case WOODCUTTING -> pct(skills.scaled(p, s, "max-double-chance")) + " double logs"
                     + (skills.level(p, s) >= skills.setting(s, "tree-feller-level") ? ", " + pct(skills.scaled(p, s, "max-tree-feller-chance")) + " tree feller" : "");
             case FARMING -> pct(skills.scaled(p, s, "max-double-chance")) + " double crops"
@@ -57,7 +57,7 @@ public final class SkillsCommand implements TabExecutor {
             case COMBAT -> "+" + pct(skills.scaled(p, s, "max-bonus-damage")) + " weapon damage";
             case ARCHERY -> "+" + pct(skills.scaled(p, s, "max-bonus-damage")) + " arrow damage, " + pct(skills.scaled(p, s, "max-save-arrow-chance")) + " arrows saved";
             case FISHING -> pct(skills.scaled(p, s, "max-faster-bite")) + " faster bites, " + pct(skills.scaled(p, s, "max-double-chance")) + " double catches";
-            case EXCAVATION -> pct(skills.progress(p, s)) + " of max rare-find chance";
+            case EXCAVATION -> pct(skills.progress(p, s)) + " of the max rare-find rate";
             case ENDURANCE -> "+" + skills.level(p, s) / Math.max(1, (int) skills.setting(s, "levels-per-heart")) + " max hearts";
         };
     }
