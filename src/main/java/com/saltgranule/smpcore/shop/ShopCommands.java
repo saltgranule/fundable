@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
-/** /shop [category] and /sell [hand|all]. */
+/** /shop [category or search] and /sell [hand|all]. */
 public final class ShopCommands implements TabExecutor {
 
     private final ShopGui shop;
@@ -26,7 +26,7 @@ public final class ShopCommands implements TabExecutor {
         }
         if (command.getName().equals("shop")) {
             if (args.length == 0) shop.openMain(player);
-            else shop.open(player, args[0]);
+            else shop.open(player, String.join(" ", args));
             return true;
         }
         var inv = player.getInventory();

@@ -193,7 +193,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var deals = new WeeklyDeals(dealGroups, cfg.getConfigurationSection("shop.weekly-deals"));
         deals.start(this);
         var sell = new SellService(catalog, economy, market, deals, farmable);
-        var shopGui = new ShopGui(catalog, sell, economy, deals, cfg.getLong("shop.market.stats-hours"));
+        var shopGui = new ShopGui(this, catalog, sell, economy, deals, cfg.getLong("shop.market.stats-hours"));
+        getServer().getPluginManager().registerEvents(shopGui, this);
         var shopCommands = new ShopCommands(shopGui, sell);
         for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);
 

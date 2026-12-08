@@ -22,8 +22,8 @@ commands:
     usage: /eco <give|take|set> <player> <amount> | /eco stats [day|week|month|all]
     permission: smpcore.admin
   shop:
-    description: Buy items.
-    usage: /shop
+    description: Buy items, or search for one.
+    usage: /shop [category|search words]
   sell:
     description: Sell items (GUI, held item, or whole inventory).
     usage: /sell [hand|all]

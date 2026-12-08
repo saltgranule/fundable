@@ -26,7 +26,7 @@ You start with **$500**.
 | `/balance [player]` (`/bal`, `/money`) | Your balance, or someone else's |
 | `/pay <player> <amount>` | Send money |
 | `/baltop [page]`, `/lb` | Richest players |
-| `/shop [category]` | Buy items and spawners; `/shop 3` or `/shop <name>` jumps to a category |
+| `/shop [category or search]` | Buy items and spawners; `/shop 3` or `/shop <name>` jumps to a category, anything else searches (`/shop oak log`) |
 | `/sell` | Sell menu (has a **Sell all** button) |
 | `/sell hand` | Sell the stack in your hand |
 | `/sell all` | Sell everything sellable in your inventory (never armour or offhand) |
@@ -116,8 +116,9 @@ Sell prices are shared by the whole server and move.
 - **Weekly deals:** every week (Monday at midnight, server time), **6 farmable items** get a **+25% to +60%** sell bonus on top of the market price: 2 mob drops, 2 crops, 1 mined item and 1 log, so there's always a deal for how you play. The whole server is told when new deals start.
 - Every item shows one sell price and one change against normal, like **+12%** or **-31%**, with the weekly deal and the market already included.
 
-At the top of `/shop`:
+Along the bottom of `/shop`:
 
+- **Search:** click it and type in chat, or use `/shop <words>`. It finds every item whose name has all your words.
 - **Most sold:** the top 10 items by money paid out over the last 48 hours, with what a stack sells for now.
 - **Market:** what's worth selling right now, in three parts:
   - **This week's deals**, with how long they last.
