@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * The only place balances change. Balances live in memory (fast, main-thread safe);
@@ -21,11 +22,15 @@ public final class EconomyService {
 
     public record Account(UUID id, String name, long balance) { }
 
+    /** One audit-log row, with player names filled in (null when there's no player on that side). */
+    public record Transaction(long time, String type, String from, String to, long amount, String note) { }
+
     // shortcut: every account is kept in memory; fine for thousands of players, move to paged DB queries past ~100k.
     private final Map<UUID, Account> accounts = new HashMap<>();
     private final Map<String, UUID> idsByName = new HashMap<>();
     private final Database db;
     private final long startingBalance;
+    private volatile Consumer<Transaction> listener = t -> { };
 
     public EconomyService(Database db, long startingBalance) throws SQLException {
         this.db = db;
@@ -51,6 +56,11 @@ public final class EconomyService {
                 }
             }
         });
+    }
+
+    /** Also hands every audit row to {@code listener}, on whichever thread made the change. */
+    public void listen(Consumer<Transaction> listener) {
+        this.listener = listener;
     }
 
     /** Called on join: creates the account with the starting balance, or updates the stored name. */
@@ -159,6 +169,12 @@ public final class EconomyService {
                 ps.executeUpdate();
             }
         });
+        if (type != null) listener.accept(new Transaction(time, type, name(from), name(to), amount, note));
+    }
+
+    private String name(UUID id) {
+        Account a = id == null ? null : accounts.get(id);
+        return a == null ? null : a.name();
     }
 
     private static void upsert(Connection conn, Account a) throws SQLException {

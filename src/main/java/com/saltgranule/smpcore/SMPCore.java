@@ -93,6 +93,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private DailyStore daily;
     private KitStore kits;
     private KitCatalog kitCatalog;
+    private com.saltgranule.smpcore.discord.DiscordLink discord;
     private YamlConfiguration claimConfig;
     private WarpStore warps;
     private TagStore tagStore;
@@ -277,6 +278,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new ClaimEntities(claimGuard, claims), this);
         getServer().getPluginManager().registerEvents(new ClaimEdges(claimGuard, claims), this);
         getCommand("rtp").setExecutor(worldTeleports);
+        discord = com.saltgranule.smpcore.discord.DiscordLink.start(this, economy);
 
         for (Player p : getServer().getOnlinePlayers()) { // covers /reload
             economy.join(p.getUniqueId(), p.getName());
@@ -298,6 +300,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         if (coinflips != null) coinflips.refundAll();
         if (skills != null) skills.flush();
         if (quests != null) quests.flush();
+        if (discord != null) discord.stop();
         if (db != null) db.close(); // flushes every queued write
     }
 

@@ -363,6 +363,14 @@ Tags change how your name shows in **chat, the tab list and the scoreboard**, fo
 
 ---
 
+## Discord
+
+The server is linked to Discord. Joins, leaves and in-game chat show up in the main channel, and every money
+transfer (sales, purchases, payments, kits) is posted to the economy log channel, so the economy is out in the open.
+Chat on Discord doesn't come back into the game.
+
+---
+
 ## Rules of the economy
 
 - Money and items always move all-or-nothing: a trade, sale or purchase either fully happens or doesn't happen at all.

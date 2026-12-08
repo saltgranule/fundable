@@ -250,3 +250,14 @@ coinflip:
   # Unmatched flips are refunded after this many minutes (and on shutdown).
   expire-minutes: 10
   max-open-per-player: 3
+
+discord:
+  # The link posts as a Discord bot. Make one at https://discord.com/developers/applications (Bot > Reset Token),
+  # invite it to your server with the Send Messages permission, and paste its token here. Keep the token secret.
+  # Leave it empty to turn the link off.
+  token: ""
+  # Channel IDs: turn on Developer Mode in Discord (Settings > Advanced), then right-click a channel > Copy Channel ID.
+  # Joins, leaves and chat go here.
+  main-channel: ""
+  # Every money transfer (the audit log) goes here.
+  econ-channel: ""
