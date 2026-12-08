@@ -8,7 +8,6 @@ import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.gui.Icons;
 import com.saltgranule.smpcore.gui.Menu;
 import com.saltgranule.smpcore.skills.PlacedBlocks;
-import com.saltgranule.smpcore.spawners.MobStacks;
 import com.saltgranule.smpcore.spawners.SpawnerItems;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -190,9 +189,7 @@ public final class QuestService implements CommandExecutor, Listener {
         Player killer = event.getEntity().getKiller();
         if (killer == null) return;
         Quest q = active(killer);
-        // mobs from bought (player-placed) spawners would turn a kill quest into waiting next to a farm; dungeon and fortress spawners still count
-        if (q != null && q.type().equals("kill") && q.mobs().contains(event.getEntityType())
-                && MobStacks.count(plugin, event.getEntity()) == 0) progress(killer, q, 1);
+        if (q != null && q.type().equals("kill") && q.mobs().contains(event.getEntityType())) progress(killer, q, 1);
     }
 
     /** HIGHEST, not MONITOR: skills forget placed blocks at MONITOR. */

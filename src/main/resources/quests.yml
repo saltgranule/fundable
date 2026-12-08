@@ -7,7 +7,7 @@ reset-hours: 24
 # Balance: quests are sized for one sitting (easy ~15-20 min, medium ~30-40 min, hard ~60-75 min of
 # focused play), since unfinished progress is lost at the reset. Normal gathering sells for roughly $500-1,500/h, and quests pay
 # about 2x that for the time spent: a bonus on top of gathering, not a replacement for it.
-# Mobs from bought (player-placed) spawners don't count toward kill quests; dungeon and fortress spawners do.
+# Mobs from spawners count toward kill quests (one per kill, even from a stack).
 
 # Per difficulty: how many quests are offered each week, and the reward for finishing one.
 # money is in dollars; items are MATERIAL: amount; spawners gives one random spawner from the list.

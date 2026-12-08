@@ -235,7 +235,7 @@ Every day at midnight (server time) a new set of quests goes up in `/quests`, th
 | Medium (~30-40 min) | $1,500 + 2 diamonds |
 | Hard (~1 hour) | $4,000 + 4 diamonds + a random spawner (zombie, skeleton, spider, creeper or blaze), announced to the server |
 
-Only fair progress counts: blocks you placed yourself don't count as broken, only fully grown crops count as harvested, and mobs from bought spawners don't count (dungeon and fortress spawners do).
+Only fair progress counts: blocks you placed yourself don't count as broken, only fully grown crops count as harvested, and kill quests count every kill you make, spawner mobs included.
 
 ---
 
