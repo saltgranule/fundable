@@ -241,7 +241,7 @@ Click a gray chunk to claim it, or one of your green chunks to unclaim it.
 - **Buy more chunks** from the map. The first extra chunk is **$2,000**, and each one after costs 5% more (25 chunks in total cost about $66K, 50 about $320K).
 - You can't claim near spawn, or right next to someone else's claim.
 - Walking into a claim shows whose it is above your hotbar.
-- Claim edges near you show as a wall of particles: **green** for your own claims, **orange** for anyone else's. **Show borders** (or `/claim show`) outlines every claim within 4 chunks for 10 seconds.
+- **Show borders** (or `/claim show`) outlines every claim within 4 chunks of you until you turn it off again: **green** for yours, **orange** where you're a member, **red** for anyone else's.
 
 **Your claims** lists your claims. Click one for its settings: permissions, toggles, members, **Colour** and **Rename**
 (click it and type the new name in chat, or use `/claim rename <name>` while standing in the claim).

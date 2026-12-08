@@ -280,7 +280,7 @@ For each action, the player's role in that claim needs the matching permission:
   - projectiles from outside hitting protected mobs and blocks
 
 ### Feedback
-- Claim edges within 8 blocks of a player show as a 3-high particle wall, green for the player's own claims and orange for anyone else's (only that player sees them; `claims.yml` `borders`).
+- `/claim show` toggles particle outlines of nearby claims (green yours, orange member, red others) until run again or the player leaves.
 - Owners can colour a claim with one of the 16 dyes (pastel versions, so they read on the dark sidebar). `<claim>` on the scoreboard and tab list uses that colour.
 - Action bar on crossing a border: "Entering <claim name> (<owner>)" or "Entering the wild".
 - `/claim show` draws particle borders around nearby claim edges for 10 seconds, rendered only for that player.

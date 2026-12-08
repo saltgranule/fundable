@@ -11,45 +11,31 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
-/**
- * Action bar when crossing into or out of a claim, particle walls along claim edges near each player
- * (green for your own claims, orange for anyone else's), and /claim show outlines.
- */
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Action bar when crossing into or out of a claim, and the /claim show particle outlines (toggled on and off). */
 public final class ClaimBorders implements Listener {
 
     private static final int RADIUS = 4; // chunks around the player outlined by /claim show
-    private static final Particle.DustOptions YOURS = new Particle.DustOptions(Color.fromRGB(0x6fdc8c), 1.5f);
-    private static final Particle.DustOptions OTHERS = new Particle.DustOptions(Color.fromRGB(0xffa95e), 1.5f);
 
     private final Plugin plugin;
     private final ClaimStore store;
-    private final boolean walls;
-    private final double distance;
-    private final long interval;
+    private final Map<UUID, BukkitTask> showing = new HashMap<>();
 
-    public ClaimBorders(Plugin plugin, ClaimStore store, ConfigurationSection borders) {
+    public ClaimBorders(Plugin plugin, ClaimStore store) {
         this.plugin = plugin;
         this.store = store;
-        this.walls = borders == null || borders.getBoolean("enabled", true);
-        this.distance = borders == null ? 8 : borders.getDouble("distance", 8);
-        this.interval = borders == null ? 10 : Math.max(1, borders.getLong("interval-ticks", 10));
-    }
-
-    /** Starts the edge walls; each player sees only the edges within distance of them. */
-    public void start() {
-        if (!walls) return;
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            for (Player player : Bukkit.getOnlinePlayers()) walls(player);
-        }, interval, interval);
     }
 
     private static Pos pos(Location loc) {
@@ -86,18 +72,26 @@ public final class ClaimBorders implements Listener {
         return Placeholder.component("claim", Component.text(text, claim == null || claim.color < 0 ? null : TextColor.color(claim.color)));
     }
 
-    /** Outlines nearby claim edges for 10 seconds, visible only to this player. */
+    /** Turns nearby claim outlines on or off for this player; they follow the player until turned off. */
     public void show(Player player) {
-        player.sendRichMessage("<color:#ececec>Showing claim borders for 10 seconds.");
-        var runs = new int[]{0};
-        var task = new BukkitTask[1];
-        task[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (!player.isOnline() || runs[0]++ >= 10) {
-                task[0].cancel();
-                return;
-            }
-            draw(player);
-        }, 0, 20);
+        BukkitTask task = showing.remove(player.getUniqueId());
+        if (task != null) {
+            task.cancel();
+            player.sendRichMessage("<color:#ececec>Claim borders <color:#ff6e6e>off</color>.");
+            return;
+        }
+        showing.put(player.getUniqueId(), Bukkit.getScheduler().runTaskTimer(plugin, () -> draw(player), 0, 20));
+        player.sendRichMessage("<color:#ececec>Claim borders <color:#6fdc8c>on</color>. <color:#b5b5b5>Green: yours, orange: you're a member, red: someone else's. /claim show again to hide.");
+    }
+
+    public boolean showing(Player player) {
+        return showing.containsKey(player.getUniqueId());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        BukkitTask task = showing.remove(event.getPlayer().getUniqueId());
+        if (task != null) task.cancel();
     }
 
     private void draw(Player player) {
@@ -109,38 +103,17 @@ public final class ClaimBorders implements Listener {
                 Pos p = new Pos(center.world(), center.x() + dx, center.z() + dz);
                 Claim claim = store.at(p);
                 if (claim == null) continue;
-                var dust = claim.owner.equals(player.getUniqueId()) ? YOURS : OTHERS;
+                var dust = new Particle.DustOptions(switch (store.role(claim, player.getUniqueId())) {
+                    case OWNER -> Color.fromRGB(0x6fdc8c);
+                    case MEMBER -> Color.fromRGB(0xffa95e);
+                    case VISITOR -> Color.fromRGB(0xff6e6e);
+                }, 1.5f);
                 int x0 = p.x() * 16, z0 = p.z() * 16;
                 // Only edges where this claim ends, so a big claim shows its outline, not a grid.
                 if (store.at(new Pos(p.world(), p.x(), p.z() - 1)) != claim) line(player, dust, x0, z0, 1, 0, y);
                 if (store.at(new Pos(p.world(), p.x(), p.z() + 1)) != claim) line(player, dust, x0, z0 + 16, 1, 0, y);
                 if (store.at(new Pos(p.world(), p.x() - 1, p.z())) != claim) line(player, dust, x0, z0, 0, 1, y);
                 if (store.at(new Pos(p.world(), p.x() + 1, p.z())) != claim) line(player, dust, x0 + 16, z0, 0, 1, y);
-            }
-        }
-    }
-
-    /** A wall 3 blocks high along every claim edge within distance of the player, in the 3x3 chunks around them. */
-    private void walls(Player player) {
-        Location loc = player.getLocation();
-        Pos center = pos(loc);
-        double px = loc.getX(), pz = loc.getZ(), max = distance * distance;
-        int y = loc.getBlockY();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                Pos p = center.offset(dx, dz);
-                Claim claim = store.at(p);
-                if (claim == null) continue;
-                var dust = claim.owner.equals(player.getUniqueId()) ? YOURS : OTHERS;
-                int x0 = p.x() * 16, z0 = p.z() * 16;
-                for (int[] edge : new int[][]{{0, -1, x0, z0, 1, 0}, {0, 1, x0, z0 + 16, 1, 0}, {-1, 0, x0, z0, 0, 1}, {1, 0, x0 + 16, z0, 0, 1}}) {
-                    if (store.at(p.offset(edge[0], edge[1])) == claim) continue;
-                    for (int i = 0; i <= 16; i++) {
-                        double x = edge[2] + i * edge[4], z = edge[3] + i * edge[5];
-                        if ((x - px) * (x - px) + (z - pz) * (z - pz) > max) continue;
-                        for (int h = 0; h < 3; h++) player.spawnParticle(Particle.DUST, x, y + h + 0.5, z, 1, dust);
-                    }
-                }
             }
         }
     }

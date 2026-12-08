@@ -176,8 +176,10 @@ public final class ClaimMenus implements Listener {
             }
             map(p);
         });
+        boolean on = borders.showing(player);
         menu.button(50, Icons.named(Material.GLOWSTONE_DUST, "<color:#ffcf9e>Show borders",
-                "<color:#ececec>Outlines nearby claims with particles", "<color:#ececec>for 10 seconds.", "", "<color:#ffcf9e>Click to show"), p -> {
+                "<color:#ececec>Outlines nearby claims with particles", "<color:#ececec>until you turn it off.",
+                "<color:#ececec>Now: " + (on ? "<color:#6fdc8c>On" : "<color:#ff6e6e>Off"), "", "<color:#ffcf9e>Click to turn " + (on ? "off" : "on")), p -> {
             p.closeInventory();
             borders.show(p);
         });

@@ -16,14 +16,6 @@ expire-days: 30
 # No claiming within this many chunks of the overworld spawn.
 spawn-radius-chunks: 8
 
-# Particle walls along claim edges near each player: green for your own claims, orange for anyone else's.
-borders:
-  enabled: true
-  # Edges within this many blocks of a player are drawn (only that player sees them).
-  distance: 8
-  # How often they're redrawn (20 ticks = 1 second).
-  interval-ticks: 10
-
 # What each role can do in a new claim. Owners can always do everything.
 # Permissions: BREAK, PLACE, CONTAINERS, DOORS, REDSTONE (buttons, levers, pressure plates), STATIONS (crafting tables,
 # anvils, enchanting tables...), ANIMALS, SPAWNER_MOBS, HOMES.

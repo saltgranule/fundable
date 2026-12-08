@@ -207,8 +207,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
 
         var tags = new TagService(this, tagStore, loadWithDefaults("tags.yml"));
         getCommand("tag").setExecutor(tags);
-        var claimBorders = new ClaimBorders(this, claims, claimConfig.getConfigurationSection("borders"));
-        claimBorders.start();
+        var claimBorders = new ClaimBorders(this, claims);
         var scoreboard = new ScoreboardService(this, economy, tags::name, p -> TagResolver.resolver(quests.placeholders(p), claimBorders.placeholder(p)));
         var lbCommands = new LeaderboardCommands(economy, scoreboard);
         for (String name : List.of("leaderboard", "scoreboard")) getCommand(name).setExecutor(lbCommands);
