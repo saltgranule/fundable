@@ -334,6 +334,7 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 - **Picking up:** you need a **Silk Touch** pickaxe. Breaking takes the whole stack; **sneak-break** takes one.
 - Natural dungeon spawners can be picked up with Silk Touch too, but don't stack.
 - **Mob stacking:** mobs from placed spawners merge into one mob (up to 200 within 8 blocks). Stacked mobs don't walk or attack, but water and gravity still move them into your kill chamber. A stack is tougher than one mob but not as tough as all of them (x4 has 2x health, x100 has 10x). Killing it kills the whole stack, with all their drops.
+- **Spawner mobs only drop what `/sell` buys:** bones and arrows from skeletons, but no bows, armour or other gear.
 
 ---
 

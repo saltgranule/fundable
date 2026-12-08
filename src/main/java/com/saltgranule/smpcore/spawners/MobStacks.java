@@ -20,10 +20,12 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Mobs from stacked spawners merge into one mob carrying a count, so a x64 spawner doesn't flood the
  * area with entities. They stand still (no AI), have count^health-exponent times the health, and killing one kills the whole stack: drops and XP × count.
+ * Every spawner mob, stacked or not, drops only items /sell buys (bones and arrows, not a skeleton's bow).
  */
 public final class MobStacks implements Listener {
 
@@ -34,9 +36,11 @@ public final class MobStacks implements Listener {
     private final double radius;
     private final int maxStack;
     private final double healthExponent;
+    private final Predicate<ItemStack> sellable;
 
-    public MobStacks(Plugin plugin, SpawnerStacks spawners, YamlConfiguration cfg) {
+    public MobStacks(Plugin plugin, SpawnerStacks spawners, YamlConfiguration cfg, Predicate<ItemStack> sellable) {
         this.spawners = spawners;
+        this.sellable = sellable;
         this.countKey = new NamespacedKey(plugin, "mob_stack");
         this.healthKey = new NamespacedKey(plugin, "mob_stack_single_health");
         this.enabled = cfg.getBoolean("mob-stacking.enabled", true);
@@ -64,6 +68,8 @@ public final class MobStacks implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onDeath(EntityDeathEvent event) {
+        // gear is out even when undamaged (a plain bow is sellable), so farms give materials, not equipment
+        if (event.getEntity().fromMobSpawner()) event.getDrops().removeIf(d -> !sellable.test(d) || d.getType().getMaxDurability() > 0);
         int count = count(event.getEntity());
         if (count <= 1) return;
         List<ItemStack> drops = new ArrayList<>();

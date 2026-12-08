@@ -243,7 +243,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var spawnerShop = new SpawnerShop(spawnerItems, economy, spawnerConfig, shopGui::openMain, getLogger());
         shopGui.setSpawnerMenu(spawnerShop::open);
         getServer().getPluginManager().registerEvents(spawnerStacks, this);
-        getServer().getPluginManager().registerEvents(new MobStacks(this, spawnerStacks, spawnerConfig), this);
+        getServer().getPluginManager().registerEvents(new MobStacks(this, spawnerStacks, spawnerConfig, sell::sellable), this);
 
         java.util.function.Predicate<Player> canSetHere = p -> p.hasPermission("smpcore.claims.bypass")
                 || claims.allowed(p.getUniqueId(), ClaimProtection.pos(p.getLocation().getBlock()), ClaimStore.Perm.HOMES);
