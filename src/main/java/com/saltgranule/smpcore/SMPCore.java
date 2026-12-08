@@ -254,8 +254,10 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(tpa, this);
         var worldTeleports = new WorldTeleports(this, b -> claims.at(ClaimProtection.pos(b)) != null);
         getCommand("spawn").setExecutor(worldTeleports);
+        var claimMenus = new ClaimMenus(this, claims, claimBorders, claimConfig.getInt("spawn-radius-chunks"));
+        getServer().getPluginManager().registerEvents(claimMenus, this);
         long claimExpiry = (long) (claimConfig.getDouble("expire-days") * 86_400_000);
-        getCommand("claim").setExecutor(new ClaimCommands(claims, new ClaimMenus(claims, claimBorders, claimConfig.getInt("spawn-radius-chunks")), claimBorders, claimExpiry));
+        getCommand("claim").setExecutor(new ClaimCommands(claims, claimMenus, claimBorders, claimExpiry));
         new ClaimExpiry(this, claims, claimExpiry).start();
         getServer().getPluginManager().registerEvents(claimBorders, this);
         var claimGuard = new ClaimProtection(claims);

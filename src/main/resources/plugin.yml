@@ -96,7 +96,7 @@ commands:
     aliases: [wild]
   claim:
     description: Claim and manage land.
-    usage: /claim [here | unclaim | add <player> | remove <player> | info | show]
+    usage: /claim [here | unclaim | add <player> | remove <player> | rename <name> | info | show]
     aliases: [claims]
   daily:
     description: Claim your daily reward.

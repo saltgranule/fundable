@@ -2,16 +2,18 @@
 
 **IP:** `mc.statcord.xyz`
 
-An economy SMP: earn money by gathering and selling, then spend it in the shop, the auction house, on spawners and name tags, or in coinflips with other players. Your skills level up as you play and give you permanent bonuses.
+An economy SMP: earn money by gathering and selling, then spend it in the shop, the auction house, on spawners and name tags, or in coinflips with other players. Your skills level up as you play and give you permanent bonuses. Claim land to protect your base, post buy orders for what you need, and keep your daily streak going.
 
 ---
 
 ## Quick start
 
-1. Mine, farm, fish or fight.
-2. `/sell` what you gathered.
-3. Check **Market** in `/shop` for this week's deals and what's rising: prices move, so selling at the right time pays more.
-4. Spend it, or grow it on `/ah`.
+1. `/daily` for free money, then `/rtp` to find a spot away from spawn.
+2. `/claim` the chunk you build in. Your first 5 chunks are free.
+3. Mine, farm, fish or fight, and pick a quest in `/quests` for a bonus.
+4. `/sell` what you gathered, or fill someone's `/orders` for a better price.
+5. Check **Market** in `/shop` for this week's deals and what's rising: prices move, so selling at the right time pays more.
+6. Spend it, or grow it on `/ah`.
 
 You start with **$500**.
 
@@ -49,6 +51,7 @@ You start with **$500**.
 | `/claim here` / `/claim unclaim` | Claim or unclaim the chunk you're standing in |
 | `/claim show` | Outline nearby claims with particles for 10 seconds |
 | `/claim add\|remove <player>` | Add or remove a member of the claim you're standing in |
+| `/claim rename <name>` | Rename the claim you're standing in |
 | `/claim info` | Who owns this chunk, and how many chunks you have left |
 | `/sethome [name]` | Save a home where you stand |
 | `/home [name]` | Teleport to a home |
@@ -180,7 +183,10 @@ Click a gray chunk to claim it, or one of your green chunks to unclaim it.
 - You can't claim near spawn, or right next to someone else's claim.
 - Walking into a claim shows whose it is above your hotbar. **Show borders** (or `/claim show`) outlines nearby claims.
 
-**Roles.** In **Your claims**, each claim has its own settings:
+**Your claims** lists your claims. Click one for its settings: permissions, toggles, members, and **Rename**
+(click it and type the new name in chat, or use `/claim rename <name>` while standing in the claim).
+
+**Roles.** Each claim has its own settings:
 
 | Role | Who | Default |
 |---|---|---|
@@ -301,5 +307,5 @@ Tags change how your name shows in **chat, the tab list and the scoreboard**, fo
 ## Rules of the economy
 
 - Money and items always move all-or-nothing: a trade, sale or purchase either fully happens or doesn't happen at all.
-- Anything you list or bet is held by the server until it's sold, cancelled, expires or is returned.
+- Anything you list, bet or order is held by the server until it's sold, filled, cancelled, expires or is returned.
 - Every money and item transfer is logged.

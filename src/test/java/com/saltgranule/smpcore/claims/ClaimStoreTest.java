@@ -143,6 +143,7 @@ class ClaimStoreTest {
         assertFalse(store.allowed(b, p(0, 0), Perm.BREAK));
 
         store.togglePerm(claim, ClaimStore.Role.VISITOR, Perm.SPAWNER_MOBS);
+        store.rename(claim, "Public Farm");
         store.toggleFlag(claim, ClaimStore.Flag.PVP);
         assertFalse(store.flag(p(0, 0), ClaimStore.Flag.EXPLOSIONS), "flags start off");
         assertTrue(store.flag(p(5, 5), ClaimStore.Flag.EXPLOSIONS), "the wild allows everything");
@@ -151,6 +152,7 @@ class ClaimStoreTest {
         store = new ClaimStore(db = open(), economy(db), settings);
         assertTrue(store.allowed(b, p(0, 0), Perm.SPAWNER_MOBS), "permission toggles survive a restart");
         assertTrue(store.flag(p(0, 0), ClaimStore.Flag.PVP));
+        assertEquals("Public Farm", store.at(p(0, 0)).name, "names survive a restart");
         store.unclaim(a, p(0, 0));
         assertFalse(store.exists(claim), "a removed claim can't be edited");
         db.close();

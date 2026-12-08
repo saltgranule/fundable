@@ -8,7 +8,13 @@ import com.saltgranule.smpcore.claims.ClaimStore.Role;
 import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.gui.Icons;
 import com.saltgranule.smpcore.gui.Menu;
+import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -19,9 +25,14 @@ import org.bukkit.inventory.meta.SkullMeta;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 /** The /claim chunk map, the claims list, claim settings and members. Every click re-checks ownership. */
-public final class ClaimMenus {
+public final class ClaimMenus implements Listener {
+
+    /** Letters, numbers, spaces and a little punctuation; no < or >, since names go straight into MiniMessage text. */
+    static final Pattern NAME = Pattern.compile("[A-Za-z0-9 _!?.'&+-]{1,20}");
 
     private static final Map<Perm, Material> PERM_ICONS = Map.of(Perm.BREAK, Material.CRACKED_STONE_BRICKS, Perm.PLACE, Material.BRICKS,
             Perm.CONTAINERS, Material.CHEST, Perm.DOORS, Material.OAK_DOOR, Perm.REDSTONE, Material.STONE_BUTTON,
@@ -36,11 +47,14 @@ public final class ClaimMenus {
             Flag.FIRE, new String[]{"Fire spread", "Fire spreads and burns blocks here."},
             Flag.MOB_GRIEFING, new String[]{"Mob griefing", "Endermen take blocks and zombies break doors."});
 
+    private final Plugin plugin;
     private final ClaimStore store;
     private final ClaimBorders borders;
     private final int spawnRadius;
+    private final Map<UUID, Claim> renaming = new ConcurrentHashMap<>(); // read on the async chat thread
 
-    public ClaimMenus(ClaimStore store, ClaimBorders borders, int spawnRadius) {
+    public ClaimMenus(Plugin plugin, ClaimStore store, ClaimBorders borders, int spawnRadius) {
+        this.plugin = plugin;
         this.store = store;
         this.borders = borders;
         this.spawnRadius = spawnRadius;
@@ -242,6 +256,13 @@ public final class ClaimMenus {
             });
         }
         menu.button(45, Icons.named(Material.ARROW, "<color:#ffcf9e>Back"), this::claims);
+        menu.button(47, Icons.named(Material.NAME_TAG, "<color:#ffcf9e>Rename",
+                "<color:#ececec>Now: <white>" + claim.name, "", "<color:#ffcf9e>Click, then type the name in chat"), p -> {
+            if (!owns(p, claim)) return;
+            p.closeInventory();
+            renaming.put(p.getUniqueId(), claim);
+            p.sendRichMessage("<color:#ececec>Type a new name for <white>" + claim.name + "</white> in chat, or <white>cancel</white>.");
+        });
         menu.button(49, Icons.named(Material.PLAYER_HEAD, "<color:#ffcf9e>Members",
                 "<color:#ececec>Members: <white>" + store.members(claim).size(), "", "<color:#ffcf9e>Click to add or remove"), p -> members(p, claim));
         menu.open(player);
@@ -260,6 +281,38 @@ public final class ClaimMenus {
             store.togglePerm(claim, role, perm);
             settings(p, claim);
         };
+    }
+
+    /** Renames a claim the player owns (or any, for admins); false if the name isn't allowed. */
+    boolean rename(Player player, Claim claim, String name) {
+        if (!owns(player, claim)) return true;
+        if (!NAME.matcher(name).matches()) {
+            player.sendRichMessage("<color:#ff6e6e>Claim names are 1-20 letters, numbers, spaces or _-!?.'&+");
+            return false;
+        }
+        String old = claim.name;
+        store.rename(claim, name);
+        player.sendRichMessage("<color:#6fdc8c>Renamed <white>" + old + "</white> to <white>" + name + "</white>.");
+        return true;
+    }
+
+    @EventHandler
+    public void onChat(AsyncChatEvent event) {
+        Player player = event.getPlayer();
+        Claim claim = renaming.remove(player.getUniqueId());
+        if (claim == null) return;
+        event.setCancelled(true);
+        String text = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (text.equalsIgnoreCase("cancel")) player.sendRichMessage("<color:#ececec>Rename cancelled.");
+            else if (rename(player, claim, text)) settings(player, claim);
+            else renaming.put(player.getUniqueId(), claim); // let them try again
+        });
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        renaming.remove(event.getPlayer().getUniqueId());
     }
 
     // ---- members ----

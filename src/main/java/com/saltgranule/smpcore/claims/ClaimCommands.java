@@ -15,7 +15,7 @@ import java.util.List;
 /** /claim opens the chunk map; the subcommands are shortcuts that act on the chunk you're standing in. */
 public final class ClaimCommands implements TabExecutor {
 
-    private static final List<String> SUBCOMMANDS = List.of("here", "unclaim", "add", "remove", "info", "show");
+    private static final List<String> SUBCOMMANDS = List.of("here", "unclaim", "add", "remove", "rename", "info", "show");
 
     private final ClaimStore store;
     private final ClaimMenus menus;
@@ -54,13 +54,19 @@ public final class ClaimCommands implements TabExecutor {
                     else menus.member(player, claim, target, sub.equals("add"));
                 }
             }
+            case "rename" -> {
+                Claim claim = store.at(here);
+                if (args.length < 2) player.sendRichMessage("<color:#ff6e6e>Usage: /claim rename <name>");
+                else if (claim == null || !claim.owner.equals(player.getUniqueId())) player.sendRichMessage("<color:#ff6e6e>Stand in one of your claims to rename it.");
+                else menus.rename(player, claim, String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)));
+            }
             case "info" -> info(player, here);
             case "show" -> borders.show(player);
             case "admin" -> {
                 if (player.hasPermission("smpcore.claims.admin")) admin(player, here, args.length > 1 ? args[1].toLowerCase() : "", args.length > 2 ? args[2] : "0");
                 else player.sendRichMessage("<color:#ff6e6e>You don't have permission.");
             }
-            default -> player.sendRichMessage("<color:#ff6e6e>Usage: /claim [here | unclaim | add <player> | remove <player> | info | show]");
+            default -> player.sendRichMessage("<color:#ff6e6e>Usage: /claim [here | unclaim | add <player> | remove <player> | rename <name> | info | show]");
         }
         return true;
     }

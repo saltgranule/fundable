@@ -43,7 +43,7 @@ public final class ClaimStore {
     public static final class Claim {
         public final int id;
         public final UUID owner;
-        public final String name;
+        public String name; // set only through rename()
         int memberPerms, visitorPerms, flags;
         final Set<UUID> members = new HashSet<>();
         final Set<Pos> chunks = new HashSet<>();
@@ -152,6 +152,17 @@ public final class ClaimStore {
 
     public synchronized boolean has(Claim claim, Role role, Perm perm) {
         return role == Role.OWNER || ((role == Role.MEMBER ? claim.memberPerms : claim.visitorPerms) & 1 << perm.ordinal()) != 0;
+    }
+
+    public synchronized void rename(Claim claim, String name) {
+        claim.name = name;
+        db.write(conn -> {
+            try (var ps = conn.prepareStatement("UPDATE claims SET name = ? WHERE id = ?")) {
+                ps.setString(1, name);
+                ps.setInt(2, claim.id);
+                ps.executeUpdate();
+            }
+        });
     }
 
     public synchronized void togglePerm(Claim claim, Role role, Perm perm) {
