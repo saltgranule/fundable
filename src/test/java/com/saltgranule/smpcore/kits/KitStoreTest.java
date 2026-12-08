@@ -95,6 +95,10 @@ class KitStoreTest {
         assertEquals(Result.NO_MONEY, store.buy(a, "r1", 3, 0).result(), "$20 is more than the $15 left");
         assertEquals(1_500, economy.balance(a), "a failed buy charges nothing");
         assertEquals(1, store.left("r1", 3), "and records no sale");
+
+        assertEquals(4, store.grant(a, "r1", 0), "an admin's copy takes the next serial");
+        assertEquals(1, store.left("r1", 3), "but no stock");
+        assertFalse(store.bought(a, "r1", 3));
         db.close();
     }
 }

@@ -102,6 +102,10 @@ commands:
     description: Claim your daily reward.
     usage: /daily
     aliases: [rewards, reward]
+  kits:
+    description: Today's kits.
+    usage: /kits [admin give <player> <kit> | admin restock <kit> [amount] | admin reroll]
+    aliases: [kit]
   orders:
     description: Buy orders.
     usage: /orders [create <item|hand> <amount> <price each> | mine]
@@ -118,6 +122,9 @@ permissions:
   smpcore.claims.bypass:
     description: Build and open containers in any claim.
     default: false
+  smpcore.kits.admin:
+    description: /kits admin (give kits, restock Legendary kits, reroll the day's kits).
+    default: op
   smpcore.admin:
     description: Use /eco.
     default: op

@@ -7,6 +7,7 @@ import com.saltgranule.smpcore.claims.ClaimBorders;
 import com.saltgranule.smpcore.daily.DailyCommand;
 import com.saltgranule.smpcore.daily.DailyStore;
 import com.saltgranule.smpcore.kits.KitCatalog;
+import com.saltgranule.smpcore.kits.KitCommands;
 import com.saltgranule.smpcore.kits.KitStore;
 import com.saltgranule.smpcore.orders.OrderCommands;
 import com.saltgranule.smpcore.orders.OrderStore;
@@ -91,6 +92,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private OrderStore orders;
     private DailyStore daily;
     private KitStore kits;
+    private KitCatalog kitCatalog;
     private YamlConfiguration claimConfig;
     private WarpStore warps;
     private TagStore tagStore;
@@ -147,7 +149,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
             var oc = getConfig().getConfigurationSection("orders");
             orders = new OrderStore(db, economy, new OrderStore.Settings(oc.getInt("max-orders"), Money.parse(oc.getString("min-price")),
                     oc.getInt("max-amount"), oc.getDouble("tax"), (long) (oc.getDouble("duration-days") * 86_400_000)));
-            var kitCatalog = new KitCatalog(this);
+            kitCatalog = new KitCatalog(this);
             kits = new KitStore(db, economy, kitCatalog.settings, kitCatalog.kits(), new SecureRandom());
             getLogger().info("Loaded " + kitCatalog.entries.size() + " kits; today's: " + kits.today(Period.hours(24).current()));
             claimConfig = loadWithDefaults("claims.yml");
@@ -252,6 +254,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getCommand("orders").setExecutor(orderCommands);
         getServer().getPluginManager().registerEvents(orderCommands, this);
         orderCommands.start();
+        var kitCommands = new KitCommands(this, kits, kitCatalog, economy);
+        getCommand("kits").setExecutor(kitCommands);
+        kitCommands.start();
         var homeCommands = new HomeCommands(homes, getConfig().getInt("homes.max", 5), canSetHere);
         for (String name : List.of("sethome", "home", "homes", "delhome")) getCommand(name).setExecutor(homeCommands);
         getCommand("pwarp").setExecutor(new WarpCommands(warps, canSetHere));

@@ -163,6 +163,11 @@ public final class KitStore {
         serials.put(kit, serial);
         sales.add(new Sale(kit, buyer, day));
         if (kits.get(kit).tier() == Tier.LEGENDARY) setStock(kit, legendaryStock(kit) - 1);
+        record(kit, serial, buyer, day, price, now);
+        return new Purchase(Result.OK, serial, price);
+    }
+
+    private void record(String kit, int serial, UUID buyer, long day, long price, long now) {
         db.write(conn -> {
             try (var ps = conn.prepareStatement("INSERT INTO kit_sales VALUES (?, ?, ?, ?, ?, ?)")) {
                 ps.setString(1, kit);
@@ -174,7 +179,15 @@ public final class KitStore {
                 ps.executeUpdate();
             }
         });
-        return new Purchase(Result.OK, serial, price);
+    }
+
+    /** An admin's free copy: takes the next serial but no stock and no day's limit. Returns the serial. */
+    public synchronized int grant(UUID to, String kit, long now) {
+        int serial = serials.getOrDefault(kit, 0) + 1;
+        serials.put(kit, serial);
+        sales.add(new Sale(kit, to, -1));
+        record(kit, serial, to, -1, 0, now);
+        return serial;
     }
 
     /** Adds copies to a Legendary kit's stock. Returns the new stock. */
