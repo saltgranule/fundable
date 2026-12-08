@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.saltgranule"
-version = "0.1.0"
+version = "0.2.0"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
@@ -27,6 +27,7 @@ dependencies {
 }
 
 tasks.processResources {
+    inputs.property("version", version) // so a version bump rebuilds plugin.yml
     filesMatching("plugin.yml") { expand("version" to version, "sqliteVersion" to sqliteVersion) }
 }
 
@@ -36,6 +37,7 @@ tasks.test {
 
 // Every build drops the jar into the local test server.
 val deployLocal by tasks.registering(Copy::class) {
+    doFirst { delete(fileTree("localserver/plugins") { include("SMPCore-*.jar") }) } // an old version's jar would load twice
     from(tasks.jar)
     into("localserver/plugins")
 }

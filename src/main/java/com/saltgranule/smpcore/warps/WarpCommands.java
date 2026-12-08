@@ -8,6 +8,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -162,6 +163,8 @@ public final class WarpCommands implements TabExecutor {
         store.visit(w.name(), player.getUniqueId());
         player.teleportAsync(new Location(world, w.x(), w.y(), w.z(), w.yaw(), w.pitch()));
         player.sendRichMessage("<color:#ececec>Warped to <color:#ffa95e><name></color>.", Placeholder.unparsed("name", w.name()));
+        Player owner = Bukkit.getPlayer(w.owner());
+        if (owner != null && owner != player) owner.playSound(owner.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, 1.4f); // a doorbell: someone visited your warp
     }
 
     private static long days(long ms) {
