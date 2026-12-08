@@ -110,4 +110,25 @@ class EconomyServiceTest {
         assertEquals("vault", EconomyStats.category("vault: Essentials"));
         db.close();
     }
+
+    @Test
+    void taxedTransferIsOneStep() throws Exception {
+        Database db = open();
+        var eco = new EconomyService(db, 100_00);
+        eco.join(alice, "Alice");
+        eco.join(bob, "Bob");
+        assertTrue(eco.transfer(alice, bob, 40_00, 2_00, "chestshop"));
+        assertEquals(60_00, eco.balance(alice), "the sender pays the full amount");
+        assertEquals(138_00, eco.balance(bob), "the receiver gets it minus the tax");
+        assertFalse(eco.transfer(alice, bob, 60_01, 1, "too much"));
+        assertFalse(eco.transfer(alice, bob, 10_00, 10_00, "tax can't be everything"));
+        assertEquals(60_00, eco.balance(alice));
+        assertEquals(138_00, eco.balance(bob));
+        var result = new java.util.concurrent.CompletableFuture<EconomyStats>();
+        eco.stats(0, result::complete);
+        var s = result.get(5, java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(38_00, s.transferred, "the transfer row is what the receiver got");
+        assertEquals(2_00, s.out, "and the tax is money leaving the economy");
+        db.close();
+    }
 }

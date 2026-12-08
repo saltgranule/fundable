@@ -94,6 +94,10 @@ commands:
     description: Teleport to a random safe spot in the overworld.
     usage: /rtp
     aliases: [wild]
+  chestshops:
+    description: Find chest shops by item, or list your own.
+    usage: /chestshops [<item> | mine]
+    aliases: [chestshop, cshop]
   claim:
     description: Claim and manage land.
     usage: /claim [here | unclaim | add <player> | remove <player> | rename <name> | info | show]

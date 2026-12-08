@@ -251,6 +251,14 @@ coinflip:
   expire-minutes: 10
   max-open-per-player: 3
 
+chestshops:
+  # A sign reading [shop] on a chest in your own claim makes a chest shop.
+  max-shops: 20
+  # Taken from what the seller is paid on every trade (a money sink, like the auction house and orders).
+  tax: 0.05
+  # Lowest price per trade, in dollars.
+  min-price: 0.01
+
 discord:
   # The link posts as a Discord bot. Make one at https://discord.com/developers/applications (Bot > Reset Token),
   # invite it to your server with the Send Messages permission, and paste its token here. Keep the token secret.

@@ -26,6 +26,7 @@ You start with **$500**.
 | `/balance [player]` (`/bal`, `/money`) | Your balance, or someone else's |
 | `/pay <player> <amount>` | Send money |
 | `/baltop [page]`, `/lb` | Richest players |
+| `/chestshops [item \| mine]` | Find chest shops selling or buying an item, or list yours |
 | `/shop [category or search]` | Buy items and spawners; `/shop 3` or `/shop <name>` jumps to a category, anything else searches (`/shop oak log`) |
 | `/sell` | Sell menu (has a **Sell all** button) |
 | `/sell hand` | Sell the stack in your hand |
@@ -218,6 +219,28 @@ Kit gear can be sold on `/ah` or traded, but not sold with `/sell` or to buy ord
 - Both put in items and money, then both press ready. A **5 second** countdown starts, and any change cancels it.
 - Walking too far apart cancels the trade, and everything goes back to its owner.
 - If the server stops mid-trade, your items are returned when you next join.
+
+---
+
+## Chest shops
+
+Sell to (or buy from) other players while you're away, at your own prices.
+
+1. Put one of the item in a chest or barrel in **your own claim**.
+2. Put a sign on the side of it and write:
+
+| Line | Write |
+|---|---|
+| 1 | `[shop]` |
+| 2 | `sell` (players buy from you) or `buy` (players sell to you) |
+| 3 | Amount per trade, 1 to 64 |
+| 4 | Price per trade, e.g. `250` or `12.50` |
+
+- **Selling shops** sell what's in the chest; keep it stocked. **Buying shops** pay from your balance and fill the chest; keep space in it.
+- Customers right-click the sign or chest and pick 1, 4, 16 or as many trades as possible. Nobody else can open, break, hopper or blow up a shop chest.
+- A **5% tax** comes off what the seller gets.
+- `/chestshops <item>` finds shops (cheapest first, with coordinates). `/chestshops mine` lists yours (up to 20).
+- Break your sign or chest to close a shop. A shop also closes if its claim is lost.
 
 ---
 

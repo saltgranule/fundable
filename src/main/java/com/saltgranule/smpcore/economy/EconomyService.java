@@ -127,6 +127,26 @@ public final class EconomyService {
         return true;
     }
 
+    /**
+     * The sender pays {@code amount}; the receiver gets {@code amount - tax} and the tax leaves the economy.
+     * One step: everything changes, or nothing does. Logged as a transfer and a withdraw ("... tax").
+     */
+    public synchronized boolean transfer(UUID from, UUID to, long amount, long tax, String reason) {
+        if (tax == 0) return transfer(from, to, amount, reason);
+        Account sender = accounts.get(from);
+        Account receiver = accounts.get(to);
+        if (sender == null || receiver == null || from.equals(to) || tax < 0 || tax >= amount || sender.balance() < amount) return false;
+        long newReceiverBalance;
+        try {
+            newReceiverBalance = Math.addExact(receiver.balance(), amount - tax);
+        } catch (ArithmeticException overflow) {
+            return false;
+        }
+        persist(List.of(new Row("transfer", from, to, amount - tax, reason), new Row("withdraw", from, null, tax, reason + " tax")),
+                withBalance(sender, sender.balance() - amount), withBalance(receiver, newReceiverBalance));
+        return true;
+    }
+
     public synchronized boolean set(UUID id, long amount, String reason) {
         Account a = accounts.get(id);
         if (a == null || amount < 0) return false;
@@ -171,24 +191,32 @@ public final class EconomyService {
         idsByName.put(a.name().toLowerCase(Locale.ROOT), a.id());
     }
 
+    private record Row(String type, UUID from, UUID to, long amount, String note) { }
+
     /** Saves the changed accounts and (if type != null) an audit row, in one DB transaction. */
     private void persist(String type, UUID from, UUID to, long amount, String note, Account... changed) {
+        persist(type == null ? List.of() : List.of(new Row(type, from, to, amount, note)), changed);
+    }
+
+    /** Saves the changed accounts and every audit row, in one DB transaction. */
+    private void persist(List<Row> rows, Account... changed) {
         long time = System.currentTimeMillis();
         db.write(conn -> {
             for (Account a : changed) upsert(conn, a);
-            if (type == null) return;
             try (var ps = conn.prepareStatement(
                     "INSERT INTO transactions (time, type, from_uuid, to_uuid, amount, note) VALUES (?, ?, ?, ?, ?, ?)")) {
-                ps.setLong(1, time);
-                ps.setString(2, type);
-                ps.setString(3, from == null ? null : from.toString());
-                ps.setString(4, to == null ? null : to.toString());
-                ps.setLong(5, amount);
-                ps.setString(6, note);
-                ps.executeUpdate();
+                for (Row r : rows) {
+                    ps.setLong(1, time);
+                    ps.setString(2, r.type());
+                    ps.setString(3, r.from() == null ? null : r.from().toString());
+                    ps.setString(4, r.to() == null ? null : r.to().toString());
+                    ps.setLong(5, r.amount());
+                    ps.setString(6, r.note());
+                    ps.executeUpdate();
+                }
             }
         });
-        if (type != null) listener.accept(new Transaction(time, type, name(from), name(to), amount, note));
+        for (Row r : rows) listener.accept(new Transaction(time, r.type(), name(r.from()), name(r.to()), r.amount(), r.note()));
     }
 
     private String name(UUID id) {

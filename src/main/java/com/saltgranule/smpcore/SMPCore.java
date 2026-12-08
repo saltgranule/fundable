@@ -277,6 +277,16 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var claimGuard = new ClaimProtection(claims);
         getServer().getPluginManager().registerEvents(claimGuard, this);
         getServer().getPluginManager().registerEvents(new ClaimEntities(claimGuard, claims), this);
+        try {
+            var shopConfig = cfg.getConfigurationSection("chestshops");
+            var chestShops = new com.saltgranule.smpcore.chestshops.ChestShops(this, new com.saltgranule.smpcore.chestshops.ChestShopStore(db, economy,
+                    new com.saltgranule.smpcore.chestshops.ChestShopStore.Settings(shopConfig.getInt("max-shops"), shopConfig.getDouble("tax"),
+                            Money.parse(shopConfig.getString("min-price")))), claims, economy);
+            getServer().getPluginManager().registerEvents(chestShops, this);
+            getCommand("chestshops").setExecutor(chestShops);
+        } catch (java.sql.SQLException e) {
+            getLogger().log(Level.SEVERE, "Could not load chest shops", e);
+        }
         getServer().getPluginManager().registerEvents(new ClaimEdges(claimGuard, claims), this);
         getCommand("rtp").setExecutor(worldTeleports);
         discord = com.saltgranule.smpcore.discord.DiscordLink.start(this, economy);

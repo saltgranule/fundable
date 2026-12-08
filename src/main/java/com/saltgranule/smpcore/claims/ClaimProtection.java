@@ -114,7 +114,7 @@ public final class ClaimProtection implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onInteract(PlayerInteractEvent event) {
         Block block = event.getClickedBlock();
-        if (block == null) return;
+        if (block == null || event.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) return; // already handled, e.g. a chest shop
         Perm perm = event.getAction() == Action.PHYSICAL ? physical(block)
                 : event.getAction() == Action.RIGHT_CLICK_BLOCK ? rightClick(block, event.getItem(), event.getPlayer().isSneaking()) : null;
         if (perm != null) check(event.getPlayer(), block, perm, event);
