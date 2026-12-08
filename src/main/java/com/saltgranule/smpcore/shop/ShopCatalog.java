@@ -58,7 +58,9 @@ public final class ShopCatalog {
 
     public static ShopCatalog load(JavaPlugin plugin, double markup, double sellRatio) {
         Logger log = plugin.getLogger();
-        var priceFile = yaml(plugin, "prices.yml");
+        // Prices added in a plugin update reach servers that kept an older prices.yml.
+        var priceFile = ((com.saltgranule.smpcore.SMPCore) plugin).loadWithDefaults("prices.yml");
+        priceFile.options().copyDefaults(true);
         var shopFile = yaml(plugin, "shop.yml");
 
         Map<String, Long> base = new HashMap<>();

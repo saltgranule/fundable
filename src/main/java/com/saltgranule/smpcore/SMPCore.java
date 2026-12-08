@@ -330,7 +330,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         return set;
     }
 
-    private YamlConfiguration loadWithDefaults(String name) {
+    public YamlConfiguration loadWithDefaults(String name) {
         File file = new File(getDataFolder(), name);
         if (!file.exists()) saveResource(name, false);
         var yaml = YamlConfiguration.loadConfiguration(file);
