@@ -445,7 +445,7 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 ### Build order
 1. Store, creation via sign, protection. **Done.**
 2. Customer menu and trades, with tests. **Done.**
-3. Floating item displays above shops, and an offline sales summary on join.
+3. Floating item displays above shops (non-persistent `ItemDisplay`, respawned on chunk load), and an offline sales summary on join (`chest_shop_away`). **Done.**
 
 ### Still open
 - Whether shops are allowed in the wilderness. Claims-only is safer and is the current rule.

@@ -27,6 +27,8 @@ import org.bukkit.block.sign.Side;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -41,16 +43,24 @@ import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Transformation;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Chest shops: a sign reading [shop] on a chest in your own claim turns it into a shop. Customers use a menu and
@@ -65,6 +75,7 @@ public final class ChestShops implements Listener, TabExecutor {
     private final ChestShopStore store;
     private final ClaimStore claims;
     private final EconomyService economy;
+    private final Map<Integer, UUID> displays = new HashMap<>(); // shop id -> its floating item
 
     public ChestShops(Plugin plugin, ChestShopStore store, ClaimStore claims, EconomyService economy) {
         this.plugin = plugin;
@@ -102,6 +113,79 @@ public final class ChestShops implements Listener, TabExecutor {
 
     private String ownerName(Shop shop) {
         return economy.account(shop.owner()).map(EconomyService.Account::name).orElse("?");
+    }
+
+    // ---- floating items ----
+
+    /** Shows the item above every shop in a loaded chunk; the rest appear as their chunks load. */
+    public void start() {
+        for (Shop shop : store.all()) display(shop);
+    }
+
+    /** Removes every floating item (they're never saved, but a reload would otherwise leave them behind). */
+    public void stop() {
+        for (UUID id : displays.values()) {
+            var e = Bukkit.getEntity(id);
+            if (e != null) e.remove();
+        }
+        displays.clear();
+    }
+
+    @EventHandler
+    public void onChunkLoad(ChunkLoadEvent event) {
+        String world = event.getWorld().getName();
+        int cx = event.getChunk().getX(), cz = event.getChunk().getZ();
+        for (Shop shop : store.all()) {
+            Key k = shop.chest();
+            if (k.world().equals(world) && k.x() >> 4 == cx && k.z() >> 4 == cz) display(shop);
+        }
+    }
+
+    // Not persistent: it's dropped with its chunk and made again on load, so a crash or a deleted shop never leaves one behind.
+    private void display(Shop shop) {
+        undisplay(shop);
+        var world = Bukkit.getWorld(shop.chest().world());
+        Key k = shop.chest();
+        if (world == null || !world.isChunkLoaded(k.x() >> 4, k.z() >> 4)) return;
+        var at = new org.bukkit.Location(world, k.x() + 0.5, k.y() + 1.35, k.z() + 0.5);
+        ItemDisplay d = world.spawn(at, ItemDisplay.class, e -> {
+            e.setPersistent(false);
+            e.setItemStack(item(shop));
+            e.setBillboard(Display.Billboard.VERTICAL);
+            e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(0.6f), new AxisAngle4f()));
+        });
+        displays.put(shop.id(), d.getUniqueId());
+    }
+
+    private void undisplay(Shop shop) {
+        UUID id = displays.remove(shop.id());
+        var e = id == null ? null : Bukkit.getEntity(id);
+        if (e != null) e.remove();
+    }
+
+    private void close(Shop shop) {
+        store.remove(shop);
+        undisplay(shop);
+    }
+
+    // ---- away summary ----
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        var away = store.takeAway(player.getUniqueId());
+        if (away == null) return;
+        // a moment later, so it isn't lost under the join messages
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline()) {
+                store.addAway(player.getUniqueId(), away);
+                return;
+            }
+            if (away.sales() > 0) player.sendRichMessage("<color:#ececec>While you were away, your shops made <color:#ffa95e>" + Money.format(away.earned())
+                    + "</color> from <white>" + away.sales() + "</white> " + (away.sales() == 1 ? "sale" : "sales") + ".");
+            if (away.buys() > 0) player.sendRichMessage("<color:#ececec>While you were away, your shops spent <color:#ffa95e>" + Money.format(away.spent())
+                    + "</color> buying <white>" + away.buys() + "</white> " + (away.buys() == 1 ? "time" : "times") + ".");
+        }, 40);
     }
 
     // ---- creating ----
@@ -157,6 +241,7 @@ public final class ChestShops implements Listener, TabExecutor {
             case ALREADY_A_SHOP -> { player.sendRichMessage("<color:#ff6e6e>That chest is already a shop."); return; }
         }
         Shop shop = made.getFirst();
+        display(shop);
         event.line(0, Component.text(shop.selling() ? "Selling" : "Buying", TextColor.color(0xffa95e), TextDecoration.BOLD));
         event.line(1, Component.text(amount + " ", TextColor.color(0xffffff)).append(sample.effectiveName().color(TextColor.color(0xffffff))));
         event.line(2, Component.text(Money.format(price), TextColor.color(0xffcf9e)));
@@ -203,7 +288,7 @@ public final class ChestShops implements Listener, TabExecutor {
         Block chest = block(shop.chest());
         var claim = chest == null ? null : claims.at(ClaimProtection.pos(chest));
         if (chest == null || !(chest.getState(false) instanceof Container container) || claim == null || !claim.owner.equals(shop.owner())) {
-            store.remove(shop);
+            close(shop);
             return null;
         }
         return container.getInventory();
@@ -219,7 +304,7 @@ public final class ChestShops implements Listener, TabExecutor {
             event.setCancelled(true);
             player.sendRichMessage("<color:#ff6e6e>That's " + ownerName(shop) + "'s shop.");
         } else if (shopBlock) {
-            store.remove(shop);
+            close(shop);
             player.sendRichMessage("<color:#ececec>Shop removed.");
         }
     }
@@ -328,7 +413,9 @@ public final class ChestShops implements Listener, TabExecutor {
                 Placeholder.unparsed("count", String.valueOf(count)), Placeholder.component("item", name),
                 Placeholder.unparsed("cost", Money.format(shop.selling() ? cost : cost - store.tax(cost))));
         Player owner = Bukkit.getPlayer(shop.owner());
-        if (owner != null) owner.sendRichMessage("<color:#ececec><who> " + (shop.selling() ? "bought" : "sold you") + " <white><count> <item></white> "
+        if (owner == null) store.addAway(shop.owner(), shop.selling()
+                ? new ChestShopStore.Away(cost - store.tax(cost), 1, 0, 0) : new ChestShopStore.Away(0, 0, cost, 1));
+        else owner.sendRichMessage("<color:#ececec><who> " + (shop.selling() ? "bought" : "sold you") + " <white><count> <item></white> "
                         + (shop.selling() ? "from your shop for <color:#ffa95e><cost>" : "for <color:#ffa95e><cost>"),
                 Placeholder.unparsed("who", player.getName()), Placeholder.unparsed("count", String.valueOf(count)),
                 Placeholder.component("item", name), Placeholder.unparsed("cost", Money.format(shop.selling() ? cost - store.tax(cost) : cost)));

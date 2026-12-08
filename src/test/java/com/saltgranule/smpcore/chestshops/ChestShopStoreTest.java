@@ -89,4 +89,20 @@ class ChestShopStoreTest {
         assertEquals(1, new ChestShopStore(db = open(), eco, settings).owned(owner).size(), "removal is saved");
         db.close();
     }
+
+    @Test
+    void awayTotalsAddUpAndAreToldOnce() throws Exception {
+        Database db = open();
+        var eco = new EconomyService(db, 0);
+        var store = new ChestShopStore(db, eco, settings);
+        store.addAway(owner, new ChestShopStore.Away(950, 1, 0, 0));
+        store.addAway(owner, new ChestShopStore.Away(1900, 2, 500, 1));
+        db.close();
+        store = new ChestShopStore(db = open(), eco, settings);
+        assertEquals(new ChestShopStore.Away(2850, 3, 500, 1), store.takeAway(owner), "totals survive a restart");
+        assertNull(store.takeAway(owner), "and are only told once");
+        db.close();
+        assertNull(new ChestShopStore(db = open(), eco, settings).takeAway(owner), "taking them is saved");
+        db.close();
+    }
 }

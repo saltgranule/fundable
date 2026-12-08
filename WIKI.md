@@ -238,7 +238,9 @@ Sell to (or buy from) other players while you're away, at your own prices.
 
 - **Selling shops** sell what's in the chest; keep it stocked. **Buying shops** pay from your balance and fill the chest; keep space in it.
 - Customers right-click the sign or chest and pick 1, 4, 16 or as many trades as possible. Nobody else can open, break, hopper or blow up a shop chest.
+- The item floats above each shop, so you can read a row of shops at a glance.
 - A **5% tax** comes off what the seller gets.
+- You're told about each sale while you're online, and get a summary of what your shops made (and spent) when you join after being away.
 - `/chestshops <item>` finds shops (cheapest first, with coordinates). `/chestshops mine` lists yours (up to 20).
 - Break your sign or chest to close a shop. A shop also closes if its claim is lost.
 

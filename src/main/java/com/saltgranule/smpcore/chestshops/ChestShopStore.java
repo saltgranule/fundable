@@ -25,11 +25,19 @@ public final class ChestShopStore {
 
     public enum Result { OK, TOO_MANY, PRICE_TOO_LOW, BAD_AMOUNT, ALREADY_A_SHOP }
 
+    /** What an owner's shops did while they were offline: money earned from sales, money spent buying. */
+    public record Away(long earned, int sales, long spent, int buys) {
+        Away plus(Away o) {
+            return new Away(earned + o.earned, sales + o.sales, spent + o.spent, buys + o.buys);
+        }
+    }
+
     private final Database db;
     private final EconomyService economy;
     private final Settings settings;
     private final Map<Key, Shop> byBlock = new HashMap<>(); // both the chest and the sign
     private final Map<Integer, Shop> byId = new HashMap<>();
+    private final Map<UUID, Away> away = new HashMap<>();
     private int nextId = 1;
 
     public ChestShopStore(Database db, EconomyService economy, Settings settings) throws SQLException {
@@ -41,6 +49,11 @@ public final class ChestShopStore {
                 st.execute("CREATE TABLE IF NOT EXISTS chest_shops (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, world TEXT NOT NULL,"
                         + " x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, sx INTEGER NOT NULL, sy INTEGER NOT NULL, sz INTEGER NOT NULL,"
                         + " item BLOB NOT NULL, amount INTEGER NOT NULL, price INTEGER NOT NULL, selling INTEGER NOT NULL, created INTEGER NOT NULL)");
+                st.execute("CREATE TABLE IF NOT EXISTS chest_shop_away (owner TEXT PRIMARY KEY, earned INTEGER NOT NULL, sales INTEGER NOT NULL,"
+                        + " spent INTEGER NOT NULL, buys INTEGER NOT NULL)");
+                try (var rs = st.executeQuery("SELECT owner, earned, sales, spent, buys FROM chest_shop_away")) {
+                    while (rs.next()) away.put(UUID.fromString(rs.getString(1)), new Away(rs.getLong(2), rs.getInt(3), rs.getLong(4), rs.getInt(5)));
+                }
                 try (var rs = st.executeQuery("SELECT id, owner, world, x, y, z, sx, sy, sz, item, amount, price, selling FROM chest_shops")) {
                     while (rs.next()) {
                         String world = rs.getString(3);
@@ -136,6 +149,33 @@ public final class ChestShopStore {
         String note = "chestshop #" + shop.id() + " " + what;
         return shop.selling() ? economy.transfer(customer, shop.owner(), cost, tax(cost), note)
                 : economy.transfer(shop.owner(), customer, cost, tax(cost), note);
+    }
+
+    /** Adds a trade made while the owner was offline to what they're told on their next join. */
+    public synchronized void addAway(UUID owner, Away trade) {
+        Away total = away.merge(owner, trade, Away::plus);
+        db.write(conn -> {
+            try (var ps = conn.prepareStatement("INSERT OR REPLACE INTO chest_shop_away VALUES (?, ?, ?, ?, ?)")) {
+                ps.setString(1, owner.toString());
+                ps.setLong(2, total.earned());
+                ps.setInt(3, total.sales());
+                ps.setLong(4, total.spent());
+                ps.setInt(5, total.buys());
+                ps.executeUpdate();
+            }
+        });
+    }
+
+    /** What happened while the owner was away, or null; cleared once taken. */
+    public synchronized Away takeAway(UUID owner) {
+        Away total = away.remove(owner);
+        if (total != null) db.write(conn -> {
+            try (var ps = conn.prepareStatement("DELETE FROM chest_shop_away WHERE owner = ?")) {
+                ps.setString(1, owner.toString());
+                ps.executeUpdate();
+            }
+        });
+        return total;
     }
 
     /** Shops whose item matches, cheapest per item first. */

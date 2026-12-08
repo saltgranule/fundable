@@ -94,6 +94,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private KitStore kits;
     private KitCatalog kitCatalog;
     private com.saltgranule.smpcore.discord.DiscordLink discord;
+    private com.saltgranule.smpcore.chestshops.ChestShops chestShops;
     private YamlConfiguration claimConfig;
     private WarpStore warps;
     private TagStore tagStore;
@@ -279,11 +280,12 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new ClaimEntities(claimGuard, claims), this);
         try {
             var shopConfig = cfg.getConfigurationSection("chestshops");
-            var chestShops = new com.saltgranule.smpcore.chestshops.ChestShops(this, new com.saltgranule.smpcore.chestshops.ChestShopStore(db, economy,
+            chestShops = new com.saltgranule.smpcore.chestshops.ChestShops(this, new com.saltgranule.smpcore.chestshops.ChestShopStore(db, economy,
                     new com.saltgranule.smpcore.chestshops.ChestShopStore.Settings(shopConfig.getInt("max-shops"), shopConfig.getDouble("tax"),
                             Money.parse(shopConfig.getString("min-price")))), claims, economy);
             getServer().getPluginManager().registerEvents(chestShops, this);
             getCommand("chestshops").setExecutor(chestShops);
+            chestShops.start();
         } catch (java.sql.SQLException e) {
             getLogger().log(Level.SEVERE, "Could not load chest shops", e);
         }
@@ -312,6 +314,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         if (skills != null) skills.flush();
         if (quests != null) quests.flush();
         if (discord != null) discord.stop();
+        if (chestShops != null) chestShops.stop();
         if (db != null) db.close(); // flushes every queued write
     }
 
