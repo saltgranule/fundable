@@ -82,10 +82,10 @@ Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** bu
 |---|---|---|
 | 1 | **Building Blocks** | Stone, bricks, wood, copper, and every stair, slab, wall and fence |
 | 2 | **Colored Blocks** | Wool, carpet, terracotta, concrete, stained glass, dyes, beds, candles, banners |
-| 3 | **Nature** | Dirt, sand, logs and leaves, flowers, saplings, ocean blocks and coral |
+| 3 | **Nature** | Dirt, sand, ice, saplings, leaves, flowers and plants, ocean blocks and coral |
 | 4 | **Ores & Minerals** | Coal, iron, gold, copper, redstone, lapis, emeralds, diamonds, netherite |
 | 5 | **Farming & Mob Drops** | Crops, seeds, food, and drops like bones, string and gunpowder |
-| 6 | **Tools & Combat** | Tools, weapons, armour, arrows |
+| 6 | **Tools & Combat** | Tools, weapons, armour, arrows, buckets, compasses and other gear |
 | 7 | **Redstone & Transport** | Redstone parts, rails, minecarts, boats |
 | 8 | **Utility & Decoration** | Workstations, storage, lighting, decoration, brewing |
 | 9 | **Nether & End** | Nether and End blocks and items |
