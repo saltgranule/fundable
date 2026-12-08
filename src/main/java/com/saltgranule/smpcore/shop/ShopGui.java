@@ -82,7 +82,8 @@ public final class ShopGui implements Listener {
             p.sendRichMessage("<color:#ececec>Type what you're looking for in chat, or <white>cancel</white>.");
         });
         menu.button(bottom + 5, marketIcon(), p -> openList(p, "Market", marketSections().stream().flatMap(List::stream).distinct().toList()));
-        if (spawnerMenu != null) menu.button(bottom + 6, Icons.named(Material.SPAWNER, "<color:#ffa95e><bold>Spawners", "<color:#ececec>Stack them for bigger farms", "", "<color:#ffcf9e>Click to browse"), spawnerMenu);
+        // right after the last category, so Spawners sits next to Spawn Eggs
+        if (spawnerMenu != null) menu.button(Math.min(bottom + 2, categories.size()), Icons.named(Material.SPAWNER, "<color:#ffa95e><bold>Spawners", "<color:#ececec>Stack them for bigger farms", "", "<color:#ffcf9e>Click to browse"), spawnerMenu);
         menu.button(bottom + 8, balanceIcon(player), null);
         menu.open(player);
     }

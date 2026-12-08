@@ -77,7 +77,7 @@ Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** bu
 
 ### Buying
 
-- `/shop` sells blocks, materials, food, mob drops, tools and more across 11 categories, plus mob spawners. **Spawn Eggs** has every mob except the bosses: farm animals from $150, pets and mounts $500, hostiles $300 to $2,500, villagers $5,000 and shulkers $10,000. Eggs cost far more than the mob's drops sell for, and can't be used to change a spawner's mob. Stairs, slabs, walls and fences sit right next to their block.
+- `/shop` sells blocks, materials, food, mob drops, tools and more in 10 tabs laid out like the creative menu (Building, Colored, Natural, Functional, Redstone, Tools & Utilities, Combat, Food & Drinks, Ingredients, Spawn Eggs), plus mob spawners. **Spawn Eggs** has every mob except the bosses: farm animals from $150, pets and mounts $500, hostiles $300 to $2,500, villagers $5,000 and shulkers $10,000. Eggs cost far more than the mob's drops sell for, and can't be used to change a spawner's mob. Stairs, slabs, walls and fences sit right next to their block.
 - Hover a category to see some of what's in it. Each category has a shortcut: `/shop 3`, or `/shop` plus its name (tab completes).
 
 | # | Category | What's in it |
