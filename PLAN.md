@@ -344,7 +344,7 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 ### Daily rotation
 - Only a few kits are for sale at a time. The shop **rotates every 24 hours** at the same midnight as daily rewards and quests (`Period.hours(24)`).
 - Each day, `kits-per-day` kits (e.g. 4) are drawn from the pool, weighted by tier (e.g. Rare 60, Epic 30, Legendary 10). No kit appears two days in a row. With ~20 kits, a given Legendary can be gone for weeks.
-- The draw is seeded by the day number plus a random server seed saved on first start. Every restart gives the same day the same kits, and players can't predict the rotation from the source code.
+- The draw is random and saved the first time a day is asked for, so a restart keeps the day's kits and nobody can predict the next day.
 - **Stock per appearance** for Rare and Epic kits (e.g. Rare 5, Epic 3). It refills each time the kit is drawn. When it sells out, the kit shows "Sold out" until the rotation.
 - **Legendary stock never refills on its own.** Each Legendary has a stock (e.g. 1) that carries across days. It's only drawn while it has stock left, so once the last copy sells, it leaves the rotation until an admin runs `/kits admin restock <kit> [amount]`.
 - **Rising price:** each copy sold in an appearance costs more than the last (`price × growth^sold`, growth e.g. 1.15).
@@ -371,14 +371,14 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 - Kit gear drops on death like any other item, so it's real PvP loot.
 
 ### Technical
-- Table `kit_sales(serial, kit, buyer, day, price, time)`, table `kit_stock(kit, stock)` for Legendaries, plus the rotation seed in a one-row table. Both are loaded into memory at startup, so stock and limits never touch the database.
+- Table `kit_sales(serial, kit, buyer, day, price, time)`, table `kit_stock(kit, stock)` for Legendaries, and table `kit_days(day, kits)` for each day's draw. Both are loaded into memory at startup, so stock and limits never touch the database.
 - `KitStore` (no Bukkit) handles the daily draw, stock, the per-player limit, the price curve and the sale. It takes kits as String keys, like the other stores.
 - `kits.yml` is loaded **without** jar defaults (like `shop.yml`), so a kit deleted from the server's copy doesn't come back.
 - Kit pieces are tagged with a `kit` key in their item data. The anvil guard checks the tag, never the name or lore.
 - Tests: the same day always draws the same kits, no kit repeats from yesterday, stock runs out, Legendary stock carries over and is only drawn while above 0, restock brings it back, one copy per player, the price rises within an appearance and resets on the next, and a failed withdraw records no sale.
 
 ### Build order
-1. `KitStore` (rotation, stock, sales), `kits.yml` and tests.
+1. **Done.** `KitStore` (rotation, stock, sales), `kits.yml` with the roster, and tests.
 2. The `/kits` menu, the preview, buying, the rotation announcement and the admin commands.
 3. The anvil guard, then the wiki.
 

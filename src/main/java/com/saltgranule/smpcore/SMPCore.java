@@ -6,6 +6,8 @@ import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.claims.ClaimBorders;
 import com.saltgranule.smpcore.daily.DailyCommand;
 import com.saltgranule.smpcore.daily.DailyStore;
+import com.saltgranule.smpcore.kits.KitCatalog;
+import com.saltgranule.smpcore.kits.KitStore;
 import com.saltgranule.smpcore.orders.OrderCommands;
 import com.saltgranule.smpcore.orders.OrderStore;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -88,6 +90,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private ClaimStore claims;
     private OrderStore orders;
     private DailyStore daily;
+    private KitStore kits;
     private YamlConfiguration claimConfig;
     private WarpStore warps;
     private TagStore tagStore;
@@ -144,6 +147,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
             var oc = getConfig().getConfigurationSection("orders");
             orders = new OrderStore(db, economy, new OrderStore.Settings(oc.getInt("max-orders"), Money.parse(oc.getString("min-price")),
                     oc.getInt("max-amount"), oc.getDouble("tax"), (long) (oc.getDouble("duration-days") * 86_400_000)));
+            var kitCatalog = new KitCatalog(this);
+            kits = new KitStore(db, economy, kitCatalog.settings, kitCatalog.kits(), new SecureRandom());
+            getLogger().info("Loaded " + kitCatalog.entries.size() + " kits; today's: " + kits.today(Period.hours(24).current()));
             claimConfig = loadWithDefaults("claims.yml");
             claims = new ClaimStore(db, economy, new ClaimStore.Settings(claimConfig.getInt("free-chunks"), claimConfig.getInt("max-claims"),
                     claimConfig.getInt("buffer-chunks"), Money.parse(claimConfig.getString("chunk-price")), claimConfig.getDouble("price-growth"),
