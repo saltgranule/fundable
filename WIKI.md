@@ -30,6 +30,8 @@ You start with **$500**.
 | `/sell all` | Sell everything sellable in your inventory (never armour or offhand) |
 | `/ah` (`/auction`) | Open the auction house |
 | `/ah list <price>` | List the item in your hand |
+| `/orders` | Browse and fill buy orders |
+| `/orders create <item\|hand> <amount> <price each>` | Place a buy order |
 | `/trade <player>` | Ask a nearby player to trade |
 | `/trade accept\|deny <player>` | Answer a trade request |
 | `/trade toggle` | Turn trade requests on or off |
@@ -116,6 +118,21 @@ Hover them for the list, or click to buy from it.
 - **Sales tax:** 5% is taken from your payout when it sells.
 - Listings last **48 hours**. Unsold items go to your claims in `/ah`.
 - Up to **10 listings** at once, minimum price $1.
+
+---
+
+## Buy orders
+
+Buy orders work the other way round from the auction house: you say what you want and what you'll pay.
+
+- **Place one:** `/orders create bone 640 2.5` asks for 640 bones at $2.50 each. Use `hand` for the item you're holding.
+  The whole price ($1,600 here) is taken when you place the order and held until it's filled.
+- **Fill one:** open `/orders`, the best prices are first. Click an order to deliver every plain matching item you
+  carry (renamed, enchanted or damaged items don't count). You're paid straight away, minus **5%** tax.
+- **Collect:** delivered items wait in **Your orders** until you collect them. You get a message when someone
+  delivers, and a reminder when you join.
+- **Cancel** an order any time: the part nobody delivered is refunded. Orders end after **7 days** and refund the same way.
+- Up to **5** open orders, and up to 2,304 items per order.
 
 ---
 

@@ -98,6 +98,10 @@ commands:
     description: Claim and manage land.
     usage: /claim [here | unclaim | add <player> | remove <player> | info | show]
     aliases: [claims]
+  orders:
+    description: Buy orders.
+    usage: /orders [create <item|hand> <amount> <price each> | mine]
+    aliases: [order, buyorders]
   quests:
     description: Weekly quests.
     usage: /quests

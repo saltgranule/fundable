@@ -205,6 +205,17 @@ auction:
   max-listings: 10
   min-price: 1
 
+orders:
+  # /orders: buy orders. The buyer pays the full order up front; sellers are paid as they deliver.
+  max-orders: 5
+  min-price: 0.01
+  # Most items one order can ask for (2304 = a full inventory of 64-stacks).
+  max-amount: 2304
+  # Taken from what sellers are paid (a money sink, like the auction house's sales tax).
+  tax: 0.05
+  # Open orders end after this long; the undelivered part is refunded.
+  duration-days: 7
+
 trade:
   # Players must be this close (same world) to trade. 0 = trade from anywhere.
   max-distance: 15

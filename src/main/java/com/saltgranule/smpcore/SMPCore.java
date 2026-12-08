@@ -4,6 +4,8 @@ import com.saltgranule.smpcore.auction.AuctionCommands;
 import com.saltgranule.smpcore.auction.AuctionGui;
 import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.claims.ClaimBorders;
+import com.saltgranule.smpcore.orders.OrderCommands;
+import com.saltgranule.smpcore.orders.OrderStore;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import com.saltgranule.smpcore.claims.ClaimCommands;
 import com.saltgranule.smpcore.claims.ClaimEdges;
@@ -82,6 +84,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private SkillService skills;
     private HomeStore homes;
     private ClaimStore claims;
+    private OrderStore orders;
     private YamlConfiguration claimConfig;
     private WarpStore warps;
     private TagStore tagStore;
@@ -134,6 +137,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
             skillConfig = loadWithDefaults("skills.yml");
             skillStore = new SkillStore(db, skillConfig.getLong("max-xp-per-minute"));
             homes = new HomeStore(db);
+            var oc = getConfig().getConfigurationSection("orders");
+            orders = new OrderStore(db, economy, new OrderStore.Settings(oc.getInt("max-orders"), Money.parse(oc.getString("min-price")),
+                    oc.getInt("max-amount"), oc.getDouble("tax"), (long) (oc.getDouble("duration-days") * 86_400_000)));
             claimConfig = loadWithDefaults("claims.yml");
             claims = new ClaimStore(db, economy, new ClaimStore.Settings(claimConfig.getInt("free-chunks"), claimConfig.getInt("max-claims"),
                     claimConfig.getInt("buffer-chunks"), Money.parse(claimConfig.getString("chunk-price")), claimConfig.getDouble("price-growth"),
@@ -229,6 +235,10 @@ public final class SMPCore extends JavaPlugin implements Listener {
 
         java.util.function.Predicate<Player> canSetHere = p -> p.hasPermission("smpcore.claims.bypass")
                 || claims.allowed(p.getUniqueId(), ClaimProtection.pos(p.getLocation().getBlock()), ClaimStore.Perm.HOMES);
+        var orderCommands = new OrderCommands(this, orders, getConfig().getInt("orders.max-amount"));
+        getCommand("orders").setExecutor(orderCommands);
+        getServer().getPluginManager().registerEvents(orderCommands, this);
+        orderCommands.start();
         var homeCommands = new HomeCommands(homes, getConfig().getInt("homes.max", 5), canSetHere);
         for (String name : List.of("sethome", "home", "homes", "delhome")) getCommand(name).setExecutor(homeCommands);
         getCommand("pwarp").setExecutor(new WarpCommands(warps, canSetHere));
