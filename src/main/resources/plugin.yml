@@ -65,7 +65,7 @@ commands:
   pwarp:
     description: Player warps.
     usage: /pwarp [name] | create <name> | delete <name> | feature <name>
-    aliases: [pwarps, warps]
+    aliases: [pw, pwarps, warps]
   tag:
     description: Design, buy and wear name tags.
     usage: /tag

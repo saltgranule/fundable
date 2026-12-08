@@ -51,7 +51,7 @@ You start with **$500**.
 | `/home [name]` | Teleport to a home |
 | `/homes` | List your homes |
 | `/delhome [name]` | Delete a home |
-| `/pwarp` (`/warps`) | Browse player warps |
+| `/pwarp` (`/pw`, `/warps`) | Browse player warps |
 | `/pwarp <name>` | Warp to a player warp |
 | `/pwarp create <name>` | Create a warp where you stand |
 | `/pwarp delete <name>` | Delete your warp |
