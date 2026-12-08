@@ -144,7 +144,7 @@ kits:
     name: Titan
     tier: legendary
     price: 800000
-    gradient: ["#1f9e9e", "#8ff0e6"]
+    gradient: ["#f5b800", "#fff4cc"]
     pieces:
       - { item: NETHERITE_HELMET, enchants: { protection: 6, respiration: 3, aqua_affinity: 1, unbreaking: 6 } }
       - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, blast_protection: 7, unbreaking: 6 } }
