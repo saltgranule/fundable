@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 /** /shop: category list (plus most sold and the market: deals, rising, crashed) → item pages → quantity picker → buy. */
 public final class ShopGui {
 
-    private static final int[] CATEGORY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
+    private static final int[] CATEGORY_SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33}; // rows of 5, centred
     private static final int PAGE_SIZE = 45;
     private static final int[] AMOUNTS = {1, 8, 16, 32, 64};
     private static final int PREVIEW = 5;

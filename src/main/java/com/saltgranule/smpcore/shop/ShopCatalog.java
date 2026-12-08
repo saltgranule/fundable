@@ -23,6 +23,8 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -97,10 +99,23 @@ public final class ShopCatalog {
                 }
             }
             Material icon = Material.matchMaterial(c.getString("icon", "CHEST"));
-            categories.add(new Category(id, c.getString("name", id), icon == null ? Material.CHEST : icon, List.copyOf(items)));
+            categories.add(new Category(id, c.getString("name", id), icon == null ? Material.CHEST : icon, groupVariants(items)));
         }
         log.info("Shop loaded: " + prices.size() + " priced items in " + categories.size() + " categories");
         return new ShopCatalog(prices, categories);
+    }
+
+    /** Pulls each block's stairs, slabs, walls and fences up next to the block, keeping the listed order otherwise. */
+    static List<Material> groupVariants(Collection<Material> items) {
+        Map<String, List<Material>> families = new LinkedHashMap<>();
+        for (Material m : items) families.computeIfAbsent(family(m.name()), k -> new ArrayList<>()).add(m);
+        return families.values().stream().flatMap(List::stream).toList();
+    }
+
+    /** OAK_PLANKS, OAK_STAIRS and OAK_FENCE are all "OAK"; STONE_BRICKS and STONE_BRICK_WALL are both "STONE_BRICK". */
+    static String family(String name) {
+        String n = name.replaceFirst("_(STAIRS|SLAB|WALL|FENCE_GATE|FENCE)$", "").replaceFirst("_(PLANKS|BLOCK)$", "");
+        return n.endsWith("S") ? n.substring(0, n.length() - 1) : n;
     }
 
     private static YamlConfiguration yaml(JavaPlugin plugin, String name) {

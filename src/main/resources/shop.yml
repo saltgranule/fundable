@@ -1,4 +1,5 @@
 # /shop categories, shown in this order. Prices come from prices.yml.
+# Within a category, stairs, slabs, walls and fences are listed right after their block.
 # "*" matches any text: "*_WOOL" lists every wool. Items without a price are skipped.
 
 # Never bought or sold, even if a price can be calculated.
@@ -15,6 +16,7 @@ categories:
     name: "<color:#ffa95e>Building Blocks"
     icon: BRICKS
     items:
+      # Building Blocks
       - STONE
       - COBBLESTONE
       - MOSSY_COBBLESTONE
@@ -66,11 +68,16 @@ categories:
       - HONEYCOMB_BLOCK
       - IRON_BARS
       - IRON_CHAIN
-
-  copper:
-    name: "<color:#ffa95e>Copper"
-    icon: COPPER_BLOCK
-    items:
+      # Wood
+      - "*_LOG"
+      - "*_WOOD"
+      - "*_STEM"
+      - "*_HYPHAE"
+      - "*_PLANKS"
+      - BAMBOO_BLOCK
+      - STRIPPED_BAMBOO_BLOCK
+      - BAMBOO_MOSAIC
+      # Copper
       - COPPER_BLOCK
       - WAXED_COPPER_BLOCK
       - "*COPPER"
@@ -86,24 +93,7 @@ categories:
       - "*LIGHTNING_ROD"
       - "*COPPER_GOLEM_STATUE"
       - COPPER_TORCH
-
-  wood:
-    name: "<color:#ffa95e>Wood"
-    icon: OAK_LOG
-    items:
-      - "*_LOG"
-      - "*_WOOD"
-      - "*_STEM"
-      - "*_HYPHAE"
-      - "*_PLANKS"
-      - BAMBOO_BLOCK
-      - STRIPPED_BAMBOO_BLOCK
-      - BAMBOO_MOSAIC
-
-  stairs:
-    name: "<color:#ffa95e>Stairs, Slabs & Walls"
-    icon: OAK_STAIRS
-    items:
+      # Stairs, Slabs & Walls
       - "*_STAIRS"
       - "*_SLAB"
       - "*_WALL"
@@ -129,10 +119,11 @@ categories:
       - "*_BANNER"
       - "*_CUSHION"
 
-  natural:
-    name: "<color:#ffa95e>Natural"
+  nature:
+    name: "<color:#ffa95e>Nature"
     icon: GRASS_BLOCK
     items:
+      # Natural
       - DIRT
       - GRASS_BLOCK
       - COARSE_DIRT
@@ -174,11 +165,7 @@ categories:
       - SCULK_SHRIEKER
       - CREAKING_HEART
       - BEE_NEST
-
-  plants:
-    name: "<color:#ffa95e>Flowers & Plants"
-    icon: POPPY
-    items:
+      # Flowers & Plants
       - DANDELION
       - GOLDEN_DANDELION
       - POPPY
@@ -227,11 +214,7 @@ categories:
       - BAMBOO
       - RED_MUSHROOM
       - BROWN_MUSHROOM
-
-  ocean:
-    name: "<color:#ffa95e>Ocean"
-    icon: PRISMARINE
-    items:
+      # Ocean
       - "*CORAL*"
       - SEAGRASS
       - SEA_PICKLE
@@ -291,9 +274,10 @@ categories:
       - RESIN_BRICK
 
   farming:
-    name: "<color:#ffa95e>Farming & Food"
+    name: "<color:#ffa95e>Farming & Mob Drops"
     icon: WHEAT
     items:
+      # Farming & Food
       - WHEAT
       - WHEAT_SEEDS
       - CARROT
@@ -342,11 +326,7 @@ categories:
       - COOKIE
       - CAKE
       - BOWL
-
-  mobs:
-    name: "<color:#ffa95e>Mob Drops"
-    icon: BONE
-    items:
+      # Mob Drops
       - ROTTEN_FLESH
       - BONE
       - STRING
@@ -424,35 +404,11 @@ categories:
       - FLINT
       - STICK
 
-  transport:
-    name: "<color:#ffa95e>Transport"
-    icon: MINECART
-    items:
-      - RAIL
-      - POWERED_RAIL
-      - DETECTOR_RAIL
-      - ACTIVATOR_RAIL
-      - MINECART
-      - CHEST_MINECART
-      - HOPPER_MINECART
-      - FURNACE_MINECART
-      - TNT_MINECART
-      - "*_BOAT"
-      - "*_RAFT"
-      - SADDLE
-      - "*_HARNESS"
-      - "*_HORSE_ARMOR"
-      - "*_NAUTILUS_ARMOR"
-      - WOLF_ARMOR
-      - CARROT_ON_A_STICK
-      - WARPED_FUNGUS_ON_A_STICK
-      - ELYTRA
-      - FIREWORK_ROCKET
-
   redstone:
-    name: "<color:#ffa95e>Redstone"
+    name: "<color:#ffa95e>Redstone & Transport"
     icon: REDSTONE
     items:
+      # Redstone
       - REDSTONE
       - REDSTONE_BLOCK
       - REDSTONE_TORCH
@@ -485,11 +441,33 @@ categories:
       - BARREL
       - "*_DOOR"
       - "*_TRAPDOOR"
+      # Transport
+      - RAIL
+      - POWERED_RAIL
+      - DETECTOR_RAIL
+      - ACTIVATOR_RAIL
+      - MINECART
+      - CHEST_MINECART
+      - HOPPER_MINECART
+      - FURNACE_MINECART
+      - TNT_MINECART
+      - "*_BOAT"
+      - "*_RAFT"
+      - SADDLE
+      - "*_HARNESS"
+      - "*_HORSE_ARMOR"
+      - "*_NAUTILUS_ARMOR"
+      - WOLF_ARMOR
+      - CARROT_ON_A_STICK
+      - WARPED_FUNGUS_ON_A_STICK
+      - ELYTRA
+      - FIREWORK_ROCKET
 
   utility:
-    name: "<color:#ffa95e>Workstations & Storage"
-    icon: CRAFTING_TABLE
+    name: "<color:#ffa95e>Utility & Decoration"
+    icon: LANTERN
     items:
+      # Workstations & Storage
       - CRAFTING_TABLE
       - FURNACE
       - BLAST_FURNACE
@@ -520,11 +498,7 @@ categories:
       - JUKEBOX
       - SCAFFOLDING
       - LADDER
-
-  deco:
-    name: "<color:#ffa95e>Lighting & Decoration"
-    icon: LANTERN
-    items:
+      # Lighting & Decoration
       - TORCH
       - SOUL_TORCH
       - REDSTONE_TORCH
@@ -546,11 +520,7 @@ categories:
       - "*_HANGING_SIGN"
       - "*_SIGN"
       - "*_POTTERY_SHERD"
-
-  brewing:
-    name: "<color:#ffa95e>Brewing"
-    icon: BREWING_STAND
-    items:
+      # Brewing
       - BREWING_STAND
       - CAULDRON
       - GLASS_BOTTLE
@@ -574,10 +544,11 @@ categories:
       - SLIME_BLOCK
       - COBWEB
 
-  nether:
-    name: "<color:#ffa95e>Nether"
+  dimensions:
+    name: "<color:#ffa95e>Nether & End"
     icon: NETHERRACK
     items:
+      # Nether
       - NETHERRACK
       - NETHER_BRICK
       - "*NETHER_BRICKS"
@@ -609,11 +580,7 @@ categories:
       - ANCIENT_DEBRIS
       - RESPAWN_ANCHOR
       - LODESTONE
-
-  end:
-    name: "<color:#ffa95e>The End"
-    icon: END_STONE
-    items:
+      # The End
       - END_STONE
       - END_STONE_BRICKS
       - PURPUR_BLOCK
@@ -630,10 +597,11 @@ categories:
       - ELYTRA
       - DRAGON_HEAD
 
-  collectibles:
-    name: "<color:#ffa95e>Collectibles"
+  misc:
+    name: "<color:#ffa95e>Collectibles & Misc"
     icon: MUSIC_DISC_CAT
     items:
+      # Collectibles
       - "MUSIC_DISC_*"
       - DISC_FRAGMENT_5
       - "*_POTTERY_SHERD"
@@ -655,11 +623,7 @@ categories:
       - HEART_OF_THE_SEA
       - ENCHANTED_GOLDEN_APPLE
       - ECHO_SHARD
-
-  misc:
-    name: "<color:#ffa95e>Miscellaneous"
-    icon: PAPER
-    items:
+      # Miscellaneous
       - PAPER
       - BOOK
       - WRITABLE_BOOK

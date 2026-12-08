@@ -75,7 +75,7 @@ Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** bu
 
 ### Buying
 
-- `/shop` sells blocks, materials, food, mob drops, tools and more across 21 categories, plus mob spawners.
+- `/shop` sells blocks, materials, food, mob drops, tools and more across 10 categories, plus mob spawners. Stairs, slabs, walls and fences sit right next to their block.
 - Hover a category to see some of what's in it. Each category has a shortcut: `/shop 3`, or `/shop` plus its name (tab completes).
 - Click an item, then pick how many: 1, 8, 16, 32 or 64.
 - Buy prices never change.
