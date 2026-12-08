@@ -14,6 +14,8 @@ tiers:
   epic: { weight: 30, stock: 3 }
   legendary: { weight: 10, stock: 1 }
 
+# Balance: armour above Protection V on every piece is past Minecraft's protection cap (80% less damage), so
+# armour tiers differ by material. Kits that earn money (Fortune or Looting above III) cost more in their tier.
 # Each kit is a full loadout: armour, a sword, a pickaxe, an axe, and one or two extras. Gear only: no food, torches or other supplies.
 # Each kit: name, tier, price, gradient (two shades of one colour for its bold name), and pieces (one inventory slot each).
 # A piece: item (material), optional amount, enchants (may pass vanilla caps).
@@ -83,7 +85,7 @@ kits:
   hunter:
     name: Hunter
     tier: epic
-    price: 200000
+    price: 230000
     gradient: ["#acd9a0", "#daf1d2"]
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
@@ -128,7 +130,7 @@ kits:
   dragon:
     name: Dragon
     tier: legendary
-    price: 700000
+    price: 775000
     gradient: ["#c6abf2", "#e8dcff"]
     pieces:
       - { item: NETHERITE_HELMET, enchants: { protection: 6, projectile_protection: 6, unbreaking: 6 } }
@@ -143,7 +145,7 @@ kits:
   titan:
     name: Titan
     tier: legendary
-    price: 800000
+    price: 850000
     gradient: ["#f7a8d0", "#ffe1f0"]
     pieces:
       - { item: NETHERITE_HELMET, enchants: { protection: 6, respiration: 3, aqua_affinity: 1, unbreaking: 6 } }

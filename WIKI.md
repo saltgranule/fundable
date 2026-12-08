@@ -189,8 +189,8 @@ whether it's iron, diamond or netherite. Click one to preview every piece, then 
 | Tier | Gear | Price | Copies |
 |---|---|---|---|
 | **Rare** | Iron armour, diamond tools | $60k to $80k | 5 each time it's on sale |
-| **Epic** | Diamond | $200k to $250k | 3 each time it's on sale |
-| **Legendary** | Netherite | $700k to $800k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
+| **Epic** | Diamond | $220k to $250k | 3 each time it's on sale |
+| **Legendary** | Netherite | $750k to $850k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
 
 Every kit has armour, a sword, a pickaxe and an axe. What sets them apart:
 
