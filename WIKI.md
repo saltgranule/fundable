@@ -172,14 +172,16 @@ Buy orders work the other way round from the auction house: you say what you wan
 ## Kits
 
 Kits are full loadouts of overpowered gear: a four-piece armour set, a sword, a pickaxe, an axe and one or two extras, with enchantments
-past the vanilla limits. They cost a lot and are hard to get.
-`/kits` shows **today's kits**. Click one to preview every piece, then buy it.
+past the vanilla limits. Kits are gear only: no food, torches or anything else that gets used up.
+They cost a lot and are hard to get. `/kits` shows **today's kits**, each shown by its chestplate so you can see at a glance
+whether it's iron, diamond or netherite. Click one to preview every piece, then buy it.
 
 - **A few kits a day.** At midnight a new set is drawn and announced in chat. A kit never comes back two days in a row,
   so one you want can be gone for weeks. Between appearances, the auction house is the only place to find it.
 - **Limited copies**, and **one copy per player** each time a kit is on sale. Each copy costs **15%** more than the one before,
   so buying early is cheaper.
-- **Every copy is numbered**, e.g. "Knight kit #3, 8 Dec 2026".
+- **Every piece carries its kit's name** in a bold gradient, e.g. **Knight Sword**, **Titan Pickaxe**, and every copy is numbered,
+  e.g. "Knight kit #3, 8 Dec 2026".
 - You need a free inventory slot for every piece (8 or 9 per kit). Nothing is charged if a purchase fails.
 
 | Tier | Gear | Price | Copies |
@@ -204,6 +206,7 @@ Every kit has armour, a sword, a pickaxe and an axe. What sets them apart:
 
 **Kit gear wears out.** It has no Mending, and Mending can't be added to it. You can still repair or rename it in an anvil,
 but a kit piece can't be used as the second item, so its enchantments never move onto other gear.
+Diamond kit gear can be upgraded to netherite at a smithing table like any other gear.
 Kit gear can be sold on `/ah` or traded, but not sold with `/sell` or to buy orders. It drops when you die.
 
 ---
