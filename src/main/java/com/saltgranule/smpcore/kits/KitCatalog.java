@@ -18,11 +18,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** kits.yml: the rotation settings and every kit, with its pieces built once as item templates. */
 public final class KitCatalog {
@@ -65,20 +68,21 @@ public final class KitCatalog {
         var gradient = c.getStringList("gradient");
         if (gradient.size() != 2) throw new IllegalArgumentException("gradient needs two colours");
         String style = "<gradient:" + gradient.get(0) + ":" + gradient.get(1) + ">";
+        String name = c.getString("name", id);
         var pieces = new ArrayList<ItemStack>();
-        for (var p : c.getMapList("pieces")) pieces.add(piece(id, style, p));
+        for (var p : c.getMapList("pieces")) pieces.add(piece(id, style, name, p));
         if (pieces.isEmpty()) throw new IllegalArgumentException("no pieces");
-        return new Entry(new KitStore.Kit(id, tier, Money.parse(c.getString("price"))), style + c.getString("name", id), List.copyOf(pieces));
+        return new Entry(new KitStore.Kit(id, tier, Money.parse(c.getString("price"))), style + name, List.copyOf(pieces));
     }
 
-    private ItemStack piece(String id, String style, Map<?, ?> p) {
+    private ItemStack piece(String id, String style, String kitName, Map<?, ?> p) {
         Material material = Material.matchMaterial(String.valueOf(p.get("item")));
         if (material == null || !material.isItem()) throw new IllegalArgumentException("unknown item " + p.get("item"));
         int amount = p.get("amount") instanceof Number n ? n.intValue() : 1;
         ItemStack item = ItemStack.of(material, Math.max(1, Math.min(amount, material.getMaxStackSize())));
         var registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT);
         item.editMeta(meta -> {
-            meta.customName(Icons.text(style + p.get("name")).decoration(TextDecoration.BOLD, true));
+            meta.customName(Icons.text(style + kitName + " " + itemName(material)).decoration(TextDecoration.BOLD, true));
             if (p.get("enchants") instanceof Map<?, ?> enchants) {
                 enchants.forEach((name, level) -> {
                     var enchantment = registry.get(Key.key(String.valueOf(name).toLowerCase(Locale.ROOT)));
@@ -93,5 +97,16 @@ public final class KitCatalog {
             meta.getPersistentDataContainer().set(kitKey, PersistentDataType.STRING, id);
         });
         return item;
+    }
+
+    private static final Pattern GEAR = Pattern.compile(".*_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD|PICKAXE|AXE|SHOVEL|HOE)");
+
+    /** IRON_CHESTPLATE is "Chestplate" (the kit's tier already says what it's made of); FISHING_ROD is "Fishing Rod". */
+    static String itemName(Material material) {
+        var gear = GEAR.matcher(material.name());
+        String n = gear.matches() ? gear.group(1) : material.name();
+        return Arrays.stream(n.split("_"))
+                .map(w -> w.equals("OF") ? "of" : w.charAt(0) + w.substring(1).toLowerCase(Locale.ROOT))
+                .collect(Collectors.joining(" "));
     }
 }
