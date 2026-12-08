@@ -149,7 +149,8 @@ Buy orders work the other way round from the auction house: you say what you wan
 - **Collect:** delivered items wait in **Your orders** until you collect them. You get a message when someone
   delivers, and a reminder when you join.
 - **Cancel** an order any time: the part nobody delivered is refunded. Orders end after **7 days** and refund the same way.
-- Up to **5** open orders, and up to 2,304 items per order.
+- Up to **10** open orders, and up to 2,304 items per order.
+- An order can't pay as much as `/shop` charges for that item: buy it there instead. Each order shows what `/sell` pays, so sellers can compare.
 
 ---
 
@@ -179,7 +180,7 @@ Click a gray chunk to claim it, or one of your green chunks to unclaim it.
 - You start with **5 chunks**, shared between up to **3 claims**. For example, 3 chunks around your base and 2 at a farm.
 - A chunk that touches one of your claims joins it; otherwise it starts a new claim. A claim must stay in one piece.
 - Unclaiming gives the chunk back to spend anywhere.
-- **Buy more chunks** from the map. The first extra chunk is **$2,000**, and each one after costs 8% more.
+- **Buy more chunks** from the map. The first extra chunk is **$2,000**, and each one after costs 5% more (25 chunks in total cost about $66K, 50 about $320K).
 - You can't claim near spawn, or right next to someone else's claim.
 - Walking into a claim shows whose it is above your hotbar. **Show borders** (or `/claim show`) outlines nearby claims.
 

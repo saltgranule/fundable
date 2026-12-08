@@ -242,7 +242,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var dailyCommand = new DailyCommand(daily);
         getCommand("daily").setExecutor(dailyCommand);
         getServer().getPluginManager().registerEvents(dailyCommand, this);
-        var orderCommands = new OrderCommands(this, orders, getConfig().getInt("orders.max-amount"));
+        var orderCommands = new OrderCommands(this, orders, getConfig().getInt("orders.max-amount"), catalog, sell);
         getCommand("orders").setExecutor(orderCommands);
         getServer().getPluginManager().registerEvents(orderCommands, this);
         orderCommands.start();

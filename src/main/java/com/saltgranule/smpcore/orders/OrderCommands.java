@@ -5,6 +5,8 @@ import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.gui.Icons;
 import com.saltgranule.smpcore.gui.Menu;
 import com.saltgranule.smpcore.orders.OrderStore.Order;
+import com.saltgranule.smpcore.shop.SellService;
+import com.saltgranule.smpcore.shop.ShopCatalog;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -22,6 +24,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** /orders: browse and fill buy orders, manage your own, and /orders create <item|hand> <amount> <price each>. */
 public final class OrderCommands implements TabExecutor, Listener {
@@ -33,9 +37,15 @@ public final class OrderCommands implements TabExecutor, Listener {
     private final Plugin plugin;
     private final OrderStore store;
     private final int maxAmount;
+    private final ShopCatalog catalog;
+    private final SellService sell;
+    private final Set<Material> inShop;
 
-    public OrderCommands(Plugin plugin, OrderStore store, int maxAmount) {
+    public OrderCommands(Plugin plugin, OrderStore store, int maxAmount, ShopCatalog catalog, SellService sell) {
         this.plugin = plugin;
+        this.catalog = catalog;
+        this.sell = sell;
+        this.inShop = catalog.categories().stream().flatMap(c -> c.items().stream()).collect(Collectors.toSet());
         this.store = store;
         this.maxAmount = maxAmount;
     }
@@ -91,9 +101,21 @@ public final class OrderCommands implements TabExecutor, Listener {
             player.sendRichMessage("<color:#ff6e6e>You can order 1 to " + maxAmount + " at a time.");
             return;
         }
+        // Paying more than the shop asks only hands other players free profit (buy from /shop, deliver), never helps the buyer.
+        Long shopPrice = inShop.contains(m) ? catalog.price(m) : null;
+        if (shopPrice != null && price >= shopPrice) {
+            player.sendRichMessage("<color:#ff6e6e>The shop sells " + name(m) + " for " + Money.format(shopPrice)
+                    + " each. Buy it in /shop, or order for less.");
+            return;
+        }
         switch (store.create(player.getUniqueId(), m.name(), amount, price, System.currentTimeMillis())) {
-            case OK -> player.sendRichMessage("<color:#6fdc8c>Buy order placed: <white>" + amount + "x " + name(m) + "</white> at <color:#ffa95e>"
-                    + Money.format(price) + "</color> each. <color:#ececec>" + Money.format(price * amount) + " is held until it's filled or cancelled.");
+            case OK -> {
+                player.sendRichMessage("<color:#6fdc8c>Buy order placed: <white>" + amount + "x " + name(m) + "</white> at <color:#ffa95e>"
+                        + Money.format(price) + "</color> each. <color:#ececec>" + Money.format(price * amount) + " is held until it's filled or cancelled.");
+                long sellsFor = sell.price(m, 1);
+                if (sellsFor > price) player.sendRichMessage("<color:#b5b5b5>/sell pays " + Money.format(sellsFor)
+                        + " each for this right now, so sellers may skip your order until you pay more.");
+            }
             case NO_MONEY -> player.sendRichMessage("<color:#ff6e6e>You need " + Money.format(price * (long) amount) + " to place this order.");
             case TOO_CHEAP -> player.sendRichMessage("<color:#ff6e6e>The price each must be more than $0.");
             case LIMIT -> player.sendRichMessage("<color:#ff6e6e>You have too many open orders. Cancel one in /orders first.");
@@ -137,7 +159,10 @@ public final class OrderCommands implements TabExecutor, Listener {
                 "<color:#ececec>Buyer: <white>" + (buyer == null ? "?" : buyer),
                 "<color:#ececec>Pays: <color:#ffa95e>" + Money.format(o.priceEach) + "</color> each",
                 "<color:#ececec>Wants: <white>" + o.remaining() + "</white> more <color:#b5b5b5>(" + o.filled() + "/" + o.amount + ")",
-                "<color:#ececec>Ends in: <white>" + duration(o.expires - System.currentTimeMillis()), ""));
+                "<color:#ececec>Ends in: <white>" + duration(o.expires - System.currentTimeMillis())));
+        long sellsFor = sell.price(m, 1);
+        if (sellsFor > 0) lore.add("<color:#b5b5b5>/sell pays " + Money.format(sellsFor) + " each");
+        lore.add("");
         if (o.buyer.equals(player.getUniqueId())) lore.add("<color:#b5b5b5>This is your order.");
         else if (deliver == 0) lore.add("<color:#b5b5b5>You have none to deliver.");
         else lore.add("<color:#ffcf9e>Click to deliver " + deliver + " for <color:#ffa95e>" + Money.format(net));

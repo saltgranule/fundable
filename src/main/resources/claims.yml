@@ -2,10 +2,11 @@
 
 # Every player's chunk balance, shared by all their claims. Unclaiming a chunk gives it back.
 free-chunks: 5
-# Extra chunks are bought in /claim. The first costs chunk-price, each one after costs price-growth times the last
-# (2000, 1.08: the 10th extra chunk is ~$4,000, the 30th ~$18,600).
+# Extra chunks are bought in /claim. The first costs chunk-price, each one after costs price-growth times the last.
+# With 2000 and 1.05, total land cost: 10 chunks ~$11K, 16 ~$28K, 25 ~$66K (about 2 iron golem spawners),
+# 50 ~$320K, 100 ~$4.1M. Big bases stay possible late game while land stays a growing money sink.
 chunk-price: 2000
-price-growth: 1.08
+price-growth: 1.05
 # Separate claims per player. Each claim is one connected area.
 max-claims: 3
 # Chunks of space required between your claims and anyone else's (unless you're a member there).

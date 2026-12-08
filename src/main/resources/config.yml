@@ -212,7 +212,9 @@ daily:
 
 orders:
   # /orders: buy orders. The buyer pays the full order up front; sellers are paid as they deliver.
-  max-orders: 5
+  # Money is held up front, so more orders carry no risk; matches the auction house's 10 listings.
+  max-orders: 10
+  # Lowest price each. Orders also can't pay as much as /shop charges for the item (free profit for whoever buys and delivers).
   min-price: 0.01
   # Most items one order can ask for (2304 = a full inventory of 64-stacks).
   max-amount: 2304
