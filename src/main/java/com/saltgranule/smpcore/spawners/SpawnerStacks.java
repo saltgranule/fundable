@@ -55,6 +55,19 @@ public final class SpawnerStacks implements Listener {
         return spawner.getPersistentDataContainer().getOrDefault(stackKey, PersistentDataType.INTEGER, 0);
     }
 
+    // An egg would turn any spawner into any mob: a $1,500 chicken spawner into a $30,000 iron golem one.
+    @EventHandler(priority = EventPriority.LOW)
+    public void onEgg(org.bukkit.event.player.PlayerInteractEvent event) {
+        Block block = event.getClickedBlock();
+        var item = event.getItem();
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || block == null || item == null
+                || block.getType() != org.bukkit.Material.SPAWNER && block.getType() != org.bukkit.Material.TRIAL_SPAWNER
+                || !item.getType().name().endsWith("_SPAWN_EGG") || event.getPlayer().getGameMode() == GameMode.CREATIVE) return;
+        event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+        event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+        event.getPlayer().sendRichMessage("<color:#ff6e6e>Spawn eggs can't change a spawner's mob.");
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         EntityType type = items.type(event.getItemInHand());

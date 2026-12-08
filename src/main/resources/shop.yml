@@ -8,7 +8,10 @@ excluded:
   - BEACON
   - CONDUIT
   - END_CRYSTAL
-  - "*SPAWN_EGG"
+  - ENDER_DRAGON_SPAWN_EGG # bosses: one each is part of the game, a shop full is not
+  - WITHER_SPAWN_EGG
+  - WARDEN_SPAWN_EGG
+  - ELDER_GUARDIAN_SPAWN_EGG
   - SUSPICIOUS_STEW # its effect lives in item data, so a bought one would be blank
 
 categories:
@@ -596,6 +599,106 @@ categories:
       - DRAGON_BREATH
       - ELYTRA
       - DRAGON_HEAD
+
+  eggs:
+    name: "<color:#ffa95e>Spawn Eggs"
+    icon: SNIFFER_SPAWN_EGG
+    items:
+      # Farm animals and sea life
+      - CHICKEN_SPAWN_EGG
+      - COW_SPAWN_EGG
+      - PIG_SPAWN_EGG
+      - SHEEP_SPAWN_EGG
+      - RABBIT_SPAWN_EGG
+      - GOAT_SPAWN_EGG
+      - TURTLE_SPAWN_EGG
+      - FROG_SPAWN_EGG
+      - TADPOLE_SPAWN_EGG
+      - COD_SPAWN_EGG
+      - SALMON_SPAWN_EGG
+      - TROPICAL_FISH_SPAWN_EGG
+      - PUFFERFISH_SPAWN_EGG
+      - SQUID_SPAWN_EGG
+      - GLOW_SQUID_SPAWN_EGG
+      - BAT_SPAWN_EGG
+      # Animals with extras
+      - BEE_SPAWN_EGG
+      - ARMADILLO_SPAWN_EGG
+      - MOOSHROOM_SPAWN_EGG
+      - POLAR_BEAR_SPAWN_EGG
+      - DOLPHIN_SPAWN_EGG
+      - STRIDER_SPAWN_EGG
+      - AXOLOTL_SPAWN_EGG
+      # Pets and mounts
+      - WOLF_SPAWN_EGG
+      - CAT_SPAWN_EGG
+      - OCELOT_SPAWN_EGG
+      - PARROT_SPAWN_EGG
+      - FOX_SPAWN_EGG
+      - PANDA_SPAWN_EGG
+      - HORSE_SPAWN_EGG
+      - DONKEY_SPAWN_EGG
+      - MULE_SPAWN_EGG
+      - LLAMA_SPAWN_EGG
+      - TRADER_LLAMA_SPAWN_EGG
+      - CAMEL_SPAWN_EGG
+      - CAMEL_HUSK_SPAWN_EGG
+      - NAUTILUS_SPAWN_EGG
+      - ZOMBIE_NAUTILUS_SPAWN_EGG
+      - SKELETON_HORSE_SPAWN_EGG
+      - ZOMBIE_HORSE_SPAWN_EGG
+      # Common hostiles
+      - ZOMBIE_SPAWN_EGG
+      - HUSK_SPAWN_EGG
+      - SKELETON_SPAWN_EGG
+      - STRAY_SPAWN_EGG
+      - BOGGED_SPAWN_EGG
+      - PARCHED_SPAWN_EGG
+      - SPIDER_SPAWN_EGG
+      - CAVE_SPIDER_SPAWN_EGG
+      - CREEPER_SPAWN_EGG
+      - SLIME_SPAWN_EGG
+      - MAGMA_CUBE_SPAWN_EGG
+      - SULFUR_CUBE_SPAWN_EGG
+      - SILVERFISH_SPAWN_EGG
+      - ENDERMITE_SPAWN_EGG
+      - PHANTOM_SPAWN_EGG
+      - ZOMBIFIED_PIGLIN_SPAWN_EGG
+      - HOGLIN_SPAWN_EGG
+      - ZOGLIN_SPAWN_EGG
+      - VEX_SPAWN_EGG
+      - PILLAGER_SPAWN_EGG
+      - CREAKING_SPAWN_EGG
+      - DROWNED_SPAWN_EGG
+      # Hostiles with valuable drops
+      - BLAZE_SPAWN_EGG
+      - ENDERMAN_SPAWN_EGG
+      - GHAST_SPAWN_EGG
+      - WITCH_SPAWN_EGG
+      - GUARDIAN_SPAWN_EGG
+      - BREEZE_SPAWN_EGG
+      - PIGLIN_SPAWN_EGG
+      - PIGLIN_BRUTE_SPAWN_EGG
+      - VINDICATOR_SPAWN_EGG
+      # Rare drops
+      - RAVAGER_SPAWN_EGG
+      - WITHER_SKELETON_SPAWN_EGG
+      - EVOKER_SPAWN_EGG
+      # Helpers
+      - SNOW_GOLEM_SPAWN_EGG
+      - COPPER_GOLEM_SPAWN_EGG
+      - ALLAY_SPAWN_EGG
+      # Iron golem
+      - IRON_GOLEM_SPAWN_EGG
+      # Big mounts and finders
+      - SNIFFER_SPAWN_EGG
+      - HAPPY_GHAST_SPAWN_EGG
+      - WANDERING_TRADER_SPAWN_EGG
+      # Villagers trade for emeralds forever; two breed. A cured zombie villager trades at a discount.
+      - VILLAGER_SPAWN_EGG
+      - ZOMBIE_VILLAGER_SPAWN_EGG
+      # Shulkers clone each other into shell farms anywhere
+      - SHULKER_SPAWN_EGG
 
   misc:
     name: "<color:#ffa95e>Collectibles & Misc"
