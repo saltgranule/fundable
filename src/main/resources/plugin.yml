@@ -87,6 +87,20 @@ commands:
   tptoggle:
     description: Turn teleport requests on or off.
     usage: /tptoggle
+  back:
+    description: Teleport to where you last died, once.
+    usage: /back
+  msg:
+    description: Send a private message.
+    usage: /msg <player> <message>
+    aliases: [tell, w, whisper, m, pm]
+  r:
+    description: Reply to your last private message.
+    usage: /r <message>
+    aliases: [reply]
+  afk:
+    description: Mark yourself as away.
+    usage: /afk
   spawn:
     description: Teleport to the world spawn.
     usage: /spawn

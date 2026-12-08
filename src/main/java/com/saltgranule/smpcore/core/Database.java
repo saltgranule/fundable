@@ -57,6 +57,30 @@ public final class Database implements AutoCloseable {
         });
     }
 
+    /**
+     * Copies the database to dir/data-<time>.db, keeping the newest `keep` copies. Runs on the DB thread,
+     * so the copy includes every write queued before it.
+     */
+    public void backup(java.io.File dir, int keep) {
+        writer.execute(() -> {
+            dir.mkdirs();
+            var out = new java.io.File(dir, "data-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS")) + ".db");
+            try (var st = conn.createStatement()) {
+                // sqlite-jdbc's online backup command; unlike VACUUM INTO it works while other statements are open.
+                st.executeUpdate("backup to \"" + out.getAbsolutePath() + "\"");
+            } catch (SQLException e) {
+                log.log(Level.WARNING, "Database backup failed", e);
+                return;
+            }
+            var copies = dir.listFiles((d, name) -> name.startsWith("data-") && name.endsWith(".db"));
+            if (copies == null) return;
+            java.util.Arrays.sort(copies, java.util.Comparator.comparing(java.io.File::getName).reversed()); // the name sorts by time
+            for (int i = keep; i < copies.length; i++) {
+                if (!copies[i].delete()) log.warning("Could not delete old backup " + copies[i].getName());
+            }
+        });
+    }
+
     /** Finishes every queued write, then closes. */
     @Override
     public void close() {

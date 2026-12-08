@@ -27,8 +27,10 @@ public final class WarpCommands implements TabExecutor {
 
     private final WarpStore store;
     private final java.util.function.Predicate<Player> canSetHere;
+    private final com.saltgranule.smpcore.teleport.Teleporter teleporter;
 
-    public WarpCommands(WarpStore store, java.util.function.Predicate<Player> canSetHere) {
+    public WarpCommands(WarpStore store, java.util.function.Predicate<Player> canSetHere, com.saltgranule.smpcore.teleport.Teleporter teleporter) {
+        this.teleporter = teleporter;
         this.canSetHere = canSetHere;
         this.store = store;
     }
@@ -160,11 +162,12 @@ public final class WarpCommands implements TabExecutor {
             player.sendRichMessage("<color:#ff6e6e>That warp's world isn't loaded.");
             return;
         }
-        store.visit(w.name(), player.getUniqueId());
-        player.teleportAsync(new Location(world, w.x(), w.y(), w.z(), w.yaw(), w.pitch()));
-        player.sendRichMessage("<color:#ececec>Warped to <color:#ffa95e><name></color>.", Placeholder.unparsed("name", w.name()));
-        Player owner = Bukkit.getPlayer(w.owner());
-        if (owner != null && owner != player) owner.playSound(owner.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, 1.4f); // a doorbell: someone visited your warp
+        teleporter.teleport(player, () -> new Location(world, w.x(), w.y(), w.z(), w.yaw(), w.pitch()), () -> {
+            store.visit(w.name(), player.getUniqueId());
+            player.sendRichMessage("<color:#ececec>Warped to <color:#ffa95e><name></color>.", Placeholder.unparsed("name", w.name()));
+            Player owner = Bukkit.getPlayer(w.owner());
+            if (owner != null && owner != player) owner.playSound(owner.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, 1.4f); // a doorbell: someone visited your warp
+        });
     }
 
     private static long days(long ms) {

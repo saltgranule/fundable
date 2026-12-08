@@ -449,3 +449,18 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 
 ### Still open
 - Whether shops are allowed in the wilderness. Claims-only is safer and is the current rule.
+
+---
+
+## 17. Server basics (`combat/`, `teleport/`, `messages/`, `afk/`)
+
+**Done.**
+- **Combat tag:** player-vs-player hits tag both players for `combat.tag-seconds`. While tagged they can't teleport, and leaving the server kills them (kicks don't count).
+- **Teleport warmup:** every teleport goes through `Teleporter`, which waits `teleport.warmup-seconds`. Moving or taking damage cancels it.
+- **`/back`:** returns you to your last death point, once. Death points are kept in memory only.
+- **`/msg` and `/r`:** private messages. They're never relayed to Discord.
+- **AFK:** a player is marked AFK after `afk.minutes` with no head turning, chat, commands or clicks. Position changes don't count, so AFK pools don't keep anyone active.
+- **Backups:** `data.db` is copied to `backups/` a minute after startup, then every `backups.interval-hours`. The newest `backups.keep` copies are kept.
+
+### Still open
+- Whether AFK players should stop spawners spawning. AFK farming is allowed for now.

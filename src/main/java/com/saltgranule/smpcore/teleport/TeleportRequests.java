@@ -26,10 +26,12 @@ public final class TeleportRequests implements TabExecutor, Listener {
     private record Request(boolean here, long expiry) { }
 
     private final NamespacedKey blockedKey;
+    private final Teleporter teleporter;
     private final long timeoutMs;
     private final Map<UUID, LinkedHashMap<UUID, Request>> requests = new HashMap<>(); // target → (requester → request), oldest first
 
-    public TeleportRequests(JavaPlugin plugin) {
+    public TeleportRequests(JavaPlugin plugin, Teleporter teleporter) {
+        this.teleporter = teleporter;
         this.blockedKey = new NamespacedKey(plugin, "tpa_blocked");
         this.timeoutMs = plugin.getConfig().getLong("teleport.request-timeout-seconds", 60) * 1000;
     }
@@ -100,9 +102,10 @@ public final class TeleportRequests implements TabExecutor, Listener {
         Request r = requests.get(to.getUniqueId()).remove(from.getUniqueId());
         Player mover = r.here() ? to : from;
         Player dest = r.here() ? from : to;
-        mover.teleportAsync(dest.getLocation());
-        mover.sendRichMessage("<color:#6fdc8c>Teleporting to <white><name></white>.", Placeholder.unparsed("name", dest.getName()));
         dest.sendRichMessage("<color:#6fdc8c><white><name></white> is teleporting to you.", Placeholder.unparsed("name", mover.getName()));
+        // The destination is read when the warmup ends, so the mover lands where dest is by then.
+        teleporter.teleport(mover, () -> dest.isOnline() ? dest.getLocation() : null,
+                () -> mover.sendRichMessage("<color:#6fdc8c>Teleported to <white><name></white>.", Placeholder.unparsed("name", dest.getName())));
     }
 
     private void deny(Player to, String fromName) {

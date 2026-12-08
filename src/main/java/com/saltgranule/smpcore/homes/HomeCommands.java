@@ -23,8 +23,10 @@ public final class HomeCommands implements TabExecutor {
     private final HomeStore store;
     private final int max;
     private final java.util.function.Predicate<Player> canSetHere;
+    private final com.saltgranule.smpcore.teleport.Teleporter teleporter;
 
-    public HomeCommands(HomeStore store, int max, java.util.function.Predicate<Player> canSetHere) {
+    public HomeCommands(HomeStore store, int max, java.util.function.Predicate<Player> canSetHere, com.saltgranule.smpcore.teleport.Teleporter teleporter) {
+        this.teleporter = teleporter;
         this.canSetHere = canSetHere;
         this.store = store;
         this.max = max;
@@ -108,8 +110,8 @@ public final class HomeCommands implements TabExecutor {
             player.sendRichMessage("<color:#ff6e6e>That home's world isn't loaded.");
             return;
         }
-        player.teleportAsync(new Location(world, home.x(), home.y(), home.z(), home.yaw(), home.pitch()));
-        player.sendRichMessage("<color:#ececec>Teleported to <color:#ffa95e><name></color>.", Placeholder.unparsed("name", home.name()));
+        teleporter.teleport(player, () -> new Location(world, home.x(), home.y(), home.z(), home.yaw(), home.pitch()),
+                () -> player.sendRichMessage("<color:#ececec>Teleported to <color:#ffa95e><name></color>.", Placeholder.unparsed("name", home.name())));
     }
 
     @Override

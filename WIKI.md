@@ -48,10 +48,14 @@ You start with **$500**.
 | `/tpdeny [player]` (`/tpno`) | Deny a teleport request |
 | `/tptoggle` | Turn teleport requests on or off |
 | `/spawn` | Go back to the world spawn |
+| `/back` | Teleport to where you last died (once) |
+| `/msg <player> <message>` (`/tell`, `/w`, `/m`) | Private message |
+| `/r <message>` (`/reply`) | Reply to your last private message |
+| `/afk` | Mark yourself as away |
 | `/rtp` (`/wild`) | Teleport to a random safe spot in the overworld |
 | `/claim` | Open the claim map: claim, unclaim, buy chunks, settings |
 | `/claim here` / `/claim unclaim` | Claim or unclaim the chunk you're standing in |
-| `/claim show` | Outline nearby claims with particles for 10 seconds |
+| `/claim show` | Turn particle outlines of nearby claims on or off |
 | `/claim add\|remove <player>` | Add or remove a member of the claim you're standing in |
 | `/claim rename <name>` | Rename the claim you're standing in |
 | `/claim info` | Who owns this chunk, and how many chunks you have left |
@@ -302,6 +306,13 @@ Add members from the **Members** button, or with `/claim add <player>` while sta
 
 ## Homes and warps
 
+- **Warmup:** every teleport (`/home`, `/spawn`, `/rtp`, `/pwarp`, `/tpa`, `/back`) waits **3 seconds**. Moving or taking damage cancels it.
+- **Combat:** hitting or being hit by a player puts you both **in combat for 15 seconds** (shown above your hotbar).
+  - You can't teleport while in combat.
+  - **Logging out in combat kills you** and drops your items. Being kicked doesn't count.
+  - Hits blocked by a claim's PvP setting don't count.
+- **Back:** `/back` takes you to where you last died, once. It's forgotten on a server restart.
+- **AFK:** after **5 minutes** without looking around, chatting, using commands or clicking, you're marked AFK in chat and the tab list. Water streams and minecart loops don't keep you active.
 - **Spawn:** `/spawn` takes you back to the world spawn.
 - **Random teleport:** `/rtp` drops you on safe ground **500 to 5,000 blocks** from spawn, never in water, lava or a tree. Once every **5 minutes**.
 - **Homes:** up to **5**. `/sethome` with a name you already use moves that home.

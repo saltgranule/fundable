@@ -31,13 +31,15 @@ public final class WorldTeleports implements CommandExecutor {
             Material.SOUL_CAMPFIRE, Material.POINTED_DRIPSTONE);
 
     private final JavaPlugin plugin;
+    private final Teleporter teleporter;
     private final Predicate<Block> claimed;
     private final int minRadius, maxRadius, attempts;
     private final long cooldownMs;
     private final Map<UUID, Long> lastRtp = new HashMap<>();
     private final Set<UUID> searching = new HashSet<>();
 
-    public WorldTeleports(JavaPlugin plugin, Predicate<Block> claimed) {
+    public WorldTeleports(JavaPlugin plugin, Predicate<Block> claimed, Teleporter teleporter) {
+        this.teleporter = teleporter;
         this.plugin = plugin;
         this.claimed = claimed;
         var cfg = plugin.getConfig();
@@ -55,8 +57,8 @@ public final class WorldTeleports implements CommandExecutor {
         }
         World world = Bukkit.getWorlds().getFirst();
         if (command.getName().equals("spawn")) {
-            player.teleportAsync(world.getSpawnLocation().toCenterLocation().subtract(0, 0.5, 0));
-            player.sendRichMessage("<color:#6fdc8c>Teleporting to spawn.");
+            teleporter.teleport(player, () -> world.getSpawnLocation().toCenterLocation().subtract(0, 0.5, 0),
+                    () -> player.sendRichMessage("<color:#6fdc8c>Teleported to spawn."));
             return true;
         }
         UUID id = player.getUniqueId();
@@ -111,9 +113,10 @@ public final class WorldTeleports implements CommandExecutor {
             }
             searching.remove(id);
             if (!player.isOnline()) return;
-            lastRtp.put(id, System.currentTimeMillis());
-            player.teleportAsync(ground.getLocation().add(0.5, 1, 0.5));
-            player.sendRichMessage("<color:#6fdc8c>Teleported to <white>" + x + ", " + z + "</white>.");
+            teleporter.teleport(player, () -> ground.getLocation().add(0.5, 1, 0.5), () -> {
+                lastRtp.put(id, System.currentTimeMillis());
+                player.sendRichMessage("<color:#6fdc8c>Teleported to <white>" + x + ", " + z + "</white>.");
+            });
         });
     }
 

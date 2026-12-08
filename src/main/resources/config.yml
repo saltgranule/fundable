@@ -233,6 +233,21 @@ trade:
 teleport:
   # /tpa and /tpahere requests expire after this long.
   request-timeout-seconds: 60
+  # Every teleport (/home, /spawn, /rtp, /pwarp, /tpa, /back) waits this long; moving or taking damage cancels it. 0 = instant.
+  warmup-seconds: 3
+
+combat:
+  # Hitting or being hit by a player tags both for this long: no teleporting, and logging out kills you.
+  tag-seconds: 15
+
+afk:
+  # No looking around, chatting, commands or clicks for this long marks a player AFK.
+  minutes: 5
+
+backups:
+  # Copies data.db to plugins/SMPCore/backups a minute after startup, then every interval.
+  interval-hours: 24
+  keep: 7
 
 rtp:
   # /rtp lands somewhere between these distances from the overworld spawn, inside the world border.
