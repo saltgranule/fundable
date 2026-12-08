@@ -336,13 +336,17 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 
 ### What a kit is
 - A kit is a named set of items in `kits.yml`: material, display name, lore, and enchantments that **may go past vanilla caps** (applied with `addUnsafeEnchantment`). Each kit has a **tier** (Rare, Epic or Legendary) and a price. Roster: see "Kit roster" below.
+- **Every kit has its own pieces.** No two kits share an item: each piece has its own name (e.g. "Reaper's Scythe"), and no kit is built from another kit's gear.
+- **Names are bold gradients**, one gradient per kit, on the kit's icon and on every piece (`<bold><gradient:#7a5cff:#e05cff>Reaper's Scythe`). Kit item names are the one place outside the UI palette, because they're items, not menus.
+- **Netherite is for Legendary kits only.** Rare kits use iron, diamond or plain gear, and Epic kits use diamond.
 - No Mending on any kit piece, and Mending can't be added later. Kit gear wears out, so the top end keeps spending money (anvil repair with materials still works, until vanilla's "Too expensive").
 
 ### Daily rotation
 - Only a few kits are for sale at a time. The shop **rotates every 24 hours** at the same midnight as daily rewards and quests (`Period.hours(24)`).
 - Each day, `kits-per-day` kits (e.g. 4) are drawn from the pool, weighted by tier (e.g. Rare 60, Epic 30, Legendary 10). No kit appears two days in a row. With ~20 kits, a given Legendary can be gone for weeks.
 - The draw is seeded by the day number plus a random server seed saved on first start. Every restart gives the same day the same kits, and players can't predict the rotation from the source code.
-- **Stock per appearance**, by tier (e.g. Rare 5, Epic 3, Legendary 1). When it sells out, the kit shows "Sold out" until the rotation.
+- **Stock per appearance** for Rare and Epic kits (e.g. Rare 5, Epic 3). It refills each time the kit is drawn. When it sells out, the kit shows "Sold out" until the rotation.
+- **Legendary stock never refills on its own.** Each Legendary has a stock (e.g. 1) that carries across days. It's only drawn while it has stock left, so once the last copy sells, it leaves the rotation until an admin runs `/kits admin restock <kit> [amount]`.
 - **Rising price:** each copy sold in an appearance costs more than the last (`price × growth^sold`, growth e.g. 1.15).
 - **One copy per player per appearance**, so the richest player can't buy the whole stock.
 - **Numbered copies:** every piece carries its kit, a serial number and the date in lore and in its item data, e.g. "Reaper #3 (8 Dec)". Serials count across all appearances, so a low number shows an early copy.
@@ -355,7 +359,10 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
   1. Check that the kit is on offer today, the stock, the per-player limit, and that the inventory has a free slot for **every** piece. If any check fails, nothing is charged.
   2. Withdraw the price through `EconomyService`. The audit log records `kit Reaper #3`.
   3. Record the sale (queued DB write) and give the items.
-- Admins: `/kits admin give <player> <kit>` (free, audited, doesn't use stock) and `/kits admin reroll` (draws today's kits again).
+- Admins:
+  - `/kits admin give <player> <kit>` (free, audited, doesn't use stock);
+  - `/kits admin restock <kit> [amount]` (the only way a Legendary comes back; amount defaults to the tier's stock);
+  - `/kits admin reroll` (draws today's kits again).
 
 ### Keeping the power contained
 - **Anvil:** a kit piece can't go in the anvil's **second** slot, so its enchantments can never be moved onto normal gear. It can be repaired or renamed in the first slot. A result that would add Mending to a kit piece is blocked.
@@ -364,11 +371,11 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 - Kit gear drops on death like any other item, so it's real PvP loot.
 
 ### Technical
-- Table `kit_sales(serial, kit, buyer, day, price, time)`, plus the rotation seed in a one-row table. Both are loaded into memory at startup, so stock and limits never touch the database.
+- Table `kit_sales(serial, kit, buyer, day, price, time)`, table `kit_stock(kit, stock)` for Legendaries, plus the rotation seed in a one-row table. Both are loaded into memory at startup, so stock and limits never touch the database.
 - `KitStore` (no Bukkit) handles the daily draw, stock, the per-player limit, the price curve and the sale. It takes kits as String keys, like the other stores.
 - `kits.yml` is loaded **without** jar defaults (like `shop.yml`), so a kit deleted from the server's copy doesn't come back.
 - Kit pieces are tagged with a `kit` key in their item data. The anvil guard checks the tag, never the name or lore.
-- Tests: the same day always draws the same kits, no kit repeats from yesterday, stock runs out, one copy per player, the price rises within an appearance and resets on the next, and a failed withdraw records no sale.
+- Tests: the same day always draws the same kits, no kit repeats from yesterday, stock runs out, Legendary stock carries over and is only drawn while above 0, restock brings it back, one copy per player, the price rises within an appearance and resets on the next, and a failed withdraw records no sale.
 
 ### Build order
 1. `KitStore` (rotation, stock, sales), `kits.yml` and tests.
@@ -376,9 +383,46 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 3. The anvil guard, then the wiki.
 
 ### Kit roster
-To be filled in once the roster is picked.
+Prices are starting guesses; all of them, the gradients and the enchantments live in `kits.yml`. No piece has Mending.
+
+**Rare** (iron, diamond or plain gear; $40k to $75k; 5 per appearance)
+
+| Kit | Gradient | Pieces | Price |
+|---|---|---|---|
+| **Brawler** | `#ff8a5c` → `#ffd36e` | Brawler's Knuckle (diamond sword): Sharpness VI, Knockback III, Unbreaking IV | $50k |
+| **Ranger** | `#8fd96b` → `#e8f59a` | Ranger's Longbow (bow): Power VI, Punch III, Flame, Infinity, Unbreaking IV. Ranger's Hood (green leather helmet): Protection V, Projectile Protection V | $45k |
+| **Prospector** | `#c9a66b` → `#ffe08a` | Prospector's Pick (diamond pickaxe): Efficiency VI, Fortune IV, Unbreaking IV | $70k |
+| **Lumberjack** | `#a0522d` → `#e0b07a` | Lumberjack's Cleaver (diamond axe): Efficiency VII, Sharpness V, Unbreaking V | $40k |
+| **Angler** | `#5ec8ff` → `#b8f0ff` | Angler's Reel (fishing rod): Luck of the Sea V, Lure IV, Unbreaking V | $40k |
+| **Harvester** | `#f5d76e` → `#9be36b` | Harvester's Sickle (diamond hoe): Fortune V, Efficiency VI, Unbreaking V | $60k |
+| **Sentinel** | `#b0c4de` → `#ffffff` | Sentinel's Helm, Plate, Greaves and Boots (iron armour): Protection V, Thorns III, Unbreaking IV. Sentinel's Aegis (shield): Unbreaking V | $75k |
+| **Burrower** | `#8b6b4a` → `#d9c3a0` | Burrower's Spade (diamond shovel): Efficiency VIII, Unbreaking V. Burrower's Pearls (16 ender pearls) | $40k |
+
+**Epic** (diamond gear; $110k to $200k; 3 per appearance)
+
+| Kit | Gradient | Pieces | Price |
+|---|---|---|---|
+| **Reaper** | `#7a5cff` → `#e05cff` | Reaper's Scythe (diamond sword): Sharpness VII, Fire Aspect III, Looting IV, Sweeping Edge IV, Unbreaking V | $160k |
+| **Excavator** | `#ffb347` → `#ff6e3a` | Excavator's Drill (diamond pickaxe): Efficiency VIII, Fortune IV, Unbreaking V. Excavator's Auger (diamond shovel): Efficiency VIII, Unbreaking V | $180k |
+| **Marksman** | `#6ee0c8` → `#5e9bff` | Marksman's Arbalest (crossbow): Piercing V, Quick Charge IV, Unbreaking V. Marksman's Bolts (64 spectral arrows) | $110k |
+| **Tidecaller** | `#3ad0ff` → `#2a6bff` | Tidecaller's Trident: Impaling VII, Loyalty IV, Channeling, Unbreaking V. Tidecaller's Helm (turtle shell): Protection V, Respiration V, Aqua Affinity | $140k |
+| **Skyrunner** | `#b8e8ff` → `#ffffff` | Skyrunner's Wings (elytra): Unbreaking VI. Skyrunner's Treads (diamond boots): Feather Falling VI, Protection V. Skyrunner's Rockets (64 rockets) | $200k |
+| **Juggernaut** | `#8a8a8a` → `#e0e0e0` | Juggernaut's Chestplate and Leggings (diamond): Protection VI, Thorns IV, Unbreaking V | $170k |
+| **Pyromancer** | `#ff5e3a` → `#ffd15e` | Pyromancer's Bow: Power VII, Flame, Unbreaking V. Pyromancer's Robe (diamond chestplate): Fire Protection VI, Unbreaking V. Pyromancer's Embers (16 fire charges) | $120k |
+
+**Legendary** (netherite gear; $400k to $500k; 1 copy, restocked only by an admin)
+
+| Kit | Gradient | Pieces | Price |
+|---|---|---|---|
+| **Warlord** | `#c0392b` → `#ffa95e` | Warlord's Helm, Cuirass and Greaves (netherite): Protection VI, Unbreaking V. Warlord's Sabatons (netherite boots): Protection VI, Feather Falling V, Soul Speed III, Unbreaking V | $450k |
+| **Thunderlord** | `#ffe45e` → `#5ec8ff` | Thunderlord's Maul (mace): Density VII, Breach V, Wind Burst III, Unbreaking V. Thunderlord's Gusts (16 wind charges) | $400k |
+| **Worldbreaker** | `#6b3fa0` → `#ff9e5e` | The Worldbreaker (netherite pickaxe): Efficiency X, Fortune V, Unbreaking X | $500k |
+| **Dragonslayer** | `#9b5cff` → `#ff5ee0` | Dragonslayer's Fang (netherite sword): Sharpness X, Looting V, Fire Aspect III, Unbreaking V. Dragonslayer's Bow: Power VIII, Infinity, Unbreaking V | $480k |
+| **Sovereign** | `#ffd700` → `#ffffff` | Sovereign's Crown (netherite helmet): Protection VII, Thorns V, Respiration III, Unbreaking X. Sovereign's Sceptre (netherite axe): Sharpness IX, Efficiency VIII, Unbreaking X. Sovereign's Grace (2 totems of undying) | $500k |
+
+The mace has no netherite version; Thunderlord is Legendary for its power.
 
 ### Still open
-- The roster: which kits, their gear, tiers and prices.
+- Final prices. Fortune and Looting above III (Prospector, Harvester, Excavator, Reaper, Worldbreaker, Dragonslayer) raise income from ores, crops and spawners, so those kits pay for themselves over time.
 - Whether a kit needs a skill level too (e.g. Reaper needs Combat 30). That would tie the top end to the grind, not just money.
 - Whether kit gear can be traded at all (the plan says yes), or should be bound to its buyer.
