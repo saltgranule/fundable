@@ -77,7 +77,8 @@ public final class KitStore {
 
     /** Today's kits, drawn and saved the first time the day is asked for. Kits removed from the config are left out. */
     public synchronized List<String> today(long day) {
-        if (!draws.containsKey(day)) draw(day);
+        // a day saved before its kits were all removed from the config is drawn again, so it's never left empty
+        if (!draws.containsKey(day) || draws.get(day).stream().noneMatch(kits::containsKey)) draw(day);
         return draws.get(day).stream().filter(kits::containsKey).toList();
     }
 

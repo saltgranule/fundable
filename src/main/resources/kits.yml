@@ -3,7 +3,7 @@
 # To pick up a new plugin version's kits, delete this file and restart.
 
 # How many kits are on sale each day (reset at local midnight, same as daily rewards).
-per-day: 4
+per-day: 3
 # Each copy sold in one appearance costs this much more than the last (1.15 = +15%).
 price-growth: 1.15
 
@@ -14,274 +14,149 @@ tiers:
   epic: { weight: 30, stock: 3 }
   legendary: { weight: 10, stock: 1 }
 
-# Each kit is a full loadout: armour, its weapon or tools, and supplies.
+# Each kit is a full loadout: armour, a sword, a pickaxe, an axe, and a few extras.
 # Each kit: name, tier, price, gradient (two hex colours for its bold name), and pieces (one inventory slot each).
 # A piece: item (material), optional amount, enchants (may pass vanilla caps).
 # Pieces are named after the kit and the item, e.g. "Angler Chestplate", "Angler Fishing Rod".
 # Enchantment names are the vanilla ids, e.g. sharpness, fire_aspect, luck_of_the_sea. Never add mending.
 kits:
-  # Rare: iron armour.
-  brawler:
-    name: Brawler
+  # Rare: iron armour, diamond tools.
+  bone:
+    name: Bone
     tier: rare
     price: 60000
-    gradient: ["#ff8a5c", "#ffd36e"]
+    gradient: ["#d8d2b8", "#ffffff"]
+    pieces:
+      - { item: IRON_HELMET, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
+      - { item: IRON_CHESTPLATE, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
+      - { item: IRON_LEGGINGS, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
+      - { item: IRON_BOOTS, enchants: { protection: 4, feather_falling: 4, unbreaking: 4 } }
+      - { item: DIAMOND_SWORD, enchants: { sharpness: 5, smite: 6, unbreaking: 4 } }
+      - { item: DIAMOND_PICKAXE, enchants: { efficiency: 5, unbreaking: 4 } }
+      - { item: DIAMOND_AXE, enchants: { efficiency: 5, unbreaking: 4 } }
+      - { item: BOW, enchants: { power: 6, punch: 2, infinity: 1, unbreaking: 4 } }
+      - { item: ARROW }
+  knight:
+    name: Knight
+    tier: rare
+    price: 70000
+    gradient: ["#9fb4c7", "#ffffff"]
     pieces:
       - { item: IRON_HELMET, enchants: { protection: 5, unbreaking: 4 } }
       - { item: IRON_CHESTPLATE, enchants: { protection: 5, unbreaking: 4 } }
       - { item: IRON_LEGGINGS, enchants: { protection: 5, unbreaking: 4 } }
       - { item: IRON_BOOTS, enchants: { protection: 5, feather_falling: 4, unbreaking: 4 } }
-      - { item: DIAMOND_SWORD, enchants: { sharpness: 6, knockback: 3, unbreaking: 4 } }
+      - { item: DIAMOND_SWORD, enchants: { sharpness: 6, knockback: 2, unbreaking: 4 } }
+      - { item: DIAMOND_PICKAXE, enchants: { efficiency: 5, unbreaking: 4 } }
+      - { item: DIAMOND_AXE, enchants: { efficiency: 5, sharpness: 5, unbreaking: 4 } }
       - { item: SHIELD, enchants: { unbreaking: 5 } }
       - { item: COOKED_BEEF, amount: 32 }
-  ranger:
-    name: Ranger
+  dwarf:
+    name: Dwarf
     tier: rare
-    price: 65000
-    gradient: ["#8fd96b", "#e8f59a"]
-    pieces:
-      - { item: IRON_HELMET, enchants: { protection: 5, projectile_protection: 5, unbreaking: 4 } }
-      - { item: IRON_CHESTPLATE, enchants: { protection: 5, projectile_protection: 5, unbreaking: 4 } }
-      - { item: IRON_LEGGINGS, enchants: { protection: 5, projectile_protection: 5, unbreaking: 4 } }
-      - { item: IRON_BOOTS, enchants: { protection: 5, feather_falling: 4, unbreaking: 4 } }
-      - { item: BOW, enchants: { power: 6, punch: 3, flame: 1, infinity: 1, unbreaking: 4 } }
-      - { item: IRON_SWORD, enchants: { sharpness: 5, unbreaking: 4 } }
-      - { item: ARROW }
-  prospector:
-    name: Prospector
-    tier: rare
-    price: 85000
+    price: 80000
     gradient: ["#c9a66b", "#ffe08a"]
     pieces:
       - { item: IRON_HELMET, enchants: { protection: 4, respiration: 3, unbreaking: 4 } }
-      - { item: IRON_CHESTPLATE, enchants: { protection: 4, blast_protection: 5, unbreaking: 4 } }
-      - { item: IRON_LEGGINGS, enchants: { protection: 4, unbreaking: 4 } }
-      - { item: IRON_BOOTS, enchants: { protection: 4, feather_falling: 4, unbreaking: 4 } }
-      - { item: DIAMOND_PICKAXE, enchants: { efficiency: 6, fortune: 4, unbreaking: 4 } }
-      - { item: TORCH, amount: 64 }
-      - { item: BREAD, amount: 32 }
-  lumberjack:
-    name: Lumberjack
-    tier: rare
-    price: 60000
-    gradient: ["#a0522d", "#e0b07a"]
-    pieces:
-      - { item: IRON_HELMET, enchants: { protection: 5, unbreaking: 4 } }
       - { item: IRON_CHESTPLATE, enchants: { protection: 4, unbreaking: 4 } }
       - { item: IRON_LEGGINGS, enchants: { protection: 4, unbreaking: 4 } }
       - { item: IRON_BOOTS, enchants: { protection: 4, feather_falling: 4, unbreaking: 4 } }
-      - { item: DIAMOND_AXE, enchants: { efficiency: 7, sharpness: 5, unbreaking: 5 } }
-      - { item: SHEARS, enchants: { efficiency: 5, unbreaking: 5 } }
-      - { item: APPLE, amount: 32 }
-  angler:
-    name: Angler
-    tier: rare
-    price: 60000
-    gradient: ["#5ec8ff", "#b8f0ff"]
-    pieces:
-      - { item: IRON_HELMET, enchants: { protection: 5, respiration: 3, unbreaking: 5 } }
-      - { item: IRON_CHESTPLATE, enchants: { protection: 5, unbreaking: 5 } }
-      - { item: IRON_LEGGINGS, enchants: { protection: 5, unbreaking: 5 } }
-      - { item: IRON_BOOTS, enchants: { protection: 5, depth_strider: 3, unbreaking: 5 } }
-      # Lure 5 or more stops fish from biting.
-      - { item: FISHING_ROD, enchants: { luck_of_the_sea: 5, lure: 4, unbreaking: 5 } }
-      - { item: OAK_BOAT }
-      - { item: BUCKET }
-  harvester:
-    name: Harvester
-    tier: rare
-    price: 75000
-    gradient: ["#f5d76e", "#9be36b"]
-    pieces:
-      - { item: IRON_HELMET, enchants: { protection: 5, unbreaking: 4 } }
-      - { item: IRON_CHESTPLATE, enchants: { protection: 4, unbreaking: 4 } }
-      - { item: IRON_LEGGINGS, enchants: { protection: 4, unbreaking: 4 } }
-      - { item: IRON_BOOTS, enchants: { protection: 4, feather_falling: 4, unbreaking: 4 } }
-      - { item: DIAMOND_HOE, enchants: { fortune: 5, efficiency: 6, unbreaking: 5 } }
-      - { item: WHEAT_SEEDS, amount: 64 }
-      - { item: BONE_MEAL, amount: 64 }
-  sentinel:
-    name: Sentinel
-    tier: rare
-    price: 95000
-    gradient: ["#b0c4de", "#ffffff"]
-    pieces:
-      - { item: IRON_HELMET, enchants: { protection: 5, thorns: 3, unbreaking: 4 } }
-      - { item: IRON_CHESTPLATE, enchants: { protection: 5, thorns: 3, unbreaking: 4 } }
-      - { item: IRON_LEGGINGS, enchants: { protection: 5, thorns: 3, unbreaking: 4 } }
-      - { item: IRON_BOOTS, enchants: { protection: 5, thorns: 3, unbreaking: 4 } }
-      - { item: IRON_SWORD, enchants: { sharpness: 5, unbreaking: 4 } }
-      - { item: SHIELD, enchants: { unbreaking: 5 } }
-      - { item: GOLDEN_APPLE, amount: 4 }
-  burrower:
-    name: Burrower
-    tier: rare
-    price: 60000
-    gradient: ["#8b6b4a", "#d9c3a0"]
-    pieces:
-      - { item: IRON_HELMET, enchants: { protection: 4, respiration: 3, unbreaking: 4 } }
-      - { item: IRON_CHESTPLATE, enchants: { protection: 4, unbreaking: 4 } }
-      - { item: IRON_LEGGINGS, enchants: { protection: 4, unbreaking: 4 } }
-      - { item: IRON_BOOTS, enchants: { protection: 4, feather_falling: 5, unbreaking: 4 } }
-      - { item: DIAMOND_SHOVEL, enchants: { efficiency: 8, unbreaking: 5 } }
-      - { item: ENDER_PEARL, amount: 16 }
+      - { item: DIAMOND_SWORD, enchants: { sharpness: 5, unbreaking: 4 } }
+      - { item: DIAMOND_PICKAXE, enchants: { efficiency: 6, fortune: 4, unbreaking: 5 } }
+      - { item: DIAMOND_AXE, enchants: { efficiency: 6, unbreaking: 5 } }
+      - { item: DIAMOND_SHOVEL, enchants: { efficiency: 6, unbreaking: 5 } }
       - { item: TORCH, amount: 64 }
 
-  # Epic: diamond armour.
-  reaper:
-    name: Reaper
+  # Epic: diamond armour and tools.
+  paladin:
+    name: Paladin
     tier: epic
-    price: 240000
-    gradient: ["#7a5cff", "#e05cff"]
+    price: 220000
+    gradient: ["#ffe08a", "#7ec8ff"]
     pieces:
-      - { item: DIAMOND_HELMET, enchants: { protection: 5, unbreaking: 5 } }
-      - { item: DIAMOND_CHESTPLATE, enchants: { protection: 5, unbreaking: 5 } }
-      - { item: DIAMOND_LEGGINGS, enchants: { protection: 5, unbreaking: 5 } }
-      - { item: DIAMOND_BOOTS, enchants: { protection: 5, feather_falling: 5, unbreaking: 5 } }
-      - { item: DIAMOND_SWORD, enchants: { sharpness: 7, fire_aspect: 3, looting: 4, sweeping_edge: 4, unbreaking: 5 } }
-      - { item: BOW, enchants: { power: 6, infinity: 1, unbreaking: 5 } }
-      - { item: ARROW }
-  excavator:
-    name: Excavator
+      - { item: DIAMOND_HELMET, enchants: { protection: 6, unbreaking: 5 } }
+      - { item: DIAMOND_CHESTPLATE, enchants: { protection: 6, unbreaking: 5 } }
+      - { item: DIAMOND_LEGGINGS, enchants: { protection: 6, unbreaking: 5 } }
+      - { item: DIAMOND_BOOTS, enchants: { protection: 6, feather_falling: 5, unbreaking: 5 } }
+      - { item: DIAMOND_SWORD, enchants: { sharpness: 7, fire_aspect: 2, looting: 3, unbreaking: 5 } }
+      - { item: DIAMOND_PICKAXE, enchants: { efficiency: 7, fortune: 3, unbreaking: 5 } }
+      - { item: DIAMOND_AXE, enchants: { efficiency: 7, sharpness: 6, unbreaking: 5 } }
+      - { item: SHIELD, enchants: { unbreaking: 6 } }
+      - { item: GOLDEN_APPLE, amount: 8 }
+  hunter:
+    name: Hunter
     tier: epic
-    price: 260000
+    price: 200000
+    gradient: ["#8fd96b", "#e8f59a"]
+    pieces:
+      - { item: DIAMOND_HELMET, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
+      - { item: DIAMOND_CHESTPLATE, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
+      - { item: DIAMOND_LEGGINGS, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
+      - { item: DIAMOND_BOOTS, enchants: { protection: 5, feather_falling: 5, unbreaking: 5 } }
+      - { item: DIAMOND_SWORD, enchants: { sharpness: 7, looting: 4, sweeping_edge: 4, unbreaking: 5 } }
+      - { item: DIAMOND_PICKAXE, enchants: { efficiency: 7, unbreaking: 5 } }
+      - { item: DIAMOND_AXE, enchants: { efficiency: 7, unbreaking: 5 } }
+      - { item: BOW, enchants: { power: 7, flame: 1, infinity: 1, unbreaking: 5 } }
+      - { item: ARROW }
+  forgemaster:
+    name: Forgemaster
+    tier: epic
+    price: 250000
     gradient: ["#ffb347", "#ff6e3a"]
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 5, respiration: 3, aqua_affinity: 1, unbreaking: 5 } }
       - { item: DIAMOND_CHESTPLATE, enchants: { protection: 5, blast_protection: 6, unbreaking: 5 } }
       - { item: DIAMOND_LEGGINGS, enchants: { protection: 5, unbreaking: 5 } }
       - { item: DIAMOND_BOOTS, enchants: { protection: 5, feather_falling: 5, unbreaking: 5 } }
-      - { item: DIAMOND_PICKAXE, enchants: { efficiency: 8, fortune: 4, unbreaking: 5 } }
-      - { item: DIAMOND_SHOVEL, enchants: { efficiency: 8, unbreaking: 5 } }
+      - { item: DIAMOND_SWORD, enchants: { sharpness: 6, unbreaking: 5 } }
+      - { item: DIAMOND_PICKAXE, enchants: { efficiency: 8, fortune: 4, unbreaking: 6 } }
+      - { item: DIAMOND_AXE, enchants: { efficiency: 8, unbreaking: 6 } }
+      - { item: DIAMOND_SHOVEL, enchants: { efficiency: 8, unbreaking: 6 } }
       - { item: TORCH, amount: 64 }
-  marksman:
-    name: Marksman
-    tier: epic
-    price: 200000
-    gradient: ["#6ee0c8", "#5e9bff"]
-    pieces:
-      - { item: DIAMOND_HELMET, enchants: { projectile_protection: 6, unbreaking: 5 } }
-      - { item: DIAMOND_CHESTPLATE, enchants: { projectile_protection: 6, unbreaking: 5 } }
-      - { item: DIAMOND_LEGGINGS, enchants: { projectile_protection: 6, unbreaking: 5 } }
-      - { item: DIAMOND_BOOTS, enchants: { projectile_protection: 6, feather_falling: 5, unbreaking: 5 } }
-      # Quick Charge 5 or more makes the crossbow unable to charge.
-      - { item: CROSSBOW, enchants: { piercing: 5, quick_charge: 4, unbreaking: 5 } }
-      - { item: DIAMOND_SWORD, enchants: { sharpness: 5, unbreaking: 5 } }
-      - { item: SPECTRAL_ARROW, amount: 64 }
-  tidecaller:
-    name: Tidecaller
-    tier: epic
-    price: 230000
-    gradient: ["#3ad0ff", "#2a6bff"]
-    pieces:
-      - { item: TURTLE_HELMET, enchants: { protection: 5, respiration: 5, aqua_affinity: 1, unbreaking: 5 } }
-      - { item: DIAMOND_CHESTPLATE, enchants: { protection: 5, unbreaking: 5 } }
-      - { item: DIAMOND_LEGGINGS, enchants: { protection: 5, unbreaking: 5 } }
-      # Depth Strider does nothing past 3.
-      - { item: DIAMOND_BOOTS, enchants: { protection: 5, depth_strider: 3, unbreaking: 5 } }
-      - { item: TRIDENT, enchants: { impaling: 7, loyalty: 4, channeling: 1, unbreaking: 5 } }
-      - { item: CONDUIT }
-  skyrunner:
-    name: Skyrunner
-    tier: epic
-    price: 280000
-    gradient: ["#b8e8ff", "#ffffff"]
-    pieces:
-      - { item: DIAMOND_HELMET, enchants: { protection: 5, unbreaking: 5 } }
-      - { item: DIAMOND_CHESTPLATE, enchants: { protection: 5, unbreaking: 5 } }
-      - { item: DIAMOND_LEGGINGS, enchants: { protection: 5, unbreaking: 5 } }
-      - { item: DIAMOND_BOOTS, enchants: { feather_falling: 6, protection: 5, unbreaking: 5 } }
-      - { item: ELYTRA, enchants: { unbreaking: 6 } }
-      - { item: FIREWORK_ROCKET, amount: 64 }
-  juggernaut:
-    name: Juggernaut
-    tier: epic
-    price: 250000
-    gradient: ["#8a8a8a", "#e0e0e0"]
-    pieces:
-      - { item: DIAMOND_HELMET, enchants: { protection: 6, thorns: 4, unbreaking: 5 } }
-      - { item: DIAMOND_CHESTPLATE, enchants: { protection: 6, thorns: 4, unbreaking: 5 } }
-      - { item: DIAMOND_LEGGINGS, enchants: { protection: 6, thorns: 4, unbreaking: 5 } }
-      - { item: DIAMOND_BOOTS, enchants: { protection: 6, thorns: 4, unbreaking: 5 } }
-      - { item: DIAMOND_AXE, enchants: { sharpness: 6, unbreaking: 5 } }
-      - { item: SHIELD, enchants: { unbreaking: 6 } }
-  pyromancer:
-    name: Pyromancer
-    tier: epic
-    price: 200000
-    gradient: ["#ff5e3a", "#ffd15e"]
-    pieces:
-      - { item: DIAMOND_HELMET, enchants: { fire_protection: 6, unbreaking: 5 } }
-      - { item: DIAMOND_CHESTPLATE, enchants: { fire_protection: 6, unbreaking: 5 } }
-      - { item: DIAMOND_LEGGINGS, enchants: { fire_protection: 6, unbreaking: 5 } }
-      - { item: DIAMOND_BOOTS, enchants: { fire_protection: 6, feather_falling: 5, unbreaking: 5 } }
-      - { item: BOW, enchants: { power: 7, flame: 1, infinity: 1, unbreaking: 5 } }
-      - { item: DIAMOND_SWORD, enchants: { sharpness: 5, fire_aspect: 3, unbreaking: 5 } }
-      - { item: ARROW }
-      - { item: FIRE_CHARGE, amount: 16 }
 
-  # Legendary: netherite armour.
+  # Legendary: netherite armour and tools.
   warlord:
     name: Warlord
     tier: legendary
-    price: 700000
+    price: 750000
     gradient: ["#c0392b", "#ffa95e"]
     pieces:
-      - { item: NETHERITE_HELMET, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_LEGGINGS, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_BOOTS, enchants: { protection: 6, feather_falling: 5, soul_speed: 3, unbreaking: 5 } }
-      - { item: NETHERITE_SWORD, enchants: { sharpness: 7, knockback: 2, sweeping_edge: 4, unbreaking: 5 } }
-      - { item: SHIELD, enchants: { unbreaking: 6 } }
+      - { item: NETHERITE_HELMET, enchants: { protection: 7, unbreaking: 6 } }
+      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 7, unbreaking: 6 } }
+      - { item: NETHERITE_LEGGINGS, enchants: { protection: 7, unbreaking: 6 } }
+      - { item: NETHERITE_BOOTS, enchants: { protection: 7, feather_falling: 6, unbreaking: 6 } }
+      - { item: NETHERITE_SWORD, enchants: { sharpness: 10, fire_aspect: 3, looting: 4, sweeping_edge: 4, unbreaking: 6 } }
+      - { item: NETHERITE_PICKAXE, enchants: { efficiency: 8, fortune: 3, unbreaking: 6 } }
+      - { item: NETHERITE_AXE, enchants: { efficiency: 8, sharpness: 8, unbreaking: 6 } }
+      - { item: SHIELD, enchants: { unbreaking: 8 } }
       - { item: GOLDEN_APPLE, amount: 16 }
-  thunderlord:
-    name: Thunderlord
+  dragon:
+    name: Dragon
     tier: legendary
-    price: 650000
-    gradient: ["#ffe45e", "#5ec8ff"]
+    price: 700000
+    gradient: ["#9b5cff", "#ff5ee0"]
     pieces:
-      - { item: NETHERITE_HELMET, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_LEGGINGS, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_BOOTS, enchants: { protection: 6, feather_falling: 6, unbreaking: 5 } }
-      - { item: MACE, enchants: { density: 7, breach: 5, wind_burst: 3, unbreaking: 5 } }
-      - { item: WIND_CHARGE, amount: 64 }
-  worldbreaker:
-    name: Worldbreaker
+      - { item: NETHERITE_HELMET, enchants: { protection: 6, projectile_protection: 6, unbreaking: 6 } }
+      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, projectile_protection: 6, unbreaking: 6 } }
+      - { item: NETHERITE_LEGGINGS, enchants: { protection: 6, projectile_protection: 6, unbreaking: 6 } }
+      - { item: NETHERITE_BOOTS, enchants: { protection: 6, feather_falling: 6, unbreaking: 6 } }
+      - { item: NETHERITE_SWORD, enchants: { sharpness: 9, looting: 5, fire_aspect: 3, unbreaking: 6 } }
+      - { item: NETHERITE_PICKAXE, enchants: { efficiency: 8, fortune: 3, unbreaking: 6 } }
+      - { item: NETHERITE_AXE, enchants: { efficiency: 8, unbreaking: 6 } }
+      - { item: BOW, enchants: { power: 9, flame: 1, infinity: 1, unbreaking: 6 } }
+      - { item: ARROW }
+  titan:
+    name: Titan
     tier: legendary
     price: 800000
     gradient: ["#6b3fa0", "#ff9e5e"]
     pieces:
-      - { item: NETHERITE_HELMET, enchants: { protection: 6, respiration: 3, aqua_affinity: 1, unbreaking: 5 } }
-      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, blast_protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_LEGGINGS, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_BOOTS, enchants: { protection: 6, feather_falling: 6, unbreaking: 5 } }
+      - { item: NETHERITE_HELMET, enchants: { protection: 6, respiration: 3, aqua_affinity: 1, unbreaking: 6 } }
+      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, blast_protection: 7, unbreaking: 6 } }
+      - { item: NETHERITE_LEGGINGS, enchants: { protection: 6, unbreaking: 6 } }
+      - { item: NETHERITE_BOOTS, enchants: { protection: 6, feather_falling: 6, unbreaking: 6 } }
+      - { item: NETHERITE_SWORD, enchants: { sharpness: 8, unbreaking: 6 } }
       - { item: NETHERITE_PICKAXE, enchants: { efficiency: 10, fortune: 5, unbreaking: 10 } }
-      - { item: NETHERITE_SHOVEL, enchants: { efficiency: 10, unbreaking: 10 } }
       - { item: NETHERITE_AXE, enchants: { efficiency: 10, unbreaking: 10 } }
-  dragonslayer:
-    name: Dragonslayer
-    tier: legendary
-    price: 750000
-    gradient: ["#9b5cff", "#ff5ee0"]
-    pieces:
-      - { item: NETHERITE_HELMET, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_LEGGINGS, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_BOOTS, enchants: { protection: 6, feather_falling: 6, unbreaking: 5 } }
-      - { item: NETHERITE_SWORD, enchants: { sharpness: 10, looting: 5, fire_aspect: 3, unbreaking: 5 } }
-      - { item: BOW, enchants: { power: 8, infinity: 1, unbreaking: 5 } }
-      - { item: ARROW }
-  sovereign:
-    name: Sovereign
-    tier: legendary
-    price: 800000
-    gradient: ["#ffd700", "#ffffff"]
-    pieces:
-      - { item: NETHERITE_HELMET, enchants: { protection: 7, thorns: 5, respiration: 3, unbreaking: 10 } }
-      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 7, thorns: 5, unbreaking: 10 } }
-      - { item: NETHERITE_LEGGINGS, enchants: { protection: 7, thorns: 5, unbreaking: 10 } }
-      - { item: NETHERITE_BOOTS, enchants: { protection: 7, feather_falling: 6, unbreaking: 10 } }
-      - { item: NETHERITE_AXE, enchants: { sharpness: 9, efficiency: 8, unbreaking: 10 } }
-      - { item: TOTEM_OF_UNDYING, amount: 2 }
-      - { item: ENCHANTED_GOLDEN_APPLE, amount: 2 }
+      - { item: NETHERITE_SHOVEL, enchants: { efficiency: 10, unbreaking: 10 } }
+      - { item: TORCH, amount: 64 }

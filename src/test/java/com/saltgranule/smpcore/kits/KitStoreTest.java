@@ -55,6 +55,11 @@ class KitStoreTest {
         Database again = open();
         assertEquals(day1, store(again, economy(again), 2, kits).today(1), "a restart keeps the day's kits");
         again.close();
+
+        Database renamed = open();
+        assertEquals(List.of("n1"), store(renamed, economy(renamed), 2, List.of(new Kit("n1", Tier.RARE, 1000))).today(1),
+                "a day whose kits were all removed is drawn again from the new ones");
+        renamed.close();
     }
 
     @Test
