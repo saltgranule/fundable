@@ -31,6 +31,24 @@ import java.util.regex.Pattern;
 /** The /claim chunk map, the claims list, claim settings and members. Every click re-checks ownership. */
 public final class ClaimMenus implements Listener {
 
+    /** Claim colours, in dye-wheel order: pastel versions of each dye so names stay readable on the dark sidebar. */
+    static final Map<Material, Integer> DYES = dyes(
+            Material.WHITE_DYE, 0xffffff, Material.LIGHT_GRAY_DYE, 0xdedede, Material.GRAY_DYE, 0xb8b8b8, Material.BLACK_DYE, 0x8a8a8a,
+            Material.BROWN_DYE, 0xc9a27e, Material.RED_DYE, 0xff8a8a, Material.ORANGE_DYE, 0xffb37a, Material.YELLOW_DYE, 0xffe680,
+            Material.LIME_DYE, 0xb5f07a, Material.GREEN_DYE, 0x8fcf8f, Material.CYAN_DYE, 0x7fd6d6, Material.LIGHT_BLUE_DYE, 0x9fd4ff,
+            Material.BLUE_DYE, 0x8fa8ff, Material.PURPLE_DYE, 0xc49bff, Material.MAGENTA_DYE, 0xf59cf0, Material.PINK_DYE, 0xffb3d1);
+
+    private static Map<Material, Integer> dyes(Object... pairs) {
+        var map = new java.util.LinkedHashMap<Material, Integer>();
+        for (int i = 0; i < pairs.length; i += 2) map.put((Material) pairs[i], (Integer) pairs[i + 1]);
+        return java.util.Collections.unmodifiableMap(map);
+    }
+
+    private static String hex(int rgb) {
+        return String.format("#%06x", rgb);
+    }
+
+
     /** Letters, numbers, spaces and a little punctuation; no < or >, since names go straight into MiniMessage text. */
     static final Pattern NAME = Pattern.compile("[A-Za-z0-9 _!?.'&+-]{1,20}");
 
@@ -265,7 +283,33 @@ public final class ClaimMenus implements Listener {
         });
         menu.button(49, Icons.named(Material.PLAYER_HEAD, "<color:#ffcf9e>Members",
                 "<color:#ececec>Members: <white>" + store.members(claim).size(), "", "<color:#ffcf9e>Click to add or remove"), p -> members(p, claim));
+        Material dye = DYES.entrySet().stream().filter(e -> e.getValue() == claim.color).map(Map.Entry::getKey).findFirst().orElse(Material.WHITE_DYE);
+        menu.button(51, Icons.named(dye, "<color:#ffcf9e>Colour",
+                "<color:#ececec>Now: " + (claim.color < 0 ? "<white>None" : "<color:" + hex(claim.color) + ">" + claim.name),
+                "<color:#b5b5b5>Shown on the scoreboard and tab list", "<color:#b5b5b5>while players are in this claim.", "", "<color:#ffcf9e>Click to choose"), p -> colors(p, claim));
         menu.open(player);
+    }
+
+    private void colors(Player player, Claim claim) {
+        if (!owns(player, claim)) return;
+        var menu = new Menu(3, claim.name + " colour");
+        int i = 0;
+        for (var e : DYES.entrySet()) {
+            int rgb = e.getValue();
+            int slot = i < 8 ? i : i + 1; // two rows of 8
+            i++;
+            menu.button(slot, Icons.named(e.getKey(), "<color:" + hex(rgb) + "><bold>" + claim.name,
+                    rgb == claim.color ? "<color:#6fdc8c>Current colour" : "<color:#ffcf9e>Click to use"), p -> setColor(p, claim, rgb));
+        }
+        menu.button(18, Icons.named(Material.ARROW, "<color:#ffcf9e>Back"), p -> settings(p, claim));
+        menu.button(22, Icons.named(Material.BARRIER, "<color:#ffcf9e>No colour", "<color:#b5b5b5>Back to plain white"), p -> setColor(p, claim, -1));
+        menu.open(player);
+    }
+
+    private void setColor(Player player, Claim claim, int rgb) {
+        if (!owns(player, claim)) return;
+        store.setColor(claim, rgb);
+        settings(player, claim);
     }
 
     private ItemStack permIcon(Claim claim, Role role, Perm perm) {

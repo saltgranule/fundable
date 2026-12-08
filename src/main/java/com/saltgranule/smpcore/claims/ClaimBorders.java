@@ -2,6 +2,8 @@ package com.saltgranule.smpcore.claims;
 
 import com.saltgranule.smpcore.claims.ClaimStore.Claim;
 import com.saltgranule.smpcore.claims.ClaimStore.Pos;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -9,6 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -17,17 +20,36 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
-/** Action bar when crossing into or out of a claim, and /claim show particle outlines. */
+/**
+ * Action bar when crossing into or out of a claim, particle walls along claim edges near each player
+ * (green for your own claims, orange for anyone else's), and /claim show outlines.
+ */
 public final class ClaimBorders implements Listener {
 
     private static final int RADIUS = 4; // chunks around the player outlined by /claim show
+    private static final Particle.DustOptions YOURS = new Particle.DustOptions(Color.fromRGB(0x6fdc8c), 1.5f);
+    private static final Particle.DustOptions OTHERS = new Particle.DustOptions(Color.fromRGB(0xffa95e), 1.5f);
 
     private final Plugin plugin;
     private final ClaimStore store;
+    private final boolean walls;
+    private final double distance;
+    private final long interval;
 
-    public ClaimBorders(Plugin plugin, ClaimStore store) {
+    public ClaimBorders(Plugin plugin, ClaimStore store, ConfigurationSection borders) {
         this.plugin = plugin;
         this.store = store;
+        this.walls = borders == null || borders.getBoolean("enabled", true);
+        this.distance = borders == null ? 8 : borders.getDouble("distance", 8);
+        this.interval = borders == null ? 10 : Math.max(1, borders.getLong("interval-ticks", 10));
+    }
+
+    /** Starts the edge walls; each player sees only the edges within distance of them. */
+    public void start() {
+        if (!walls) return;
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            for (Player player : Bukkit.getOnlinePlayers()) walls(player);
+        }, interval, interval);
     }
 
     private static Pos pos(Location loc) {
@@ -54,14 +76,14 @@ public final class ClaimBorders implements Listener {
         }
     }
 
-    /** {@code <claim>}: the land the player stands in, for the scoreboard. */
+    /** {@code <claim>}: the land the player stands in, in the claim's colour if it has one, for the scoreboard and tab list. */
     public TagResolver placeholder(Player player) {
         Claim claim = store.at(pos(player.getLocation()));
         String text = claim == null ? "Wilderness"
                 : claim.owner.equals(ClaimStore.SERVER) ? claim.name
                 : claim.owner.equals(player.getUniqueId()) ? "Your " + claim.name
                 : ClaimMenus.ownerName(claim) + "'s " + claim.name;
-        return Placeholder.unparsed("claim", text);
+        return Placeholder.component("claim", Component.text(text, claim == null || claim.color < 0 ? null : TextColor.color(claim.color)));
     }
 
     /** Outlines nearby claim edges for 10 seconds, visible only to this player. */
@@ -87,17 +109,38 @@ public final class ClaimBorders implements Listener {
                 Pos p = new Pos(center.world(), center.x() + dx, center.z() + dz);
                 Claim claim = store.at(p);
                 if (claim == null) continue;
-                var dust = new Particle.DustOptions(switch (store.role(claim, player.getUniqueId())) {
-                    case OWNER -> Color.fromRGB(0x6fdc8c);
-                    case MEMBER -> Color.fromRGB(0xffa95e);
-                    case VISITOR -> Color.fromRGB(0xff6e6e);
-                }, 1.5f);
+                var dust = claim.owner.equals(player.getUniqueId()) ? YOURS : OTHERS;
                 int x0 = p.x() * 16, z0 = p.z() * 16;
                 // Only edges where this claim ends, so a big claim shows its outline, not a grid.
                 if (store.at(new Pos(p.world(), p.x(), p.z() - 1)) != claim) line(player, dust, x0, z0, 1, 0, y);
                 if (store.at(new Pos(p.world(), p.x(), p.z() + 1)) != claim) line(player, dust, x0, z0 + 16, 1, 0, y);
                 if (store.at(new Pos(p.world(), p.x() - 1, p.z())) != claim) line(player, dust, x0, z0, 0, 1, y);
                 if (store.at(new Pos(p.world(), p.x() + 1, p.z())) != claim) line(player, dust, x0 + 16, z0, 0, 1, y);
+            }
+        }
+    }
+
+    /** A wall 3 blocks high along every claim edge within distance of the player, in the 3x3 chunks around them. */
+    private void walls(Player player) {
+        Location loc = player.getLocation();
+        Pos center = pos(loc);
+        double px = loc.getX(), pz = loc.getZ(), max = distance * distance;
+        int y = loc.getBlockY();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                Pos p = center.offset(dx, dz);
+                Claim claim = store.at(p);
+                if (claim == null) continue;
+                var dust = claim.owner.equals(player.getUniqueId()) ? YOURS : OTHERS;
+                int x0 = p.x() * 16, z0 = p.z() * 16;
+                for (int[] edge : new int[][]{{0, -1, x0, z0, 1, 0}, {0, 1, x0, z0 + 16, 1, 0}, {-1, 0, x0, z0, 0, 1}, {1, 0, x0 + 16, z0, 0, 1}}) {
+                    if (store.at(p.offset(edge[0], edge[1])) == claim) continue;
+                    for (int i = 0; i <= 16; i++) {
+                        double x = edge[2] + i * edge[4], z = edge[3] + i * edge[5];
+                        if ((x - px) * (x - px) + (z - pz) * (z - pz) > max) continue;
+                        for (int h = 0; h < 3; h++) player.spawnParticle(Particle.DUST, x, y + h + 0.5, z, 1, dust);
+                    }
+                }
             }
         }
     }

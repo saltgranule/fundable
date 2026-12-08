@@ -280,6 +280,8 @@ For each action, the player's role in that claim needs the matching permission:
   - projectiles from outside hitting protected mobs and blocks
 
 ### Feedback
+- Claim edges within 8 blocks of a player show as a 3-high particle wall, green for the player's own claims and orange for anyone else's (only that player sees them; `claims.yml` `borders`).
+- Owners can colour a claim with one of the 16 dyes (pastel versions, so they read on the dark sidebar). `<claim>` on the scoreboard and tab list uses that colour.
 - Action bar on crossing a border: "Entering <claim name> (<owner>)" or "Entering the wild".
 - `/claim show` draws particle borders around nearby claim edges for 10 seconds, rendered only for that player.
 - A clear red message when an action is blocked, rate-limited so mining against a wall doesn't spam chat.
@@ -417,3 +419,45 @@ The mace has no netherite version; Thunderlord's netherite armour carries it.
 - Final prices. Fortune and Looting above III (Dwarf, Paladin, Hunter, Forge, Warlord, Dragon, Titan) raise income from ores, crops and spawners, so those kits pay for themselves over time.
 - Whether a kit needs a skill level too (e.g. Warlord needs Combat 30). That would tie the top end to the grind, not just money.
 - Whether kit gear can be traded at all (the plan says yes), or should be bound to its buyer.
+
+## 16. Chest shops (`chestshops/`), planned
+
+A chest shop is a chest in your claim that sells to (or buys from) other players while you're away. It gives the server shopping districts and lets players set their own prices, which `/ah` (one listing at a time) and buy orders (buying only) don't cover.
+
+### How it works
+- **Making one:** put a sign on a chest in your own claim and write `[shop]` on its first line. A small GUI opens:
+  - **Item:** place the item to trade in a slot. It's copied, not taken, so enchanted books, potions and kit-free gear match exactly.
+  - **Mode:** **Selling** (players buy from the chest) or **Buying** (players sell into it and you pay).
+  - **Amount per trade** (1 to 64) and **price** (typed in chat, like claim names).
+  The plugin then rewrites the sign in the UI palette: item, amount, price, mode, owner.
+- **Shopping:** right-click the sign or the chest. A customer never sees inside the chest. A small GUI shows the item, price, stock (or how much the owner can still pay), and buttons for 1, 4, 16 trades or as many as fit.
+- **Display:** a floating item (an `ItemDisplay` entity) above the chest, so a row of shops reads at a glance. Only shops in loaded chunks spawn it, and it's removed with the shop.
+- **Finding shops:** `/chestshops <item>` lists every shop trading that item, cheapest first, with its owner, coordinates and stock. No teleport: walking to a shopping district is part of it (player warps already cover advertising).
+- **Owners:** `/chestshops mine` lists your shops and their stock. Sales made while you're offline are summed up on your next join ("Your shops made $1,240 from 31 sales").
+
+### Never cut
+- **Atomic trades.** On the main thread, in one call: check stock and the customer's space (or the owner's balance and the chest's space), move the items, then the money through `EconomyService.transfer`. If the money fails, the items go back. Matching uses `isSimilar` against the saved item, never the clicked item.
+- **Nothing leaks out of a shop chest.** Only the owner opens or breaks it (members too, with the claim's Containers permission). Hoppers, minecarts, droppers and explosions can't take from it; double chests are protected on both halves; the sign can't be broken or edited by anyone else.
+- **Claims only.** Shops can only be made inside your own claim, so claim protection already covers the area. If the claim is lost (expiry or unclaim), the shop stops trading and becomes a normal chest.
+- **Audit:** every trade is a `transfer` row (note `chestshop #id 16 wheat`) plus a `chest_shop_sales` row. Discord's econ channel and `/eco stats` pick it up for free.
+
+### Settings (`chestshops.yml`)
+- `max-shops` per player (e.g. 20; more with a permission).
+- `tax`: share of each sale taken as a money sink (e.g. 2%). This needs `EconomyService` to take the transfer and the tax in one step.
+- `min-price` per item, so nobody floods chat or finders with $0.01 listings.
+
+### Technical
+- Table `chest_shops(id, owner, world, x, y, z, item BLOB, amount, price, mode, created)`, kept in memory by block position, plus `chest_shop_sales(shop, customer, count, total, time)`.
+- Listeners: sign change (create), interact (shop GUI), break/explode/hopper/piston (protection), chunk load/unload (displays), join (offline summary).
+- Tests: a sale moves exact items and money or nothing; a buying shop with a broke owner refuses; a full customer inventory refuses; the tax adds up.
+
+### Build order
+1. Store, creation via sign and GUI, protection.
+2. Customer GUI and trades, with tests.
+3. Floating displays, `/chestshops <item>` finder, offline summary.
+
+### Still open
+- Signs or a command (`/chestshop create` while looking at a chest)? Signs are what players know from other servers; the plan uses them.
+- Tax rate, or no tax (`/ah` and coinflip already tax).
+- Whether shops may also sell to the server's `/sell` prices as a floor (probably not: it would turn chest shops into a second `/sell`).
+- Whether shops are allowed in the wilderness. Claims-only is safer and is the default.

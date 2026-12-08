@@ -59,10 +59,13 @@ class ClaimStoreTest {
         assertEquals(Result.REMOVED, store.unclaim(a, p(20, 20)));
         assertEquals(Result.CLAIMED, store.claim(a, p(40, 40)), "removing a claim frees a claim slot");
         assertEquals(Set.of("Claim 1", "Claim 2", "Claim 3"), Set.copyOf(store.claims(a).stream().map(c -> c.name).toList()));
+        assertEquals(-1, store.at(p(0, 0)).color, "new claims have no colour");
+        store.setColor(store.at(p(0, 0)), 0xffb3d1);
         db.close();
 
         store = new ClaimStore(db = open(), economy(db), settings);
         assertEquals(3, store.claims(a).size(), "claims survive a restart");
+        assertEquals(0xffb3d1, store.at(p(0, 0)).color, "and so does their colour");
         assertEquals(2, store.size(store.at(p(1, 0))));
         assertNull(store.at(p(20, 20)));
         assertEquals(1, store.chunksLeft(a));

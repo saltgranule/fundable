@@ -192,7 +192,7 @@ scoreboard:
 # Tab list text above and below the player list. Same placeholders as the scoreboard.
 tablist:
   header: "\n<bold><color:#ffa95e><server></color></bold>\n"
-  footer: "\n<color:#ececec>Money <bold><color:#ffa95e><money></bold>  <color:#ececec>Rank <bold><color:#ffcf9e>#<rank></bold>\n<color:#ffa95e><ip>\n"
+  footer: "\n<color:#ececec>Money <bold><color:#ffa95e><money></bold>  <color:#ececec>Rank <bold><color:#ffcf9e>#<rank></bold>\n<color:#ececec>Land <bold><color:#ffffff><claim></bold>\n<color:#ffa95e><ip>\n"
 
 auction:
   # Charged when listing: this share of the price, but at least min-listing-fee dollars. Not refunded.

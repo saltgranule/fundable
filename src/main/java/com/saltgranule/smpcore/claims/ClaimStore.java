@@ -44,6 +44,7 @@ public final class ClaimStore {
         public final int id;
         public final UUID owner;
         public String name; // set only through rename()
+        public int color = -1; // RGB from a dye, -1 for none; set only through setColor()
         int memberPerms, visitorPerms, flags;
         final Set<UUID> members = new HashSet<>();
         final Set<Pos> chunks = new HashSet<>();
@@ -78,18 +79,20 @@ public final class ClaimStore {
                 st.execute("CREATE TABLE IF NOT EXISTS claim_members (claim INTEGER NOT NULL REFERENCES claims(id) ON DELETE CASCADE,"
                         + " player TEXT NOT NULL, PRIMARY KEY (claim, player))");
                 st.execute("CREATE TABLE IF NOT EXISTS claim_balance (owner TEXT PRIMARY KEY, bought INTEGER NOT NULL)");
-                boolean hasFlags = false;
+                var columns = new HashSet<String>();
                 try (var rs = st.executeQuery("PRAGMA table_info(claims)")) {
-                    while (rs.next()) hasFlags |= rs.getString("name").equals("flags");
+                    while (rs.next()) columns.add(rs.getString("name"));
                 }
-                if (!hasFlags) st.execute("ALTER TABLE claims ADD COLUMN flags INTEGER NOT NULL DEFAULT 0");
+                if (!columns.contains("flags")) st.execute("ALTER TABLE claims ADD COLUMN flags INTEGER NOT NULL DEFAULT 0");
+                if (!columns.contains("color")) st.execute("ALTER TABLE claims ADD COLUMN color INTEGER NOT NULL DEFAULT -1");
                 try (var rs = st.executeQuery("SELECT owner, bought FROM claim_balance")) {
                     while (rs.next()) bought.put(UUID.fromString(rs.getString(1)), rs.getInt(2));
                 }
-                try (var rs = st.executeQuery("SELECT id, owner, name, member_perms, visitor_perms, flags FROM claims")) {
+                try (var rs = st.executeQuery("SELECT id, owner, name, member_perms, visitor_perms, flags, color FROM claims")) {
                     while (rs.next()) {
                         var c = new Claim(rs.getInt(1), UUID.fromString(rs.getString(2)), rs.getString(3), rs.getInt(4), rs.getInt(5));
                         c.flags = rs.getInt(6);
+                        c.color = rs.getInt(7);
                         byId.put(c.id, c);
                         nextId = Math.max(nextId, c.id + 1);
                     }
@@ -159,6 +162,17 @@ public final class ClaimStore {
         db.write(conn -> {
             try (var ps = conn.prepareStatement("UPDATE claims SET name = ? WHERE id = ?")) {
                 ps.setString(1, name);
+                ps.setInt(2, claim.id);
+                ps.executeUpdate();
+            }
+        });
+    }
+
+    public synchronized void setColor(Claim claim, int color) {
+        claim.color = color;
+        db.write(conn -> {
+            try (var ps = conn.prepareStatement("UPDATE claims SET color = ? WHERE id = ?")) {
+                ps.setInt(1, color);
                 ps.setInt(2, claim.id);
                 ps.executeUpdate();
             }

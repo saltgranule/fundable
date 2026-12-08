@@ -240,10 +240,12 @@ Click a gray chunk to claim it, or one of your green chunks to unclaim it.
 - Unclaiming gives the chunk back to spend anywhere.
 - **Buy more chunks** from the map. The first extra chunk is **$2,000**, and each one after costs 5% more (25 chunks in total cost about $66K, 50 about $320K).
 - You can't claim near spawn, or right next to someone else's claim.
-- Walking into a claim shows whose it is above your hotbar. **Show borders** (or `/claim show`) outlines nearby claims.
+- Walking into a claim shows whose it is above your hotbar.
+- Claim edges near you show as a wall of particles: **green** for your own claims, **orange** for anyone else's. **Show borders** (or `/claim show`) outlines every claim within 4 chunks for 10 seconds.
 
-**Your claims** lists your claims. Click one for its settings: permissions, toggles, members, and **Rename**
+**Your claims** lists your claims. Click one for its settings: permissions, toggles, members, **Colour** and **Rename**
 (click it and type the new name in chat, or use `/claim rename <name>` while standing in the claim).
+**Colour** opens a wheel of the 16 dyes: pick one and the claim's name shows in that colour on the scoreboard and tab list for everyone standing in it.
 
 **Roles.** Each claim has its own settings:
 
@@ -266,7 +268,7 @@ Natural hostile mobs can always be killed anywhere.
 Add members from the **Members** button, or with `/claim add <player>` while standing in the claim.
 
 - Homes and player warps can only be set in a claim if your role there has **Set homes and warps**. Visiting is always fine.
-- The scoreboard's **Land** line shows whose claim you're in, or Wilderness.
+- The scoreboard's and tab list's **Land** line shows whose claim you're in (in the claim's colour), or Wilderness.
 - `/rtp` never lands you in a claim.
 - **Expiry:** if you're offline for **30 days**, your claims are removed and the land becomes wild. Your chunk balance stays.
 - Spawn is a server claim.
