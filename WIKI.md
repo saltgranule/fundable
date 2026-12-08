@@ -171,7 +171,7 @@ Buy orders work the other way round from the auction house: you say what you wan
 
 ## Kits
 
-Kits are full loadouts of overpowered gear: a four-piece armour set, a sword, a pickaxe, an axe and a few extras, with enchantments
+Kits are full loadouts of overpowered gear: a four-piece armour set, a sword, a pickaxe, an axe and one or two extras, with enchantments
 past the vanilla limits. They cost a lot and are hard to get.
 `/kits` shows **today's kits**. Click one to preview every piece, then buy it.
 
@@ -180,7 +180,7 @@ past the vanilla limits. They cost a lot and are hard to get.
 - **Limited copies**, and **one copy per player** each time a kit is on sale. Each copy costs **15%** more than the one before,
   so buying early is cheaper.
 - **Every copy is numbered**, e.g. "Knight kit #3, 8 Dec 2026".
-- You need a free inventory slot for every piece (9 per kit). Nothing is charged if a purchase fails.
+- You need a free inventory slot for every piece (8 or 9 per kit). Nothing is charged if a purchase fails.
 
 | Tier | Gear | Price | Copies |
 |---|---|---|---|
@@ -193,14 +193,14 @@ Every kit has armour, a sword, a pickaxe and an axe. What sets them apart:
 | Kit | Tier | Built for | Extras |
 |---|---|---|---|
 | **Bone** | Rare | Ranged fights: arrow-proof armour, Smite sword | Bow (Power VI, Infinity) |
-| **Knight** | Rare | Close combat: Protection V, Sharpness VI | Shield, steak |
-| **Dwarf** | Rare | Mining: Efficiency VI, Fortune IV pickaxe | Shovel, torches |
-| **Paladin** | Epic | All-rounder: Protection VI, Sharpness VII, Fortune III | Shield, golden apples |
+| **Knight** | Rare | Close combat: Protection V, Sharpness VI | Shield |
+| **Dwarf** | Rare | Mining: Efficiency VI, Fortune IV pickaxe | Shovel |
+| **Paladin** | Epic | All-rounder: Protection VI, Sharpness VII, Fortune III | Shield |
 | **Hunter** | Epic | Mobs and loot: Looting IV sword | Bow (Power VII, Flame, Infinity) |
-| **Forgemaster** | Epic | Mining: Efficiency VIII, Fortune IV pickaxe | Shovel, torches |
-| **Warlord** | Legendary | PvP: Protection VII, Sharpness X | Shield, golden apples |
+| **Forge** | Epic | Mining: Efficiency VIII, Fortune IV pickaxe | Shovel |
+| **Warlord** | Legendary | PvP: Protection VII, Sharpness X | Shield |
 | **Dragon** | Legendary | Combat and loot: Sharpness IX, Looting V | Bow (Power IX, Flame, Infinity) |
-| **Titan** | Legendary | Mining: Efficiency X on every tool, Fortune V pickaxe | Shovel, torches |
+| **Titan** | Legendary | Mining: Efficiency X on every tool, Fortune V pickaxe | Shovel |
 
 **Kit gear wears out.** It has no Mending, and Mending can't be added to it. You can still repair or rename it in an anvil,
 but a kit piece can't be used as the second item, so its enchantments never move onto other gear.
