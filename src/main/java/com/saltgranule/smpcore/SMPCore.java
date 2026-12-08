@@ -257,6 +257,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var kitCommands = new KitCommands(this, kits, kitCatalog, economy);
         getCommand("kits").setExecutor(kitCommands);
         kitCommands.start();
+        getServer().getPluginManager().registerEvents(new com.saltgranule.smpcore.kits.KitAnvilGuard(kitCatalog.kitKey), this);
         var homeCommands = new HomeCommands(homes, getConfig().getInt("homes.max", 5), canSetHere);
         for (String name : List.of("sethome", "home", "homes", "delhome")) getCommand(name).setExecutor(homeCommands);
         getCommand("pwarp").setExecutor(new WarpCommands(warps, canSetHere));

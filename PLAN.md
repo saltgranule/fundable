@@ -380,7 +380,7 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 ### Build order
 1. **Done.** `KitStore` (rotation, stock, sales), `kits.yml` with the roster, and tests.
 2. **Done.** The `/kits` menu, the preview, buying, the rotation announcement and the admin commands.
-3. The anvil guard, then the wiki.
+3. **Done.** The anvil guard, then the wiki.
 
 ### Kit roster
 Prices are starting guesses; all of them, the gradients and the enchantments live in `kits.yml`. No piece has Mending.

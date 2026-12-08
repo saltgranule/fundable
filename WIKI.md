@@ -2,7 +2,7 @@
 
 **IP:** `mc.statcord.xyz`
 
-An economy SMP: earn money by gathering and selling, then spend it in the shop, the auction house, on spawners and name tags, or in coinflips with other players. Your skills level up as you play and give you permanent bonuses. Claim land to protect your base, post buy orders for what you need, and keep your daily streak going.
+An economy SMP: earn money by gathering and selling, then spend it in the shop, the auction house, on spawners and name tags, or in coinflips with other players. Your skills level up as you play and give you permanent bonuses. Claim land to protect your base, post buy orders for what you need, keep your daily streak going, and save up for a kit of overpowered gear.
 
 ---
 
@@ -35,6 +35,7 @@ You start with **$500**.
 | `/daily` (`/rewards`) | Claim your daily reward |
 | `/orders` | Browse and fill buy orders |
 | `/orders create <item\|hand> <amount> <price each>` | Place a buy order |
+| `/kits` (`/kit`) | Today's kits: preview and buy |
 | `/trade <player>` | Ask a nearby player to trade |
 | `/trade accept\|deny <player>` | Answer a trade request |
 | `/trade toggle` | Turn trade requests on or off |
@@ -165,6 +166,34 @@ Buy orders work the other way round from the auction house: you say what you wan
 - **Cancel** an order any time: the part nobody delivered is refunded. Orders end after **7 days** and refund the same way.
 - Up to **10** open orders, and up to 2,304 items per order.
 - An order can't pay as much as `/shop` charges for that item: buy it there instead. Each order shows what `/sell` pays, so sellers can compare.
+
+---
+
+## Kits
+
+Kits are sets of overpowered gear, with enchantments past the vanilla limits, that cost a lot and are hard to get.
+`/kits` shows **today's kits**. Click one to preview every piece, then buy it.
+
+- **A few kits a day.** At midnight a new set is drawn and announced in chat. A kit never comes back two days in a row,
+  so one you want can be gone for weeks. Between appearances, the auction house is the only place to find it.
+- **Limited copies**, and **one copy per player** each time a kit is on sale. Each copy costs **15%** more than the one before,
+  so buying early is cheaper.
+- **Every copy is numbered**, e.g. "Reaper kit #3, 8 Dec 2026".
+- You need a free inventory slot for every piece. Nothing is charged if a purchase fails.
+
+| Tier | Gear | Price | Copies |
+|---|---|---|---|
+| **Rare** | Iron and diamond | $40k to $75k | 5 each time it's on sale |
+| **Epic** | Diamond | $110k to $200k | 3 each time it's on sale |
+| **Legendary** | Netherite | $400k to $500k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
+
+- **Rare:** Brawler, Ranger, Prospector, Lumberjack, Angler, Harvester, Sentinel, Burrower
+- **Epic:** Reaper, Excavator, Marksman, Tidecaller, Skyrunner, Juggernaut, Pyromancer
+- **Legendary:** Warlord, Thunderlord, Worldbreaker, Dragonslayer, Sovereign
+
+**Kit gear wears out.** It has no Mending, and Mending can't be added to it. You can still repair or rename it in an anvil,
+but a kit piece can't be used as the second item, so its enchantments never move onto other gear.
+Kit gear can be sold on `/ah` or traded, but not sold with `/sell` or to buy orders. It drops when you die.
 
 ---
 
