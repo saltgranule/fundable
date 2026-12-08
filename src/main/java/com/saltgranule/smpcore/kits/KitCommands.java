@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** /kits: today's kits, a preview of each, buying with confirmation, and /kits admin give | restock | reroll. */
+/** /kits: today's kits, a preview of each, buying with confirmation, and /kits admin give | restock | clear | reroll. */
 public final class KitCommands implements TabExecutor {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
@@ -256,13 +256,24 @@ public final class KitCommands implements TabExecutor {
                 sender.sendRichMessage("<color:#6fdc8c>" + name(e) + " <color:#6fdc8c>now has <white>" + stock + "</white> copies. "
                         + "<color:#ececec>It can be drawn from the next rotation, or now with /kits admin reroll.");
             }
+            case "clear" -> {
+                var e = args.length > 2 ? catalog.entries.get(args[2].toLowerCase(Locale.ROOT)) : null;
+                if (e == null) {
+                    sender.sendRichMessage("<color:#ff6e6e>Usage: /kits admin clear <kit>");
+                    return;
+                }
+                int count = store.clear(e.kit().id());
+                plugin.getLogger().info(sender.getName() + " cleared " + count + " serials of kit " + e.kit().id());
+                sender.sendRichMessage("<color:#6fdc8c>Cleared <white>" + count + "</white> " + name(e) + " <color:#6fdc8c>serials. The next one is #1. "
+                        + "<color:#ececec>Copies already out keep their number.");
+            }
             case "reroll" -> {
                 store.reroll(today);
                 plugin.getLogger().info(sender.getName() + " rerolled today's kits: " + store.today(today));
                 sender.sendRichMessage("<color:#6fdc8c>Drew today's kits again.");
                 announce(today);
             }
-            default -> sender.sendRichMessage("<color:#ff6e6e>Usage: /kits admin give <player> <kit> | restock <kit> [amount] | reroll");
+            default -> sender.sendRichMessage("<color:#ff6e6e>Usage: /kits admin give <player> <kit> | restock <kit> [amount] | clear <kit> | reroll");
         }
     }
 
@@ -273,9 +284,9 @@ public final class KitCommands implements TabExecutor {
         List<String> options;
         if (args.length == 1) options = List.of("admin");
         else if (!args[0].equalsIgnoreCase("admin")) options = List.of();
-        else if (args.length == 2) options = List.of("give", "restock", "reroll");
+        else if (args.length == 2) options = List.of("give", "restock", "clear", "reroll");
         else if (args[1].equalsIgnoreCase("give") && args.length == 3) return null; // online player names
-        else if (args[1].equalsIgnoreCase("give") && args.length == 4) options = List.copyOf(catalog.entries.keySet());
+        else if (args[1].equalsIgnoreCase("give") && args.length == 4 || args[1].equalsIgnoreCase("clear") && args.length == 3) options = List.copyOf(catalog.entries.keySet());
         else if (args[1].equalsIgnoreCase("restock") && args.length == 3) {
             options = catalog.entries.values().stream().filter(e -> e.kit().tier() == KitStore.Tier.LEGENDARY).map(e -> e.kit().id()).toList();
         } else options = List.of();

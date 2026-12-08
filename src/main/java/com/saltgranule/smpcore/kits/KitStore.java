@@ -191,6 +191,20 @@ public final class KitStore {
         return serial;
     }
 
+    /** Forgets every copy of a kit ever sold or given, so the next one is #1 again. Copies already handed out keep their serial. Returns how many were forgotten. */
+    public synchronized int clear(String kit) {
+        int count = (int) sales.stream().filter(s -> s.kit().equals(kit)).count();
+        sales.removeIf(s -> s.kit().equals(kit));
+        serials.remove(kit);
+        db.write(conn -> {
+            try (var ps = conn.prepareStatement("DELETE FROM kit_sales WHERE kit = ?")) {
+                ps.setString(1, kit);
+                ps.executeUpdate();
+            }
+        });
+        return count;
+    }
+
     /** Adds copies to a Legendary kit's stock. Returns the new stock. */
     public synchronized int restock(String kit, int amount) {
         int stock = legendaryStock(kit) + amount;

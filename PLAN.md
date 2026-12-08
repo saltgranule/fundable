@@ -364,6 +364,7 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 - Admins:
   - `/kits admin give <player> <kit>` (free, audited, doesn't use stock);
   - `/kits admin restock <kit> [amount]` (the only way a Legendary comes back; amount defaults to the tier's stock);
+  - `/kits admin clear <kit>` forgets every copy sold or given (testing copies), so the next serial is #1; copies already out keep their number;
   - `/kits admin reroll` (draws today's kits again).
 
 ### Keeping the power contained

@@ -104,7 +104,7 @@ commands:
     aliases: [rewards, reward]
   kits:
     description: Today's kits.
-    usage: /kits [admin give <player> <kit> | admin restock <kit> [amount] | admin reroll]
+    usage: /kits [admin give <player> <kit> | admin restock <kit> [amount] | admin clear <kit> | admin reroll]
     aliases: [kit]
   orders:
     description: Buy orders.
@@ -123,7 +123,7 @@ permissions:
     description: Build and open containers in any claim.
     default: false
   smpcore.kits.admin:
-    description: /kits admin (give kits, restock Legendary kits, reroll the day's kits).
+    description: /kits admin (give kits, restock Legendary kits, clear serials, reroll the day's kits).
     default: op
   smpcore.admin:
     description: Use /eco.

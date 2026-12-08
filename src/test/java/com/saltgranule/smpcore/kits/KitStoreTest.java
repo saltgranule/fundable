@@ -104,6 +104,10 @@ class KitStoreTest {
         assertEquals(4, store.grant(a, "r1", 0), "an admin's copy takes the next serial");
         assertEquals(1, store.left("r1", 3), "but no stock");
         assertFalse(store.bought(a, "r1", 3));
+
+        assertEquals(4, store.clear("r1"), "every copy sold or given is forgotten");
+        assertEquals(2, store.left("r1", 3), "today's copies are back");
+        assertEquals(1, store.grant(a, "r1", 0), "the next copy is #1 again");
         db.close();
     }
 }
