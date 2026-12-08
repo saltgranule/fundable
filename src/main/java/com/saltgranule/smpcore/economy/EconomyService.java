@@ -134,6 +134,25 @@ public final class EconomyService {
         return true;
     }
 
+    /** Sums the audit log since {@code since} on the DB thread (after queued writes), then hands the result to {@code done} there. */
+    public void stats(long since, Consumer<EconomyStats> done) {
+        db.write(conn -> {
+            var stats = new EconomyStats();
+            try (var ps = conn.prepareStatement("SELECT type, amount, note FROM transactions WHERE time >= ?")) {
+                ps.setLong(1, since);
+                try (var rs = ps.executeQuery()) {
+                    while (rs.next()) stats.add(rs.getString(1), rs.getLong(2), rs.getString(3));
+                }
+            }
+            done.accept(stats);
+        });
+    }
+
+    /** Total of every balance. */
+    public synchronized long circulating() {
+        return accounts.values().stream().mapToLong(Account::balance).sum();
+    }
+
     /** Richest first. */
     public synchronized List<Account> top() {
         return accounts.values().stream()

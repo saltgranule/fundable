@@ -247,7 +247,7 @@ public final class SkillListeners implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof LivingEntity target) || target instanceof ArmorStand) return;
-        double spawnerFactor = fromSpawner(target) ? skills.config().getDouble("spawner-mob-xp-multiplier", 0.25) : 1;
+        double spawnerFactor = fromSpawner(target) ? skills.config().getDouble("spawner-mob-xp-multiplier", 0.5) : 1;
 
         if (event.getDamager() instanceof Player player && event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
             ItemStack hand = player.getInventory().getItemInMainHand();
@@ -271,9 +271,9 @@ public final class SkillListeners implements Listener {
         var maxHealth = dead.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
         Double single = MobStacks.singleHealth(plugin, dead); // a stack's health is scaled up; XP scales by stack size below instead
         double xp = (single != null ? single : maxHealth == null ? 10 : maxHealth.getValue()) * skills.setting(Skill.COMBAT, "xp-per-max-health");
-        if (fromSpawner(dead)) xp *= skills.config().getDouble("spawner-mob-xp-multiplier", 0.25);
+        if (fromSpawner(dead)) xp *= skills.config().getDouble("spawner-mob-xp-multiplier", 0.5);
         int stack = MobStacks.count(plugin, dead);
-        if (stack > 1) xp *= Math.pow(stack, skills.config().getDouble("stacked-mob-xp-exponent", 0.5)); // bigger stacks give more, but far less than per mob
+        if (stack > 1) xp *= Math.pow(stack, skills.config().getDouble("stacked-mob-xp-exponent", 0.75)); // bigger stacks give more, but far less than per mob
         skills.give(killer, Skill.COMBAT, xp);
     }
 

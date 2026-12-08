@@ -83,4 +83,31 @@ class EconomyServiceTest {
         assertThrows(IllegalArgumentException.class, () -> Money.parse("abc"));
         assertEquals("$12,450.00", Money.format(1_245_000));
     }
+
+    @Test
+    void statsSumMoneyInOutAndBetweenPlayers() throws Exception {
+        Database db = open();
+        var eco = new EconomyService(db, 500_00);
+        eco.join(alice, "Alice");
+        eco.join(bob, "Bob");
+        eco.deposit(alice, 64_00, "/sell 64 wheat");
+        eco.deposit(bob, 10_00, "/sell 3 bone");
+        eco.withdraw(alice, 300_00, "kit knight #3");
+        eco.transfer(bob, alice, 50_00, "/pay");
+        eco.set(bob, 1, "/eco by admin");
+        var result = new java.util.concurrent.CompletableFuture<EconomyStats>();
+        eco.stats(0, result::complete);
+        var s = result.get(5, java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(1_000_00 + 74_00, s.in, "two starting balances and two sales");
+        assertEquals(300_00, s.out);
+        assertEquals(50_00, s.transferred);
+        assertEquals(1, s.transfers);
+        assertEquals(74_00, s.sources.get("sell"));
+        assertEquals(300_00, s.sinks.get("kit"));
+        assertEquals("starting balance", EconomyStats.top(s.sources, 1).getFirst().getKey());
+        assertEquals(500_00 + 64_00 - 300_00 + 50_00 + 1, eco.circulating());
+        assertEquals("other", EconomyStats.category(null));
+        assertEquals("vault", EconomyStats.category("vault: Essentials"));
+        db.close();
+    }
 }

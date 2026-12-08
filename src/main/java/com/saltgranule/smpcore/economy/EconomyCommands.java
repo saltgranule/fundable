@@ -7,8 +7,10 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,9 +18,12 @@ import java.util.UUID;
 public final class EconomyCommands implements TabExecutor {
 
     private static final int PAGE_SIZE = 10;
+    private static final List<String> PERIODS = List.of("day", "week", "month", "all");
+    private final Plugin plugin;
     private final EconomyService economy;
 
-    public EconomyCommands(EconomyService economy) {
+    public EconomyCommands(Plugin plugin, EconomyService economy) {
+        this.plugin = plugin;
         this.economy = economy;
     }
 
@@ -103,9 +108,13 @@ public final class EconomyCommands implements TabExecutor {
     }
 
     private void eco(CommandSender sender, String[] args) {
+        if (args.length >= 1 && args[0].equalsIgnoreCase("stats")) {
+            stats(sender, args.length == 2 ? args[1].toLowerCase() : "day");
+            return;
+        }
         String action = args.length == 3 ? args[0].toLowerCase() : "";
         if (!List.of("give", "take", "set").contains(action)) {
-            sender.sendRichMessage("<color:#ff6e6e>Usage: /eco <give|take|set> <player> <amount>");
+            sender.sendRichMessage("<color:#ff6e6e>Usage: /eco <give|take|set> <player> <amount>, or /eco stats [day|week|month|all]");
             return;
         }
         Optional<Account> target = account(sender, args[1]);
@@ -125,6 +134,50 @@ public final class EconomyCommands implements TabExecutor {
         sender.sendRichMessage("<color:#ececec><name> now has <color:#ffa95e><amount>",
                 Placeholder.unparsed("name", target.get().name()),
                 Placeholder.unparsed("amount", Money.format(economy.balance(target.get().id()))));
+    }
+
+    private void stats(CommandSender sender, String period) {
+        long day = 86_400_000L;
+        Long length = switch (period) {
+            case "day" -> day;
+            case "week" -> 7 * day;
+            case "month" -> 30 * day;
+            case "all" -> 0L;
+            default -> null;
+        };
+        if (length == null) {
+            sender.sendRichMessage("<color:#ff6e6e>Usage: /eco stats [day|week|month|all]");
+            return;
+        }
+        long circulating = economy.circulating();
+        int players = economy.top().size();
+        economy.stats(length == 0 ? 0 : System.currentTimeMillis() - length, s -> Bukkit.getScheduler().runTask(plugin, () -> {
+            String title = switch (period) {
+                case "all" -> "all time";
+                case "day" -> "last 24 hours";
+                default -> "last " + period;
+            };
+            long net = s.in - s.out;
+            sender.sendRichMessage("<color:#ffa95e><bold>Economy, <title></bold>", Placeholder.unparsed("title", title));
+            sender.sendRichMessage("<color:#ececec>In circulation: <color:#ffa95e><total></color> across <white><players></white> players",
+                    Placeholder.unparsed("total", Money.format(circulating)), Placeholder.unparsed("players", String.valueOf(players)));
+            sender.sendRichMessage("<color:#ececec>Money in: <color:#6fdc8c><in></color>  Money out: <color:#ff6e6e><out></color>  Net: <color:" + (net >= 0 ? "#6fdc8c>+" : "#ff6e6e>-") + "<net>",
+                    Placeholder.unparsed("in", Money.format(s.in)), Placeholder.unparsed("out", Money.format(s.out)), Placeholder.unparsed("net", Money.format(Math.abs(net))));
+            sender.sendRichMessage("<color:#ececec>Between players: <color:#ffa95e><moved></color> in <white><count></white> payments and trades",
+                    Placeholder.unparsed("moved", Money.format(s.transferred)), Placeholder.unparsed("count", String.valueOf(s.transfers)));
+            breakdown(sender, "Where money comes from", s.sources, s.in);
+            breakdown(sender, "Where money goes", s.sinks, s.out);
+        }));
+    }
+
+    private static void breakdown(CommandSender sender, String heading, Map<String, Long> map, long total) {
+        if (map.isEmpty()) return;
+        sender.sendRichMessage("<color:#ffcf9e><bold><heading></bold>", Placeholder.unparsed("heading", heading));
+        for (var e : EconomyStats.top(map, 6)) {
+            sender.sendRichMessage("<color:#ececec>  <name>: <color:#ffa95e><amount></color> <color:#b5b5b5>(<share>%)",
+                    Placeholder.unparsed("name", e.getKey()), Placeholder.unparsed("amount", Money.format(e.getValue())),
+                    Placeholder.unparsed("share", String.valueOf(Math.round(100.0 * e.getValue() / total))));
+        }
     }
 
     private Optional<Account> account(CommandSender sender, String name) {
@@ -147,10 +200,11 @@ public final class EconomyCommands implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         boolean playerArg = switch (command.getName()) {
             case "balance", "pay" -> args.length == 1;
-            case "eco" -> args.length == 2;
+            case "eco" -> args.length == 2 && !args[0].equalsIgnoreCase("stats");
             default -> false;
         };
-        if (command.getName().equals("eco") && args.length == 1) return List.of("give", "take", "set");
+        if (command.getName().equals("eco") && args.length == 1) return List.of("give", "take", "set", "stats");
+        if (command.getName().equals("eco") && args.length == 2 && args[0].equalsIgnoreCase("stats")) return PERIODS;
         return playerArg ? null : List.of(); // null = Bukkit suggests online player names
     }
 }

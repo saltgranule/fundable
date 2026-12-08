@@ -322,7 +322,7 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 
 - A boss bar shows your XP as you earn it.
 - Hitting levels 10, 25, 50, 75, 100, 150 and 200 is announced in chat.
-- Mobs from spawners give less Combat XP, and so do stacked mobs.
+- Mobs from spawners give half Combat XP. A stacked mob gives more for its size (x10 gives 5.6x, x100 gives 32x), up to the per-minute XP cap.
 - Endurance ignores falls, cactus, suffocation, drowning and starving, so it can't be AFK-farmed.
 
 ---
@@ -333,7 +333,7 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 - **Stacking:** place a spawner next to one of the same mob to stack them, up to **64**. The stack shows a label like "Zombie Spawner x5".
 - **Picking up:** you need a **Silk Touch** pickaxe. Breaking takes the whole stack; **sneak-break** takes one.
 - Natural dungeon spawners can be picked up with Silk Touch too, but don't stack.
-- **Mob stacking:** mobs from placed spawners merge into one mob (up to 200 within 8 blocks). Stacked mobs don't walk or attack, but water and gravity still move them into your kill chamber. A stack is tougher than one mob but not as tough as all of them (x4 has 2x health, x100 has 10x). Killing it kills the whole stack, with all their drops.
+- **Mob stacking:** mobs from placed spawners merge into one mob (up to 200 within 8 blocks). Stacked mobs don't walk or attack, but water and gravity still move them into your kill chamber. A stack is tougher than one mob but not as tough as all of them (x10 has 2x health, x100 has 4x). Killing it kills the whole stack, with all their drops.
 - **Spawner mobs only drop what `/sell` buys:** bones and arrows from skeletons, but no bows, armour or other gear.
 
 ---

@@ -177,7 +177,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
             return;
         }
 
-        var commands = new EconomyCommands(economy);
+        var commands = new EconomyCommands(this, economy);
         for (String name : List.of("balance", "pay", "baltop", "eco")) getCommand(name).setExecutor(commands);
 
         var cfg = getConfig();

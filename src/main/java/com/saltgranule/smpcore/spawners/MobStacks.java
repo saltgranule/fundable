@@ -46,7 +46,7 @@ public final class MobStacks implements Listener {
         this.enabled = cfg.getBoolean("mob-stacking.enabled", true);
         this.radius = cfg.getDouble("mob-stacking.radius", 8);
         this.maxStack = Math.max(1, cfg.getInt("mob-stacking.max-stack", 200));
-        this.healthExponent = cfg.getDouble("mob-stacking.health-exponent", 0.5);
+        this.healthExponent = cfg.getDouble("mob-stacking.health-exponent", 0.3);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
