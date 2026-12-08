@@ -4,6 +4,7 @@ import com.saltgranule.smpcore.auction.AuctionCommands;
 import com.saltgranule.smpcore.auction.AuctionGui;
 import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.claims.ClaimBorders;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import com.saltgranule.smpcore.claims.ClaimCommands;
 import com.saltgranule.smpcore.claims.ClaimEdges;
 import com.saltgranule.smpcore.claims.ClaimExpiry;
@@ -105,6 +106,15 @@ public final class SMPCore extends JavaPlugin implements Listener {
             }
             getConfig().set("scoreboard.quest-lines-added", true);
         }
+        if (!getConfig().getBoolean("scoreboard.claim-line-added")) {
+            var lines = new java.util.ArrayList<>(getConfig().getStringList("scoreboard.lines"));
+            if (lines.stream().noneMatch(l -> l.contains("<claim>"))) {
+                int biome = lines.indexOf(lines.stream().filter(l -> l.contains("<biome>")).findFirst().orElse(null));
+                lines.add(biome >= 0 ? biome + 1 : Math.max(0, lines.size() - 1), "<color:#ececec>Land <bold><color:#ffffff><claim>");
+                getConfig().set("scoreboard.lines", lines);
+            }
+            getConfig().set("scoreboard.claim-line-added", true);
+        }
         saveConfig();
         try {
             getDataFolder().mkdirs();
@@ -177,7 +187,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
 
         var tags = new TagService(this, tagStore, loadWithDefaults("tags.yml"));
         getCommand("tag").setExecutor(tags);
-        var scoreboard = new ScoreboardService(this, economy, tags::name, quests::placeholders);
+        var claimBorders = new ClaimBorders(this, claims);
+        var scoreboard = new ScoreboardService(this, economy, tags::name, p -> TagResolver.resolver(quests.placeholders(p), claimBorders.placeholder(p)));
         var lbCommands = new LeaderboardCommands(economy, scoreboard);
         for (String name : List.of("leaderboard", "scoreboard")) getCommand(name).setExecutor(lbCommands);
 
@@ -226,7 +237,6 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(tpa, this);
         var worldTeleports = new WorldTeleports(this, b -> claims.at(ClaimProtection.pos(b)) != null);
         getCommand("spawn").setExecutor(worldTeleports);
-        var claimBorders = new ClaimBorders(this, claims);
         long claimExpiry = (long) (claimConfig.getDouble("expire-days") * 86_400_000);
         getCommand("claim").setExecutor(new ClaimCommands(claims, new ClaimMenus(claims, claimBorders, claimConfig.getInt("spawn-radius-chunks")), claimBorders, claimExpiry));
         new ClaimExpiry(this, claims, claimExpiry).start();

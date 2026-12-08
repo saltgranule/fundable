@@ -172,7 +172,7 @@ server:
 
 scoreboard:
   title: "<bold><color:#ffa95e><server></color>"
-  # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <rank> <quest> <quest_progress>
+  # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <claim> <rank> <quest> <quest_progress>
   lines:
     - " "
     - "<color:#ececec>Name <bold><color:#ffffff><name>"
@@ -180,6 +180,7 @@ scoreboard:
     - "<color:#ececec>Money <bold><color:#ffa95e><money>"
     - "<color:#ececec>Rank <bold><color:#ffcf9e>#<rank>"
     - "<color:#ececec>Biome <bold><color:#ffffff><biome>"
+    - "<color:#ececec>Land <bold><color:#ffffff><claim>"
     - "   "
     - "<color:#ececec>Quest <bold><color:#ffcf9e><quest>"
     - "<color:#ececec>Progress <bold><color:#ffffff><quest_progress>"

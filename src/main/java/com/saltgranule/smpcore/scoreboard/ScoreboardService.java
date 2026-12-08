@@ -39,7 +39,7 @@ public final class ScoreboardService implements Listener {
     private final EconomyService economy;
     private final NamespacedKey hiddenKey;
     private final Function<Player, Component> names; // the player's name with their /tag style
-    private final Function<Player, TagResolver> quests; // <quest> and <quest_progress>
+    private final Function<Player, TagResolver> quests; // <quest>, <quest_progress> and <claim>
     private final TagResolver server;
     private final Component title;
     private final List<String> lines;

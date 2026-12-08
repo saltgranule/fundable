@@ -4,6 +4,7 @@ import com.saltgranule.smpcore.claims.ClaimStore.Claim;
 import com.saltgranule.smpcore.claims.ClaimStore.Pos;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -51,6 +52,16 @@ public final class ClaimBorders implements Listener {
                     : MiniMessage.miniMessage().deserialize("<color:#ececec>Entering <white><owner>'s " + after.name,
                             Placeholder.unparsed("owner", ClaimMenus.ownerName(after))));
         }
+    }
+
+    /** {@code <claim>}: the land the player stands in, for the scoreboard. */
+    public TagResolver placeholder(Player player) {
+        Claim claim = store.at(pos(player.getLocation()));
+        String text = claim == null ? "Wilderness"
+                : claim.owner.equals(ClaimStore.SERVER) ? claim.name
+                : claim.owner.equals(player.getUniqueId()) ? "Your " + claim.name
+                : ClaimMenus.ownerName(claim) + "'s " + claim.name;
+        return Placeholder.unparsed("claim", text);
     }
 
     /** Outlines nearby claim edges for 10 seconds, visible only to this player. */
