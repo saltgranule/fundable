@@ -4,6 +4,8 @@ import com.saltgranule.smpcore.auction.AuctionCommands;
 import com.saltgranule.smpcore.auction.AuctionGui;
 import com.saltgranule.smpcore.auction.AuctionHouse;
 import com.saltgranule.smpcore.claims.ClaimBorders;
+import com.saltgranule.smpcore.daily.DailyCommand;
+import com.saltgranule.smpcore.daily.DailyStore;
 import com.saltgranule.smpcore.orders.OrderCommands;
 import com.saltgranule.smpcore.orders.OrderStore;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -85,6 +87,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private HomeStore homes;
     private ClaimStore claims;
     private OrderStore orders;
+    private DailyStore daily;
     private YamlConfiguration claimConfig;
     private WarpStore warps;
     private TagStore tagStore;
@@ -137,6 +140,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
             skillConfig = loadWithDefaults("skills.yml");
             skillStore = new SkillStore(db, skillConfig.getLong("max-xp-per-minute"));
             homes = new HomeStore(db);
+            daily = new DailyStore(db, economy, Money.parse(getConfig().getString("daily.base-reward")));
             var oc = getConfig().getConfigurationSection("orders");
             orders = new OrderStore(db, economy, new OrderStore.Settings(oc.getInt("max-orders"), Money.parse(oc.getString("min-price")),
                     oc.getInt("max-amount"), oc.getDouble("tax"), (long) (oc.getDouble("duration-days") * 86_400_000)));
@@ -235,6 +239,9 @@ public final class SMPCore extends JavaPlugin implements Listener {
 
         java.util.function.Predicate<Player> canSetHere = p -> p.hasPermission("smpcore.claims.bypass")
                 || claims.allowed(p.getUniqueId(), ClaimProtection.pos(p.getLocation().getBlock()), ClaimStore.Perm.HOMES);
+        var dailyCommand = new DailyCommand(daily);
+        getCommand("daily").setExecutor(dailyCommand);
+        getServer().getPluginManager().registerEvents(dailyCommand, this);
         var orderCommands = new OrderCommands(this, orders, getConfig().getInt("orders.max-amount"));
         getCommand("orders").setExecutor(orderCommands);
         getServer().getPluginManager().registerEvents(orderCommands, this);

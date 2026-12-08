@@ -30,6 +30,7 @@ You start with **$500**.
 | `/sell all` | Sell everything sellable in your inventory (never armour or offhand) |
 | `/ah` (`/auction`) | Open the auction house |
 | `/ah list <price>` | List the item in your hand |
+| `/daily` (`/rewards`) | Claim your daily reward |
 | `/orders` | Browse and fill buy orders |
 | `/orders create <item\|hand> <amount> <price each>` | Place a buy order |
 | `/trade <player>` | Ask a nearby player to trade |
@@ -118,6 +119,19 @@ Hover them for the list, or click to buy from it.
 - **Sales tax:** 5% is taken from your payout when it sells.
 - Listings last **48 hours**. Unsold items go to your claims in `/ah`.
 - Up to **10 listings** at once, minimum price $1.
+
+---
+
+## Daily rewards
+
+`/daily` once a day for free money. Claiming on days in a row builds a **streak**, and the reward grows with it:
+**$250 × √(streak)**.
+
+| Streak | 1 | 2 | 4 | 9 | 16 | 30 |
+|---|---|---|---|---|---|---|
+| Reward | $250 | $354 | $500 | $750 | $1,000 | $1,369 |
+
+A new day starts at midnight server time. Miss a day and the streak starts over at 1. You get a reminder when you join.
 
 ---
 

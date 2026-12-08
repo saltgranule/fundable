@@ -205,6 +205,11 @@ auction:
   max-listings: 10
   min-price: 1
 
+daily:
+  # /daily pays base-reward × √(streak days): $250, $354, $433, $500 on day 4, $750 on day 9, ~$1,370 on day 30.
+  # A new day starts at the server's local midnight; missing a day restarts the streak at 1.
+  base-reward: 250
+
 orders:
   # /orders: buy orders. The buyer pays the full order up front; sellers are paid as they deliver.
   max-orders: 5
