@@ -77,6 +77,20 @@ Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** bu
 
 - `/shop` sells blocks, materials, food, mob drops, tools and more across 10 categories, plus mob spawners. Stairs, slabs, walls and fences sit right next to their block.
 - Hover a category to see some of what's in it. Each category has a shortcut: `/shop 3`, or `/shop` plus its name (tab completes).
+
+| # | Category | What's in it |
+|---|---|---|
+| 1 | **Building Blocks** | Stone, bricks, wood, copper, and every stair, slab, wall and fence |
+| 2 | **Colored Blocks** | Wool, carpet, terracotta, concrete, stained glass, dyes, beds, candles, banners |
+| 3 | **Nature** | Dirt, sand, logs and leaves, flowers, saplings, ocean blocks and coral |
+| 4 | **Ores & Minerals** | Coal, iron, gold, copper, redstone, lapis, emeralds, diamonds, netherite |
+| 5 | **Farming & Mob Drops** | Crops, seeds, food, and drops like bones, string and gunpowder |
+| 6 | **Tools & Combat** | Tools, weapons, armour, arrows |
+| 7 | **Redstone & Transport** | Redstone parts, rails, minecarts, boats |
+| 8 | **Utility & Decoration** | Workstations, storage, lighting, decoration, brewing |
+| 9 | **Nether & End** | Nether and End blocks and items |
+| 10 | **Collectibles & Misc** | Music discs, pottery sherds, trims and everything else |
+
 - Click an item, then pick how many: 1, 8, 16, 32 or 64.
 - Buy prices never change.
 - Crafted items are priced from their ingredients, so crafting before selling is never a loss or a big win. It just saves you the trouble.
