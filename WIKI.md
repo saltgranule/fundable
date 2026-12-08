@@ -184,7 +184,7 @@ past the vanilla limits. They cost a lot and are hard to get.
 
 | Tier | Gear | Price | Copies |
 |---|---|---|---|
-| **Rare** | Iron, chainmail or leather armour, diamond weapons and tools | $60k to $95k | 5 each time it's on sale |
+| **Rare** | Iron armour, diamond weapons and tools | $60k to $95k | 5 each time it's on sale |
 | **Epic** | Diamond | $200k to $280k | 3 each time it's on sale |
 | **Legendary** | Netherite | $650k to $800k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
 

@@ -6,13 +6,11 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -89,9 +87,6 @@ public final class KitCatalog {
                     if (enchantment == null) throw new IllegalArgumentException("unknown enchantment " + name);
                     meta.addEnchant(enchantment, ((Number) level).intValue(), true);
                 });
-            }
-            if (p.get("color") instanceof String hex && meta instanceof LeatherArmorMeta leather) {
-                leather.setColor(Color.fromRGB(Integer.parseInt(hex.substring(1), 16)));
             }
             // The tag, not the name, marks kit gear: names can be changed in an anvil.
             meta.getPersistentDataContainer().set(kitKey, PersistentDataType.STRING, id);
