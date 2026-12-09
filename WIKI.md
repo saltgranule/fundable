@@ -52,6 +52,8 @@ You start with **$500**.
 | `/msg <player> <message>` (`/tell`, `/w`, `/m`) | Private message |
 | `/r <message>` (`/reply`) | Reply to your last private message |
 | `/afk` | Mark yourself as away |
+| `/fly` | Turn flight on or off, using fly time |
+| `/tokens` | Fly vouchers and wands (also a button in `/shop`) |
 | `/rtp` (`/wild`) | Teleport to a random safe spot in the overworld |
 | `/claim` | Open the claim map: claim, unclaim, buy chunks, settings |
 | `/claim here` / `/claim unclaim` | Claim or unclaim the chunk you're standing in |
@@ -221,6 +223,27 @@ Kit gear can be sold on `/ah` or traded, but not sold with `/sell` or to buy ord
 - Both put in items and money, then both press ready. A **5 second** countdown starts, and any change cancels it.
 - Walking too far apart cancels the trade, and everything goes back to its owner.
 - If the server stops mid-trade, your items are returned when you next join.
+
+---
+
+## Tokens
+
+The **Tokens** button in `/shop` (or `/tokens`) sells fly time and wands.
+
+- **Fly vouchers:** **1h $3,000**, **2h $5,500**, **5h $12,500**, always in stock.
+  - Right-click a voucher to add its time, then `/fly` to take off. Flight works anywhere.
+  - Fly time **only runs while you're in the air**, and you leave white particles at your feet.
+  - Being hit by a player, or hitting one, turns flight off; so does running out. Your next fall after that doesn't hurt.
+- **Wands:** right-click a chest, barrel or shulker box you can open. Each has **100 uses**; clicks that do nothing are free.
+
+| Wand | What it does | Price | Stock per day |
+|---|---|---|---|
+| **Sell Wand** | Sells everything sellable inside at `/sell` prices | $20,000 | 6 |
+| **Smelt Wand** | Smelts everything smeltable inside, instantly | $15,000 | 8 |
+| **Condense Wand** | Crafts ingots, gems, nuggets, raw metals, coal, redstone, lapis and more into blocks | $10,000 | 10 |
+
+- Like kits: **one of each wand per player per day**, and each copy sold today costs **10%** more than the last. Stock refills at midnight.
+- Condense and smelt only touch plain stacks, so named, enchanted or damaged items are never changed.
 
 ---
 

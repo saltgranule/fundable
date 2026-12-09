@@ -48,6 +48,7 @@ public final class ShopGui implements Listener {
     private final WeeklyDeals deals;
     private final long statsHours;
     private Consumer<Player> spawnerMenu;
+    private Consumer<Player> tokenMenu;
     private final Set<UUID> searching = ConcurrentHashMap.newKeySet(); // read on the async chat thread
 
     public ShopGui(Plugin plugin, ShopCatalog catalog, SellService sell, EconomyService economy, WeeklyDeals deals, long statsHours) {
@@ -84,6 +85,8 @@ public final class ShopGui implements Listener {
         menu.button(bottom + 5, marketIcon(), p -> openList(p, "Market", marketSections().stream().flatMap(List::stream).distinct().toList()));
         // right after the last category, so Spawners sits next to Spawn Eggs
         if (spawnerMenu != null) menu.button(Math.min(bottom + 2, categories.size()), Icons.named(Material.SPAWNER, "<color:#ffa95e><bold>Spawners", "<color:#ececec>Stack them for bigger farms", "", "<color:#ffcf9e>Click to browse"), spawnerMenu);
+        if (tokenMenu != null) menu.button(Math.min(bottom + 2, categories.size()) + (spawnerMenu != null ? 1 : 0), Icons.named(Material.FEATHER,
+                "<color:#ffa95e><bold>Tokens", "<color:#ececec>Fly time and wands", "", "<color:#ffcf9e>Click to browse"), tokenMenu);
         menu.button(bottom + 8, balanceIcon(player), null);
         menu.open(player);
     }
@@ -183,6 +186,11 @@ public final class ShopGui implements Listener {
             lore.add("<white><lang:" + m.translationKey() + "> " + SellService.change(sell.total(m))
                     + " <color:#b5b5b5>(" + Money.compact(sell.price(m, m.getMaxStackSize())) + "/stack)");
         }
+    }
+
+    /** Adds the Tokens button, next to Spawners (set by the tokens feature). */
+    public void setTokenMenu(Consumer<Player> open) {
+        this.tokenMenu = open;
     }
 
     /** Adds the Spawners button (set by the spawners feature). */

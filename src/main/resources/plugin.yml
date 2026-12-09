@@ -87,6 +87,13 @@ commands:
   tptoggle:
     description: Turn teleport requests on or off.
     usage: /tptoggle
+  tokens:
+    description: Fly vouchers and wands; admins can give, restock and set fly time.
+    usage: /tokens [admin give|restock|fly]
+    aliases: [token]
+  fly:
+    description: Turn flight on or off, using your fly time.
+    usage: /fly
   back:
     description: Teleport to where you last died, once.
     usage: /back
@@ -140,6 +147,9 @@ permissions:
   smpcore.claims.bypass:
     description: Build and open containers in any claim.
     default: false
+  smpcore.tokens.admin:
+    description: /tokens admin (give vouchers and wands, restock wands, change fly time).
+    default: op
   smpcore.kits.admin:
     description: /kits admin (give kits, restock Legendary kits, clear serials, reroll the day's kits).
     default: op

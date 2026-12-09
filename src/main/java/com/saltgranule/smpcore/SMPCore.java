@@ -104,6 +104,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private Market market;
     private List<Material> gatherables;
     private QuestService quests;
+    private com.saltgranule.smpcore.tokens.TokenStore tokenStore;
 
     @Override
     public void onEnable() {
@@ -273,6 +274,36 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var afk = new com.saltgranule.smpcore.afk.AfkTracker(this);
         getCommand("afk").setExecutor(afk);
         getServer().getPluginManager().registerEvents(afk, this);
+        try {
+            var tokenConfig = loadWithDefaults("tokens.yml");
+            tokenConfig.options().copyDefaults(true); // wands and vouchers added in an update reach older tokens.yml copies
+            var wands = new java.util.ArrayList<com.saltgranule.smpcore.tokens.TokenStore.Wand>();
+            var wandSection = tokenConfig.getConfigurationSection("wands");
+            for (String id : wandSection.getKeys(false)) {
+                var w = wandSection.getConfigurationSection(id);
+                if (!List.of("sell", "condense", "smelt").contains(id) || w == null) {
+                    getLogger().warning("tokens.yml: unknown wand " + id + ", skipped");
+                    continue;
+                }
+                wands.add(new com.saltgranule.smpcore.tokens.TokenStore.Wand(id, Money.parse(w.getString("price")), w.getInt("stock"), Math.max(1, w.getInt("uses"))));
+            }
+            var vouchers = new java.util.LinkedHashMap<Integer, Long>();
+            var voucherSection = tokenConfig.getConfigurationSection("fly-vouchers");
+            for (String hours : voucherSection.getKeys(false)) vouchers.put(Integer.parseInt(hours), Money.parse(voucherSection.getString(hours)));
+            tokenStore = new com.saltgranule.smpcore.tokens.TokenStore(db, economy, tokenConfig.getDouble("wand-price-growth", 1.1), wands);
+            var tokenItems = new com.saltgranule.smpcore.tokens.TokenItems(this);
+            getServer().getPluginManager().registerEvents(tokenItems, this);
+            getServer().getPluginManager().registerEvents(new com.saltgranule.smpcore.tokens.Wands(this, tokenItems, sell), this);
+            var fly = new com.saltgranule.smpcore.tokens.FlyService(this, tokenStore, tokenItems, combat);
+            getServer().getPluginManager().registerEvents(fly, this);
+            getCommand("fly").setExecutor(fly);
+            fly.start();
+            var tokenMenu = new com.saltgranule.smpcore.tokens.TokenMenu(this, tokenStore, tokenItems, fly, economy, vouchers, shopGui::openMain);
+            getCommand("tokens").setExecutor(tokenMenu);
+            shopGui.setTokenMenu(tokenMenu::open);
+        } catch (java.sql.SQLException | IllegalArgumentException e) {
+            getLogger().log(Level.SEVERE, "Could not load tokens", e);
+        }
         long backupTicks = cfg.getLong("backups.interval-hours", 24) * 72_000;
         getServer().getScheduler().runTaskTimer(this, () -> db.backup(new File(getDataFolder(), "backups"), cfg.getInt("backups.keep", 7)), 1200, backupTicks);
         var homeCommands = new HomeCommands(homes, getConfig().getInt("homes.max", 5), canSetHere, teleporter);
@@ -327,6 +358,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         if (coinflips != null) coinflips.refundAll();
         if (skills != null) skills.flush();
         if (quests != null) quests.flush();
+        if (tokenStore != null) tokenStore.flush();
         if (discord != null) discord.stop();
         if (chestShops != null) chestShops.stop();
         if (db != null) db.close(); // flushes every queued write

@@ -1,0 +1,22 @@
+# Tokens: the Tokens button in /shop (also /tokens).
+
+# Fly vouchers: hours -> price in dollars. Always in stock. Fly time only runs while a player flies,
+# so an hour of it is an hour in the air. A luxury money sink: 1h costs a few hours of normal gathering
+# ($500-1,500/h), and bigger vouchers are a little cheaper per hour.
+fly-vouchers:
+  1: 3000
+  2: 5500
+  5: 12500
+
+# Wands sell like kits: limited copies, one per player, each copy today costs price-growth times the last.
+# Unlike kits every wand is on sale every day, and the stock refills at local midnight.
+# /tokens admin restock <wand> <amount> adds copies for today only.
+# uses: right-clicks that did something (a click that sells, condenses or smelts nothing is free).
+wand-price-growth: 1.1
+wands:
+  # Sells a whole chest at /sell prices: saves carrying farm output to /sell, so it's the dearest.
+  sell: { price: 20000, stock: 6, uses: 100 }
+  # Smelts a chest instantly: saves fuel (a stack of ore is ~$25 of coal) and waiting.
+  smelt: { price: 15000, stock: 8, uses: 100 }
+  # Crafts ingots, gems, nuggets, crops and the like into blocks: only saves crafting time.
+  condense: { price: 10000, stock: 10, uses: 100 }
