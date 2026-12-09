@@ -363,9 +363,9 @@ Every day at midnight (server time) a new set of quests goes up in `/quests`, th
 
 | Difficulty | Kill quests |
 |---|---|
-| Easy | 150 zombies, skeletons, spiders or squid |
-| Medium | 250 creepers, endermen, blazes or magma cubes; 200 witches |
-| Hard | 500 guardians or villagers |
+| Easy | 150 zombies, skeletons or spiders |
+| Medium | 250 creepers, endermen or blazes |
+| Hard | 500 creepers or blazes |
 
 They're sized for one spawner's mobs over the quest's time, so a bigger stack finishes faster.
 

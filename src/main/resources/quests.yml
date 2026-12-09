@@ -61,13 +61,6 @@ quests:
     amount: 150
     what: spiders
     spawner: SPIDER
-  squid:
-    difficulty: easy
-    type: kill
-    target: [SQUID, GLOW_SQUID]
-    amount: 150
-    what: squid
-    spawner: SQUID
   logs:
     difficulty: easy
     type: break
@@ -117,20 +110,6 @@ quests:
     amount: 250
     what: blazes
     spawner: BLAZE
-  magma_cubes:
-    difficulty: medium
-    type: kill
-    target: [MAGMA_CUBE]
-    amount: 250
-    what: magma cubes
-    spawner: MAGMA_CUBE
-  witches:
-    difficulty: medium
-    type: kill
-    target: [WITCH]
-    amount: 200
-    what: witches
-    spawner: WITCH
   iron:
     difficulty: medium
     type: break
@@ -171,21 +150,21 @@ quests:
     target: [ANCIENT_DEBRIS]
     amount: 8
     what: ancient debris
-  # No wither skeleton quest: there's no wither skeleton spawner to give (see spawners.yml).
-  guardians:
+  # Only common mobs: no wither skeletons (no spawner to give), and no niche ones like guardians or villagers.
+  creeper_hunt:
     difficulty: hard
     type: kill
-    target: [GUARDIAN, ELDER_GUARDIAN]
+    target: [CREEPER]
     amount: 500
-    what: guardians
-    spawner: GUARDIAN
-  villagers:
+    what: creepers
+    spawner: CREEPER
+  blaze_hunt:
     difficulty: hard
     type: kill
-    target: [VILLAGER]
+    target: [BLAZE]
     amount: 500
-    what: villagers
-    spawner: VILLAGER
+    what: blazes
+    spawner: BLAZE
   expedition:
     difficulty: hard
     type: walk
