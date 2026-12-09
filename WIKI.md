@@ -295,7 +295,7 @@ Click a gray chunk to claim it, or one of your green chunks to unclaim it.
 
 **Your claims** lists your claims. Click one for its settings: permissions, toggles, members, **Colour** and **Rename**
 (click it and type the new name in chat, or use `/claim rename <name>` while standing in the claim).
-**Colour** opens a wheel of the 16 dyes: pick one and, for everyone standing in the claim, the whole scoreboard turns that colour and the tab list shows the claim's name in it.
+**Colour** opens a wheel of the 16 dyes: pick one and, for everyone standing in the claim, the scoreboard's highlights (title, money, rank, quest) take that colour while values stay white, and the tab list shows the claim's name in it.
 
 **Roles.** Each claim has its own settings:
 

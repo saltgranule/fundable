@@ -289,7 +289,7 @@ For each action, the player's role in that claim needs the matching permission:
 ### Interplay with other features
 - `/rtp` skips claimed chunks.
 - `/sethome` and `/pwarp create` in someone else's claim need the **Set homes and player warps** permission. Visiting a warp inside a claim is fine, so public farms can have a warp.
-- **Done.** The scoreboard shows the claim you're standing in (`<claim>`, the Claim line; a coloured claim tints the whole sidebar).
+- **Done.** The scoreboard shows the claim you're standing in (`<claim>`, the Claim line; a coloured claim swaps the sidebar's orange accents for its colour and a paler shade, whites stay).
 
 ### Expiry
 - If the owner is offline for **30 real days**, all their claims expire and the land becomes wild. Their chunk balance and bought chunks stay with them, so they can reclaim when they're back.

@@ -127,9 +127,18 @@ public final class ScoreboardService implements Listener {
         }
     }
 
-    /** Every part of the text in one colour: standing in a coloured claim turns the whole sidebar that colour. */
+    private static final net.kyori.adventure.text.format.TextColor ORANGE = net.kyori.adventure.text.format.TextColor.color(0xffa95e);
+    private static final net.kyori.adventure.text.format.TextColor LIGHT_ORANGE = net.kyori.adventure.text.format.TextColor.color(0xffcf9e);
+
+    /**
+     * Swaps the sidebar's accent colours for the claim's: orange becomes the claim colour and light orange a paler
+     * shade of it, while white values and off-white labels stay as they are, so the sidebar keeps its contrast.
+     */
     private static Component tinted(Component text, net.kyori.adventure.text.format.TextColor color) {
-        return text.color(color).children(text.children().stream().map(c -> tinted(c, color)).toList());
+        var own = text.color();
+        if (ORANGE.equals(own)) text = text.color(color);
+        else if (LIGHT_ORANGE.equals(own)) text = text.color(net.kyori.adventure.text.format.TextColor.lerp(0.5f, color, net.kyori.adventure.text.format.NamedTextColor.WHITE));
+        return text.children(text.children().stream().map(c -> tinted(c, color)).toList());
     }
 
     /** The client translates vanilla biomes; datapack biomes (Terralith etc.) have no translation, so fall back to "Volcanic Peaks" from volcanic_peaks. */
