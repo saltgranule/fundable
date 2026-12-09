@@ -18,6 +18,8 @@ tiers:
 # armour tiers differ by material. Kits that earn money (Fortune or Looting above III) cost more in their tier.
 # Each kit is a full loadout: armour, a sword, a pickaxe, an axe, and one or two extras. Gear only: no food, torches or other supplies.
 # Each kit: name, tier, price, gradient (two shades of one colour for its bold name), and pieces (one inventory slot each).
+# trim: { pattern, material } goes on every armour piece; vanilla ids, e.g. pattern: rib, material: quartz.
+# The material matches the kit's name where vanilla has one (lapis, emerald, redstone, amethyst, quartz), else its colour.
 # A piece: item (material), optional amount, enchants (may pass vanilla caps).
 # Pieces are named after the kit and the item, e.g. "Angler Chestplate", "Angler Fishing Rod".
 # Enchantment names are the vanilla ids, e.g. sharpness, fire_aspect, luck_of_the_sea. Never add mending.
@@ -28,6 +30,7 @@ kits:
     tier: rare
     price: 60000
     gradient: ["#e3dcc8", "#faf7ef"]
+    trim: { pattern: rib, material: quartz }
     pieces:
       - { item: IRON_HELMET, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
       - { item: IRON_CHESTPLATE, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
@@ -43,6 +46,7 @@ kits:
     tier: rare
     price: 70000
     gradient: ["#a9bff5", "#dfe8ff"]
+    trim: { pattern: sentry, material: lapis }
     pieces:
       - { item: IRON_HELMET, enchants: { protection: 5, unbreaking: 4 } }
       - { item: IRON_CHESTPLATE, enchants: { protection: 5, unbreaking: 4 } }
@@ -57,6 +61,7 @@ kits:
     tier: rare
     price: 80000
     gradient: ["#f5d77a", "#fff3c4"]
+    trim: { pattern: shaper, material: gold }
     pieces:
       - { item: IRON_HELMET, enchants: { protection: 4, respiration: 3, unbreaking: 4 } }
       - { item: IRON_CHESTPLATE, enchants: { protection: 4, unbreaking: 4 } }
@@ -73,6 +78,7 @@ kits:
     tier: epic
     price: 220000
     gradient: ["#8fdcd0", "#d6f7f1"]
+    trim: { pattern: tide, material: diamond }
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 6, unbreaking: 5 } }
       - { item: DIAMOND_CHESTPLATE, enchants: { protection: 6, unbreaking: 5 } }
@@ -87,6 +93,7 @@ kits:
     tier: epic
     price: 230000
     gradient: ["#86dca4", "#d4f7e0"]
+    trim: { pattern: wild, material: emerald }
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
       - { item: DIAMOND_CHESTPLATE, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
@@ -102,6 +109,7 @@ kits:
     tier: epic
     price: 250000
     gradient: ["#ffb070", "#ffe0c2"]
+    trim: { pattern: snout, material: copper }
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 5, respiration: 3, aqua_affinity: 1, unbreaking: 5 } }
       - { item: DIAMOND_CHESTPLATE, enchants: { protection: 5, blast_protection: 6, unbreaking: 5 } }
@@ -118,6 +126,7 @@ kits:
     tier: legendary
     price: 750000
     gradient: ["#f58a8a", "#ffd0d0"]
+    trim: { pattern: vex, material: redstone }
     pieces:
       - { item: NETHERITE_HELMET, enchants: { protection: 7, unbreaking: 6 } }
       - { item: NETHERITE_CHESTPLATE, enchants: { protection: 7, unbreaking: 6 } }
@@ -132,6 +141,7 @@ kits:
     tier: legendary
     price: 775000
     gradient: ["#c6abf2", "#e8dcff"]
+    trim: { pattern: spire, material: amethyst }
     pieces:
       - { item: NETHERITE_HELMET, enchants: { protection: 6, projectile_protection: 6, unbreaking: 6 } }
       - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, projectile_protection: 6, unbreaking: 6 } }
@@ -147,6 +157,7 @@ kits:
     tier: legendary
     price: 850000
     gradient: ["#f5c6d6", "#fff3f6"]
+    trim: { pattern: silence, material: quartz }
     pieces:
       - { item: NETHERITE_HELMET, enchants: { protection: 6, respiration: 3, aqua_affinity: 1, unbreaking: 6 } }
       - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, blast_protection: 7, unbreaking: 6 } }

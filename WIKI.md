@@ -187,7 +187,7 @@ whether it's iron, diamond or netherite. Click one to preview every piece, then 
 - **Limited copies**, and **one copy per player** each time a kit is on sale. Each copy costs **15%** more than the one before,
   so buying early is cheaper.
 - **Every piece carries its kit's name** in a bold gradient, e.g. **Lapis Sword**, **Quartz Pickaxe**, and every copy is numbered,
-  e.g. "Lapis kit #3, 8 Dec 2026". Kits are named after in-game items and take their colours.
+  e.g. "Lapis kit #3, 8 Dec 2026". Kits are named after in-game items and take their colours, and their armour carries a matching **trim**.
 - You need a free inventory slot for every piece (8 or 9 per kit). Nothing is charged if a purchase fails.
 
 | Tier | Gear | Price | Copies |

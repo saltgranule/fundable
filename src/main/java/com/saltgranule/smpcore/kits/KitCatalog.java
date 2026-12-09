@@ -67,13 +67,21 @@ public final class KitCatalog {
         if (gradient.size() != 2) throw new IllegalArgumentException("gradient needs two colours");
         String style = "<gradient:" + gradient.get(0) + ":" + gradient.get(1) + ">";
         String name = c.getString("name", id);
+        org.bukkit.inventory.meta.trim.ArmorTrim trim = null;
+        var t = c.getConfigurationSection("trim");
+        if (t != null) {
+            var pattern = RegistryAccess.registryAccess().getRegistry(RegistryKey.TRIM_PATTERN).get(Key.key(t.getString("pattern", "").toLowerCase(Locale.ROOT)));
+            var material = RegistryAccess.registryAccess().getRegistry(RegistryKey.TRIM_MATERIAL).get(Key.key(t.getString("material", "").toLowerCase(Locale.ROOT)));
+            if (pattern == null || material == null) throw new IllegalArgumentException("unknown trim " + t.getString("pattern") + " / " + t.getString("material"));
+            trim = new org.bukkit.inventory.meta.trim.ArmorTrim(material, pattern);
+        }
         var pieces = new ArrayList<ItemStack>();
-        for (var p : c.getMapList("pieces")) pieces.add(piece(id, style, name, p));
+        for (var p : c.getMapList("pieces")) pieces.add(piece(id, style, name, p, trim));
         if (pieces.isEmpty()) throw new IllegalArgumentException("no pieces");
         return new Entry(new KitStore.Kit(id, tier, Money.parse(c.getString("price"))), style + name, List.copyOf(pieces));
     }
 
-    private ItemStack piece(String id, String style, String kitName, Map<?, ?> p) {
+    private ItemStack piece(String id, String style, String kitName, Map<?, ?> p, org.bukkit.inventory.meta.trim.ArmorTrim trim) {
         Material material = Material.matchMaterial(String.valueOf(p.get("item")));
         if (material == null || !material.isItem()) throw new IllegalArgumentException("unknown item " + p.get("item"));
         int amount = p.get("amount") instanceof Number n ? n.intValue() : 1;
@@ -88,6 +96,7 @@ public final class KitCatalog {
                     meta.addEnchant(enchantment, ((Number) level).intValue(), true);
                 });
             }
+            if (trim != null && meta instanceof org.bukkit.inventory.meta.ArmorMeta armor) armor.setTrim(trim);
             // The tag, not the name, marks kit gear: names can be changed in an anvil.
             meta.getPersistentDataContainer().set(kitKey, PersistentDataType.STRING, id);
         });
