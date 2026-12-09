@@ -186,8 +186,8 @@ whether it's iron, diamond or netherite. Click one to preview every piece, then 
   so one you want can be gone for weeks. Between appearances, the auction house is the only place to find it.
 - **Limited copies**, and **one copy per player** each time a kit is on sale. Each copy costs **15%** more than the one before,
   so buying early is cheaper.
-- **Every piece carries its kit's name** in a bold gradient, e.g. **Knight Sword**, **Titan Pickaxe**, and every copy is numbered,
-  e.g. "Knight kit #3, 8 Dec 2026".
+- **Every piece carries its kit's name** in a bold gradient, e.g. **Lapis Sword**, **Quartz Pickaxe**, and every copy is numbered,
+  e.g. "Lapis kit #3, 8 Dec 2026". Kits are named after in-game items and take their colours.
 - You need a free inventory slot for every piece (8 or 9 per kit). Nothing is charged if a purchase fails.
 
 | Tier | Gear | Price | Copies |
@@ -201,14 +201,14 @@ Every kit has armour, a sword, a pickaxe and an axe. What sets them apart:
 | Kit | Tier | Built for | Extras |
 |---|---|---|---|
 | **Bone** | Rare | Ranged fights: arrow-proof armour, Smite sword | Bow (Power VI, Infinity) |
-| **Knight** | Rare | Close combat: Protection V, Sharpness VI | Shield |
-| **Dwarf** | Rare | Mining: Efficiency VI, Fortune IV pickaxe | Shovel |
-| **Paladin** | Epic | All-rounder: Protection VI, Sharpness VII, Fortune III | Shield |
-| **Hunter** | Epic | Mobs and loot: Looting IV sword | Bow (Power VII, Flame, Infinity) |
-| **Forge** | Epic | Mining: Efficiency VIII, Fortune IV pickaxe | Shovel |
-| **Warlord** | Legendary | PvP: Protection VII, Sharpness X | Shield |
-| **Dragon** | Legendary | Combat and loot: Sharpness IX, Looting V | Bow (Power IX, Flame, Infinity) |
-| **Titan** | Legendary | Mining: Efficiency X on every tool, Fortune V pickaxe | Shovel |
+| **Lapis** | Rare | Close combat: Protection V, Sharpness VI | Shield |
+| **Glowstone** | Rare | Mining: Efficiency VI, Fortune IV pickaxe | Shovel |
+| **Prismarine** | Epic | All-rounder: Protection VI, Sharpness VII, Fortune III | Shield |
+| **Emerald** | Epic | Mobs and loot: Looting IV sword | Bow (Power VII, Flame, Infinity) |
+| **Blaze** | Epic | Mining: Efficiency VIII, Fortune IV pickaxe | Shovel |
+| **Redstone** | Legendary | PvP: Protection VII, Sharpness X | Shield |
+| **Amethyst** | Legendary | Combat and loot: Sharpness IX, Looting V | Bow (Power IX, Flame, Infinity) |
+| **Quartz** | Legendary | Mining: Efficiency X on every tool, Fortune V pickaxe | Shovel |
 
 **Kit gear wears out.** It has no Mending, and Mending can't be added to it. You can still repair or rename it in an anvil,
 but a kit piece can't be used as the second item, so its enchantments never move onto other gear.
