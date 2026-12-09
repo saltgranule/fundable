@@ -37,6 +37,7 @@ public final class MobStacks implements Listener {
     private final int maxStack;
     private final double healthExponent;
     private final Predicate<ItemStack> sellable;
+    private final java.util.Map<org.bukkit.entity.EntityType, java.util.Map<org.bukkit.Material, Double>> extraDrops = new java.util.EnumMap<>(org.bukkit.entity.EntityType.class);
 
     public MobStacks(Plugin plugin, SpawnerStacks spawners, YamlConfiguration cfg, Predicate<ItemStack> sellable) {
         this.spawners = spawners;
@@ -47,6 +48,20 @@ public final class MobStacks implements Listener {
         this.radius = cfg.getDouble("mob-stacking.radius", 8);
         this.maxStack = Math.max(1, cfg.getInt("mob-stacking.max-stack", 200));
         this.healthExponent = cfg.getDouble("mob-stacking.health-exponent", 0.3);
+        var drops = cfg.getConfigurationSection("drops");
+        if (drops != null) for (String mob : drops.getKeys(false)) {
+            var items = drops.getConfigurationSection(mob);
+            var type = java.util.Arrays.stream(org.bukkit.entity.EntityType.values()).filter(t -> t.name().equalsIgnoreCase(mob)).findFirst().orElse(null);
+            if (items == null || type == null) {
+                plugin.getLogger().warning("spawners.yml: drops." + mob + " isn't a mob, skipped");
+                continue;
+            }
+            for (String item : items.getKeys(false)) {
+                var material = org.bukkit.Material.matchMaterial(item);
+                if (material == null) plugin.getLogger().warning("spawners.yml: drops." + mob + "." + item + " isn't an item, skipped");
+                else extraDrops.computeIfAbsent(type, t -> new java.util.EnumMap<>(org.bukkit.Material.class)).put(material, items.getDouble(item));
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -71,7 +86,25 @@ public final class MobStacks implements Listener {
         // gear is out even when undamaged (a plain bow is sellable), so farms give materials, not equipment
         if (event.getEntity().fromMobSpawner()) event.getDrops().removeIf(d -> !sellable.test(d) || d.getType().getMaxDurability() > 0);
         int count = count(event.getEntity());
-        if (count <= 1) return;
+        if (count > 1) multiply(event, count);
+        // Rolled once per mob in the stack, so a x25 villager drops about 25 × chance emeralds rather than 0 or 25.
+        if (event.getEntity().fromMobSpawner()) {
+            var rnd = java.util.concurrent.ThreadLocalRandom.current();
+            extraDrops.getOrDefault(event.getEntityType(), java.util.Map.of()).forEach((material, chance) -> {
+                int got = 0;
+                for (int i = 0; i < Math.max(1, count); i++) if (rnd.nextDouble() < chance) got++;
+                for (; got > 0; got -= material.getMaxStackSize()) event.getDrops().add(new ItemStack(material, Math.min(got, material.getMaxStackSize())));
+            });
+        }
+    }
+
+    // Spawner villagers would be a cheap source of trades and cures.
+    @EventHandler(ignoreCancelled = true)
+    public void onTrade(org.bukkit.event.player.PlayerInteractEntityEvent event) {
+        if (event.getRightClicked() instanceof org.bukkit.entity.AbstractVillager && count(event.getRightClicked()) > 0) event.setCancelled(true);
+    }
+
+    private static void multiply(EntityDeathEvent event, int count) {
         List<ItemStack> drops = new ArrayList<>();
         for (ItemStack drop : event.getDrops()) {
             for (int left = drop.getAmount() * count; left > 0; left -= drop.getMaxStackSize()) {

@@ -32,4 +32,19 @@ prices:
   BLAZE: 4000
   ENDERMAN: 4000
   COW: 4500
+  # Added later, priced the same way. Water mobs (squid, guardian) only spawn in water. Wither skeletons
+  # aren't sold: their skulls make withers, and nether stars are worth far more than the spawner.
+  SQUID: 1500
+  ZOMBIFIED_PIGLIN: 1500
+  RABBIT: 1750
+  MAGMA_CUBE: 2000
+  GUARDIAN: 3500
+  WITCH: 4000
+  VILLAGER: 7500
   IRON_GOLEM: 30000
+
+# Extra drops for spawner mobs, as item: chance per mob (one item each time it hits).
+# Villagers drop nothing in vanilla, so their emeralds come from here. Spawner villagers can't be traded with.
+drops:
+  VILLAGER:
+    EMERALD: 0.25

@@ -242,6 +242,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         skills.start();
         skillListeners.start();
         var spawnerConfig = loadWithDefaults("spawners.yml");
+        spawnerConfig.options().copyDefaults(true); // spawner types added in an update reach servers that kept an older spawners.yml
         var spawnerStacks = new SpawnerStacks(this, spawnerItems, spawnerConfig);
         var spawnerShop = new SpawnerShop(spawnerItems, economy, spawnerConfig, shopGui::openMain, getLogger());
         shopGui.setSpawnerMenu(spawnerShop::open);

@@ -189,7 +189,7 @@ public final class QuestService implements CommandExecutor, Listener {
         Player killer = event.getEntity().getKiller();
         if (killer == null) return;
         Quest q = active(killer);
-        if (q != null && q.type().equals("kill") && q.mobs().contains(event.getEntityType())) progress(killer, q, 1);
+        if (q != null && q.type().equals("kill") && q.mobs().contains(event.getEntityType())) progress(killer, q, Math.max(1, com.saltgranule.smpcore.spawners.MobStacks.count(plugin, event.getEntity())));
     }
 
     /** HIGHEST, not MONITOR: skills forget placed blocks at MONITOR. */
