@@ -46,12 +46,11 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 /** /quests: a set of kill, break, harvest, walk and fish quests. One active quest per player, shown on the scoreboard. */
 public final class QuestService implements CommandExecutor, Listener {
 
-    private record Quest(String id, String difficulty, String type, Set<Material> blocks, Set<EntityType> mobs, long amount, String text) { }
+    private record Quest(String id, String difficulty, String type, Set<Material> blocks, Set<EntityType> mobs, long amount, String text, EntityType spawner) { }
 
     private final JavaPlugin plugin;
     private final QuestStore store;
@@ -114,7 +113,15 @@ public final class QuestService implements CommandExecutor, Listener {
             log.warning("Quest " + id + " has a bad type, target, amount or difficulty, skipped");
             return null;
         }
-        return new Quest(id, difficulty, type, blocks, mobs, amount, text);
+        EntityType spawner = null;
+        if (q.isString("spawner")) {
+            try {
+                spawner = EntityType.valueOf(q.getString("spawner").toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                log.warning("Quest " + id + ": unknown spawner " + q.getString("spawner"));
+            }
+        }
+        return new Quest(id, difficulty, type, blocks, mobs, amount, text, spawner);
     }
 
     private static String format(long n) {
@@ -226,15 +233,7 @@ public final class QuestService implements CommandExecutor, Listener {
             if (m != null && m.isItem()) items.add(ItemStack.of(m, Math.max(1, itemSection.getInt(key))));
             else plugin.getLogger().warning("Quest reward: unknown item " + key);
         }
-        List<String> spawners = d.getStringList("spawners");
-        if (!spawners.isEmpty()) {
-            String pick = spawners.get(ThreadLocalRandom.current().nextInt(spawners.size()));
-            try {
-                items.add(spawnerItems.create(EntityType.valueOf(pick.toUpperCase(Locale.ROOT))));
-            } catch (IllegalArgumentException e) {
-                plugin.getLogger().warning("Quest reward: unknown spawner " + pick);
-            }
-        }
+        if (q.spawner() != null) items.add(spawnerItems.create(q.spawner()));
         String summary = "quest " + q.id() + " reward: " + items.stream().map(i -> i.getAmount() + "x " + i.getType()
                 + (i.getType() == Material.SPAWNER ? " " + spawnerItems.type(i) : "")).toList();
         // the economy's audit log records the money with the items in its reason; with no money, the server log does
@@ -252,7 +251,7 @@ public final class QuestService implements CommandExecutor, Listener {
         }
     }
 
-    /** "$2,000", "3x Diamond", ... as MiniMessage; with {@code given} null, the spawner shows as "1 random spawner". */
+    /** "$2,000", "3x Diamond", ... as MiniMessage: the items given, or with {@code given} null, the difficulty's items. */
     private List<String> rewardLines(ConfigurationSection d, List<ItemStack> given) {
         List<String> lines = new ArrayList<>();
         long money = Money.parse(d.getString("money", "0"));
@@ -267,7 +266,6 @@ public final class QuestService implements CommandExecutor, Listener {
             Material m = Material.matchMaterial(key);
             if (m != null) lines.add("<white>" + itemSection.getInt(key) + "x <lang:" + m.translationKey() + ">");
         }
-        if (!d.getStringList("spawners").isEmpty()) lines.add("<white>1 random spawner");
         return lines;
     }
 
@@ -313,7 +311,12 @@ public final class QuestService implements CommandExecutor, Listener {
             int col = 2;
             for (Quest q : entry.getValue()) {
                 if (col > 8) break;
-                menu.button(row * 9 + col++, questIcon(player, q, active, rewardLore), q == active || active != null || store.done(id, q.id()) ? null : p -> {
+                List<String> lore = rewardLore;
+                if (q.spawner() != null) {
+                    lore = new ArrayList<>(rewardLore);
+                    lore.add("  <white>1x <lang:" + q.spawner().translationKey() + "> Spawner");
+                }
+                menu.button(row * 9 + col++, questIcon(player, q, active, lore), q == active || active != null || store.done(id, q.id()) ? null : p -> {
                     if (!offered().getOrDefault(q.difficulty(), List.of()).contains(q)) {
                         p.sendRichMessage("<color:#ff6e6e>That quest isn't offered any more.");
                     } else if (store.start(p.getUniqueId(), q.id())) {

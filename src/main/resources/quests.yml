@@ -7,10 +7,12 @@ reset-hours: 24
 # Balance: quests are sized for one sitting (easy ~15-20 min, medium ~30-40 min, hard ~60-75 min of
 # focused play), since unfinished progress is lost at the reset. Normal gathering sells for roughly $500-1,500/h, and quests pay
 # about 2x that for the time spent: a bonus on top of gathering, not a replacement for it.
-# Mobs from spawners count toward kill quests (one per kill, even from a stack).
+# Kill quests are for spawner mobs and reward one spawner of that mob, so finishing them grows your farm.
+# Every mob in a stack counts, so they're sized for about one spawner's output (~430 mobs/h) over the quest's time;
+# bigger stacks finish faster. The spawner is worth more than its sell value in time, so kill quests ask a bit more.
 
 # Per difficulty: how many quests are offered each week, and the reward for finishing one.
-# money is in dollars; items are MATERIAL: amount; spawners gives one random spawner from the list.
+# money is in dollars; items are MATERIAL: amount. A quest's own `spawner: MOB` is given on top.
 # announce: tell the whole server when someone finishes one.
 difficulties:
   easy:
@@ -23,14 +25,14 @@ difficulties:
       DIAMOND: 2
   hard:
     offered: 2
-    money: 4000
+    # Was $4,000 plus a random spawner; non-kill hard quests get the spawner's worth in money instead.
+    money: 5000
     items:
       DIAMOND: 4
-    spawners: [ZOMBIE, SKELETON, SPIDER, CREEPER, BLAZE]
     announce: true
 
 # The pool. Keys are stored with players' progress, so rename them carefully.
-#   type: kill    - target: mob type(s)
+#   type: kill    - target: mob type(s); spawner: the spawner given as a reward
 #         break   - target: block(s), patterns like *_LOG work. Blocks placed by players don't count.
 #         harvest - target: crop(s); only fully grown crops count
 #         walk    - walking or sprinting, in blocks
@@ -42,20 +44,30 @@ quests:
     difficulty: easy
     type: kill
     target: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER]
-    amount: 25
+    amount: 150
     what: zombies
+    spawner: ZOMBIE
   skeletons:
     difficulty: easy
     type: kill
     target: [SKELETON, STRAY, BOGGED]
-    amount: 25
+    amount: 150
     what: skeletons
+    spawner: SKELETON
   spiders:
     difficulty: easy
     type: kill
     target: [SPIDER, CAVE_SPIDER]
-    amount: 20
+    amount: 150
     what: spiders
+    spawner: SPIDER
+  squid:
+    difficulty: easy
+    type: kill
+    target: [SQUID, GLOW_SQUID]
+    amount: 150
+    what: squid
+    spawner: SQUID
   logs:
     difficulty: easy
     type: break
@@ -88,20 +100,37 @@ quests:
     difficulty: medium
     type: kill
     target: [CREEPER]
-    amount: 25
+    amount: 250
     what: creepers
+    spawner: CREEPER
   endermen:
     difficulty: medium
     type: kill
     target: [ENDERMAN]
-    amount: 20
+    amount: 250
     what: endermen
+    spawner: ENDERMAN
   blazes:
     difficulty: medium
     type: kill
     target: [BLAZE]
-    amount: 30
+    amount: 250
     what: blazes
+    spawner: BLAZE
+  magma_cubes:
+    difficulty: medium
+    type: kill
+    target: [MAGMA_CUBE]
+    amount: 250
+    what: magma cubes
+    spawner: MAGMA_CUBE
+  witches:
+    difficulty: medium
+    type: kill
+    target: [WITCH]
+    amount: 200
+    what: witches
+    spawner: WITCH
   iron:
     difficulty: medium
     type: break
@@ -142,24 +171,21 @@ quests:
     target: [ANCIENT_DEBRIS]
     amount: 8
     what: ancient debris
-  wither_skeletons:
-    difficulty: hard
-    type: kill
-    target: [WITHER_SKELETON]
-    amount: 25
-    what: wither skeletons
-  ender_hunt:
-    difficulty: hard
-    type: kill
-    target: [ENDERMAN]
-    amount: 80
-    what: endermen
+  # No wither skeleton quest: there's no wither skeleton spawner to give (see spawners.yml).
   guardians:
     difficulty: hard
     type: kill
     target: [GUARDIAN, ELDER_GUARDIAN]
-    amount: 40
+    amount: 500
     what: guardians
+    spawner: GUARDIAN
+  villagers:
+    difficulty: hard
+    type: kill
+    target: [VILLAGER]
+    amount: 500
+    what: villagers
+    spawner: VILLAGER
   expedition:
     difficulty: hard
     type: walk

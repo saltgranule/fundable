@@ -37,6 +37,7 @@ public final class MobStacks implements Listener {
     private final int maxStack;
     private final double healthExponent;
     private final Predicate<ItemStack> sellable;
+    private final double lootingPerLevel;
     private final java.util.Map<org.bukkit.entity.EntityType, java.util.Map<org.bukkit.Material, Double>> extraDrops = new java.util.EnumMap<>(org.bukkit.entity.EntityType.class);
 
     public MobStacks(Plugin plugin, SpawnerStacks spawners, YamlConfiguration cfg, Predicate<ItemStack> sellable) {
@@ -48,6 +49,7 @@ public final class MobStacks implements Listener {
         this.radius = cfg.getDouble("mob-stacking.radius", 8);
         this.maxStack = Math.max(1, cfg.getInt("mob-stacking.max-stack", 200));
         this.healthExponent = cfg.getDouble("mob-stacking.health-exponent", 0.3);
+        this.lootingPerLevel = cfg.getDouble("looting-chance-per-level", 0.05);
         var drops = cfg.getConfigurationSection("drops");
         if (drops != null) for (String mob : drops.getKeys(false)) {
             var items = drops.getConfigurationSection(mob);
@@ -90,9 +92,11 @@ public final class MobStacks implements Listener {
         // Rolled once per mob in the stack, so a x25 villager drops about 25 × chance emeralds rather than 0 or 25.
         if (event.getEntity().fromMobSpawner()) {
             var rnd = java.util.concurrent.ThreadLocalRandom.current();
+            var killer = event.getEntity().getKiller();
+            double looting = killer == null ? 0 : lootingPerLevel * killer.getInventory().getItemInMainHand().getEnchantmentLevel(org.bukkit.enchantments.Enchantment.LOOTING);
             extraDrops.getOrDefault(event.getEntityType(), java.util.Map.of()).forEach((material, chance) -> {
                 int got = 0;
-                for (int i = 0; i < Math.max(1, count); i++) if (rnd.nextDouble() < chance) got++;
+                for (int i = 0; i < Math.max(1, count); i++) if (rnd.nextDouble() < chance + looting) got++;
                 for (; got > 0; got -= material.getMaxStackSize()) event.getDrops().add(new ItemStack(material, Math.min(got, material.getMaxStackSize())));
             });
         }

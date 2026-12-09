@@ -48,3 +48,6 @@ prices:
 drops:
   VILLAGER:
     EMERALD: 0.25
+# Each Looting level on the killer's weapon adds this to every chance above: Looting III gives emeralds 40% of the time.
+# About the same boost Looting gives vanilla drops, which the spawner prices don't count either.
+looting-chance-per-level: 0.05

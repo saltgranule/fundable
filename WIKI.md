@@ -336,7 +336,17 @@ Every day at midnight (server time) a new set of quests goes up in `/quests`, th
 |---|---|
 | Easy (~15-20 min) | $500 |
 | Medium (~30-40 min) | $1,500 + 2 diamonds |
-| Hard (~1 hour) | $4,000 + 4 diamonds + a random spawner (zombie, skeleton, spider, creeper or blaze), announced to the server |
+| Hard (~1 hour) | $5,000 + 4 diamonds, announced to the server |
+
+**Kill quests** are for spawner mobs, and each one also gives **a spawner of that mob**:
+
+| Difficulty | Kill quests |
+|---|---|
+| Easy | 150 zombies, skeletons, spiders or squid |
+| Medium | 250 creepers, endermen, blazes or magma cubes; 200 witches |
+| Hard | 500 guardians or villagers |
+
+They're sized for one spawner's mobs over the quest's time, so a bigger stack finishes faster.
 
 Only fair progress counts: blocks you placed yourself don't count as broken, only fully grown crops count as harvested, and kill quests count every kill you make, spawner mobs included (a x25 stack counts as 25).
 
@@ -377,7 +387,7 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 - **Mob stacking:** mobs from placed spawners merge into one mob (up to 200 within 8 blocks). Stacked mobs don't walk or attack, but water and gravity still move them into your kill chamber. A stack is tougher than one mob but not as tough as all of them (x10 has 2x health, x100 has 4x). Killing it kills the whole stack, with all their drops.
 - **Spawner mobs only drop what `/sell` buys:** bones and arrows from skeletons, but no bows, armour or other gear.
 - **Spawner types:** chicken, zombie, spider, cave spider, skeleton, creeper, slime, sheep, pig, blaze, enderman, cow, squid, zombified piglin, rabbit, magma cube, guardian, witch, villager and iron golem.
-  - **Villager** spawners drop an **emerald** a quarter of the time, and you can't trade with their villagers.
+  - **Villager** spawners drop an **emerald** a quarter of the time, plus **5% per Looting level** on your weapon (40% with Looting III). You can't trade with their villagers.
   - **Squid** and **guardian** spawners need water to spawn their mobs.
 
 ---
