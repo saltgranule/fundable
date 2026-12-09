@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public final class KitCatalog {
 
     /** A kit as shown and given: its bold gradient name and the items it hands out (copy before giving). */
-    public record Entry(KitStore.Kit kit, String name, List<ItemStack> pieces) { }
+    public record Entry(KitStore.Kit kit, String name, Material icon, List<ItemStack> pieces) { }
 
     public final KitStore.Settings settings;
     public final Map<String, Entry> entries = new LinkedHashMap<>();
@@ -78,7 +78,9 @@ public final class KitCatalog {
         var pieces = new ArrayList<ItemStack>();
         for (var p : c.getMapList("pieces")) pieces.add(piece(id, style, name, p, trim));
         if (pieces.isEmpty()) throw new IllegalArgumentException("no pieces");
-        return new Entry(new KitStore.Kit(id, tier, Money.parse(c.getString("price"))), style + name, List.copyOf(pieces));
+        Material icon = Material.matchMaterial(c.getString("icon", ""));
+        if (icon == null || !icon.isItem()) throw new IllegalArgumentException("unknown icon " + c.getString("icon"));
+        return new Entry(new KitStore.Kit(id, tier, Money.parse(c.getString("price"))), style + name, icon, List.copyOf(pieces));
     }
 
     private ItemStack piece(String id, String style, String kitName, Map<?, ?> p, org.bukkit.inventory.meta.trim.ArmorTrim trim) {
@@ -105,7 +107,7 @@ public final class KitCatalog {
 
     private static final Pattern GEAR = Pattern.compile(".*_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD|PICKAXE|AXE|SHOVEL|HOE)");
 
-    /** IRON_CHESTPLATE is "Chestplate" (the kit's tier already says what it's made of); FISHING_ROD is "Fishing Rod". */
+    /** NETHERITE_CHESTPLATE is "Chestplate" (every kit is netherite); FISHING_ROD is "Fishing Rod". */
     static String itemName(Material material) {
         var gear = GEAR.matcher(material.name());
         String n = gear.matches() ? gear.group(1) : material.name();

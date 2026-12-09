@@ -177,10 +177,9 @@ Buy orders work the other way round from the auction house: you say what you wan
 
 ## Kits
 
-Kits are full loadouts of overpowered gear: a four-piece armour set, a sword, a pickaxe, an axe and one or two extras, with enchantments
+Kits are full loadouts of overpowered **netherite** gear: a four-piece armour set, a sword, a pickaxe, an axe and one or two extras, with enchantments
 past the vanilla limits. Kits are gear only: no food, torches or anything else that gets used up.
-They cost a lot and are hard to get. `/kits` shows **today's kits**, each shown by its chestplate so you can see at a glance
-whether it's iron, diamond or netherite. Click one to preview every piece, then buy it.
+They cost a lot and are hard to get. `/kits` shows **today's kits**, each shown by its trim material, glinting. Click one to preview every piece, then buy it.
 
 - **A few kits a day.** At midnight a new set is drawn and announced in chat. A kit never comes back two days in a row,
   so one you want can be gone for weeks. Between appearances, the auction house is the only place to find it.
@@ -192,9 +191,9 @@ whether it's iron, diamond or netherite. Click one to preview every piece, then 
 
 | Tier | Gear | Price | Copies |
 |---|---|---|---|
-| **Rare** | Iron armour, diamond tools | $60k to $80k | 5 each time it's on sale |
-| **Epic** | Diamond | $220k to $250k | 3 each time it's on sale |
-| **Legendary** | Netherite | $750k to $850k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
+| **Rare** | Netherite | $110k to $135k | 5 each time it's on sale |
+| **Epic** | Netherite | $215k to $270k | 3 each time it's on sale |
+| **Legendary** | Netherite | $790k to $890k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
 
 Every kit has armour, a sword, a pickaxe and an axe. What sets them apart:
 
@@ -212,7 +211,6 @@ Every kit has armour, a sword, a pickaxe and an axe. What sets them apart:
 
 **Kit gear wears out.** It has no Mending, and Mending can't be added to it. You can still repair or rename it in an anvil,
 but a kit piece can't be used as the second item, so its enchantments never move onto other gear.
-Diamond kit gear can be upgraded to netherite at a smithing table like any other gear.
 Kit gear can be sold on `/ah` or traded, but not sold with `/sell` or to buy orders. It drops when you die.
 
 ---
@@ -274,7 +272,7 @@ Click a gray chunk to claim it, or one of your green chunks to unclaim it.
 
 **Your claims** lists your claims. Click one for its settings: permissions, toggles, members, **Colour** and **Rename**
 (click it and type the new name in chat, or use `/claim rename <name>` while standing in the claim).
-**Colour** opens a wheel of the 16 dyes: pick one and the claim's name shows in that colour on the scoreboard and tab list for everyone standing in it.
+**Colour** opens a wheel of the 16 dyes: pick one and, for everyone standing in the claim, the whole scoreboard turns that colour and the tab list shows the claim's name in it.
 
 **Roles.** Each claim has its own settings:
 
@@ -297,7 +295,7 @@ Natural hostile mobs can always be killed anywhere.
 Add members from the **Members** button, or with `/claim add <player>` while standing in the claim.
 
 - Homes and player warps can only be set in a claim if your role there has **Set homes and warps**. Visiting is always fine.
-- The scoreboard's and tab list's **Land** line shows whose claim you're in (in the claim's colour), or Wilderness.
+- The scoreboard's and tab list's **Claim** line shows the name of the claim you're in, or Wilderness.
 - `/rtp` never lands you in a claim.
 - **Expiry:** if you're offline for **30 days**, your claims are removed and the land becomes wild. Your chunk balance stays.
 - Spawn is a server claim.

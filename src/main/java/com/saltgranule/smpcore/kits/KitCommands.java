@@ -129,10 +129,9 @@ public final class KitCommands implements TabExecutor {
         if (store.bought(player.getUniqueId(), id, today)) lore.add("<color:#6fdc8c>You bought this today");
         else if (left <= 0) lore.add("<color:#ff6e6e>Sold out");
         lore.add(action);
-        // the chestplate shows what the kit is made of at a glance
-        Material icon = e.pieces().stream().map(ItemStack::getType).filter(m -> m.name().endsWith("_CHESTPLATE"))
-                .findFirst().orElse(e.pieces().getFirst().getType());
-        return Icons.named(icon, e.name(), lore.toArray(String[]::new));
+        ItemStack icon = Icons.named(e.icon(), e.name(), lore.toArray(String[]::new));
+        icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+        return icon;
     }
 
     private void preview(Player player, String id) {

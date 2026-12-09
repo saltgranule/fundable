@@ -172,7 +172,7 @@ server:
 
 scoreboard:
   title: "<bold><color:#ffa95e><server></color>"
-  # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <claim> <rank> <quest> <quest_progress>
+  # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <claim> (the claim you stand in; a coloured claim tints the whole sidebar) <rank> <quest> <quest_progress>
   lines:
     - " "
     - "<color:#ececec>Name <bold><color:#ffffff><name>"
@@ -180,7 +180,7 @@ scoreboard:
     - "<color:#ececec>Money <bold><color:#ffa95e><money>"
     - "<color:#ececec>Rank <bold><color:#ffcf9e>#<rank>"
     - "<color:#ececec>Biome <bold><color:#ffffff><biome>"
-    - "<color:#ececec>Land <bold><color:#ffffff><claim>"
+    - "<color:#ececec>Claim <bold><color:#ffffff><claim>"
     - "   "
     - "<color:#ececec>Quest <bold><color:#ffcf9e><quest>"
     - "<color:#ececec>Progress <bold><color:#ffffff><quest_progress>"
@@ -192,7 +192,7 @@ scoreboard:
 # Tab list text above and below the player list. Same placeholders as the scoreboard.
 tablist:
   header: "\n<bold><color:#ffa95e><server></color></bold>\n"
-  footer: "\n<color:#ececec>Money <bold><color:#ffa95e><money></bold>  <color:#ececec>Rank <bold><color:#ffcf9e>#<rank></bold>\n<color:#ececec>Land <bold><color:#ffffff><claim></bold>\n<color:#ffa95e><ip>\n"
+  footer: "\n<color:#ececec>Money <bold><color:#ffa95e><money></bold>  <color:#ececec>Rank <bold><color:#ffcf9e>#<rank></bold>\n<color:#ececec>Claim <bold><color:#ffffff><claim></bold>\n<color:#ffa95e><ip>\n"
 
 auction:
   # Charged when listing: this share of the price, but at least min-listing-fee dollars. Not refunded.

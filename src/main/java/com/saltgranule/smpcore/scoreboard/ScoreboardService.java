@@ -40,6 +40,7 @@ public final class ScoreboardService implements Listener {
     private final NamespacedKey hiddenKey;
     private final Function<Player, Component> names; // the player's name with their /tag style
     private final Function<Player, TagResolver> quests; // <quest>, <quest_progress> and <claim>
+    private final Function<Player, net.kyori.adventure.text.format.TextColor> tint; // the claim's colour, or null
     private final TagResolver server;
     private final Component title;
     private final List<String> lines;
@@ -47,8 +48,10 @@ public final class ScoreboardService implements Listener {
     private final String tabFooter;
     private Map<UUID, Integer> ranks = Map.of();
 
-    public ScoreboardService(JavaPlugin plugin, EconomyService economy, Function<Player, Component> names, Function<Player, TagResolver> quests) {
+    public ScoreboardService(JavaPlugin plugin, EconomyService economy, Function<Player, Component> names, Function<Player, TagResolver> quests,
+                             Function<Player, net.kyori.adventure.text.format.TextColor> tint) {
         this.plugin = plugin;
+        this.tint = tint;
         this.names = names;
         this.quests = quests;
         this.economy = economy;
@@ -113,12 +116,20 @@ public final class ScoreboardService implements Listener {
                 MiniMessage.miniMessage().deserialize(tabFooter, placeholders));
         if (player.getPersistentDataContainer().has(hiddenKey)) return;
         Objective objective = objective(player);
+        var color = tint.apply(player);
+        objective.displayName(color == null ? title : tinted(title, color));
         for (int i = 0; i < lines.size(); i++) {
             Component text = MiniMessage.miniMessage().deserialize(lines.get(i), placeholders);
+            if (color != null) text = tinted(text, color);
             var score = objective.getScore("line" + i);
             score.setScore(lines.size() - i); // higher score = higher on the sidebar
             score.customName(text);
         }
+    }
+
+    /** Every part of the text in one colour: standing in a coloured claim turns the whole sidebar that colour. */
+    private static Component tinted(Component text, net.kyori.adventure.text.format.TextColor color) {
+        return text.color(color).children(text.children().stream().map(c -> tinted(c, color)).toList());
     }
 
     /** The client translates vanilla biomes; datapack biomes (Terralith etc.) have no translation, so fall back to "Volcanic Peaks" from volcanic_peaks. */

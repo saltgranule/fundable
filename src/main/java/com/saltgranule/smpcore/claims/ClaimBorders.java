@@ -62,14 +62,16 @@ public final class ClaimBorders implements Listener {
         }
     }
 
-    /** {@code <claim>}: the land the player stands in, in the claim's colour if it has one, for the scoreboard and tab list. */
+    /** {@code <claim>}: the name of the claim the player stands in, for the scoreboard and tab list. */
     public TagResolver placeholder(Player player) {
         Claim claim = store.at(pos(player.getLocation()));
-        String text = claim == null ? "Wilderness"
-                : claim.owner.equals(ClaimStore.SERVER) ? claim.name
-                : claim.owner.equals(player.getUniqueId()) ? "Your " + claim.name
-                : ClaimMenus.ownerName(claim) + "'s " + claim.name;
-        return Placeholder.component("claim", Component.text(text, claim == null || claim.color < 0 ? null : TextColor.color(claim.color)));
+        return Placeholder.component("claim", Component.text(claim == null ? "Wilderness" : claim.name, color(player)));
+    }
+
+    /** The colour of the claim the player stands in, or null outside claims or in an uncoloured one. */
+    public TextColor color(Player player) {
+        Claim claim = store.at(pos(player.getLocation()));
+        return claim == null || claim.color < 0 ? null : TextColor.color(claim.color);
     }
 
     /** Turns nearby claim outlines on or off for this player; they follow the player until turned off. */
