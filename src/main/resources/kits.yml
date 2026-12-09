@@ -19,18 +19,18 @@ tiers:
 # Each kit is a full loadout: armour, a sword, a pickaxe, an axe, and one or two extras. Gear only: no food, torches or other supplies.
 # Each kit: name, tier, price, gradient (two shades of one colour for its bold name), and pieces (one inventory slot each).
 # trim: { pattern, material } goes on every armour piece; vanilla ids, e.g. pattern: rib, material: quartz.
-# The material matches the kit's name where vanilla has one (lapis, emerald, redstone, amethyst, quartz), else its colour.
+# Kits are named after the trim materials, and each kit's trim uses its own material.
 # A piece: item (material), optional amount, enchants (may pass vanilla caps).
 # Pieces are named after the kit and the item, e.g. "Angler Chestplate", "Angler Fishing Rod".
 # Enchantment names are the vanilla ids, e.g. sharpness, fire_aspect, luck_of_the_sea. Never add mending.
 kits:
   # Rare: iron armour, diamond tools.
-  bone:
-    name: Bone
+  iron:
+    name: Iron
     tier: rare
     price: 60000
-    gradient: ["#e3dcc8", "#faf7ef"]
-    trim: { pattern: rib, material: quartz }
+    gradient: ["#c8ccd2", "#f0f2f5"]
+    trim: { pattern: rib, material: iron }
     pieces:
       - { item: IRON_HELMET, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
       - { item: IRON_CHESTPLATE, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
@@ -56,8 +56,8 @@ kits:
       - { item: DIAMOND_PICKAXE, enchants: { efficiency: 5, unbreaking: 4 } }
       - { item: DIAMOND_AXE, enchants: { efficiency: 5, sharpness: 5, unbreaking: 4 } }
       - { item: SHIELD, enchants: { unbreaking: 5 } }
-  glowstone:
-    name: Glowstone
+  gold:
+    name: Gold
     tier: rare
     price: 80000
     gradient: ["#f5d77a", "#fff3c4"]
@@ -73,11 +73,11 @@ kits:
       - { item: DIAMOND_SHOVEL, enchants: { efficiency: 6, unbreaking: 5 } }
 
   # Epic: diamond armour and tools.
-  prismarine:
-    name: Prismarine
+  diamond:
+    name: Diamond
     tier: epic
     price: 220000
-    gradient: ["#8fdcd0", "#d6f7f1"]
+    gradient: ["#8ee6e0", "#d8fbf8"]
     trim: { pattern: tide, material: diamond }
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 6, unbreaking: 5 } }
@@ -104,11 +104,11 @@ kits:
       - { item: DIAMOND_AXE, enchants: { efficiency: 7, unbreaking: 5 } }
       - { item: BOW, enchants: { power: 7, flame: 1, infinity: 1, unbreaking: 5 } }
       - { item: ARROW }
-  blaze:
-    name: Blaze
+  copper:
+    name: Copper
     tier: epic
     price: 250000
-    gradient: ["#ffb070", "#ffe0c2"]
+    gradient: ["#f0a27a", "#fcdcc8"]
     trim: { pattern: snout, material: copper }
     pieces:
       - { item: DIAMOND_HELMET, enchants: { protection: 5, respiration: 3, aqua_affinity: 1, unbreaking: 5 } }

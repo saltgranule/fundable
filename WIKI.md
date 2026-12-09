@@ -187,7 +187,7 @@ whether it's iron, diamond or netherite. Click one to preview every piece, then 
 - **Limited copies**, and **one copy per player** each time a kit is on sale. Each copy costs **15%** more than the one before,
   so buying early is cheaper.
 - **Every piece carries its kit's name** in a bold gradient, e.g. **Lapis Sword**, **Quartz Pickaxe**, and every copy is numbered,
-  e.g. "Lapis kit #3, 8 Dec 2026". Kits are named after in-game items and take their colours, and their armour carries a matching **trim**.
+  e.g. "Lapis kit #3, 8 Dec 2026". Kits are named after the armour trim materials, take their colours, and their armour carries a trim in that material.
 - You need a free inventory slot for every piece (8 or 9 per kit). Nothing is charged if a purchase fails.
 
 | Tier | Gear | Price | Copies |
@@ -200,12 +200,12 @@ Every kit has armour, a sword, a pickaxe and an axe. What sets them apart:
 
 | Kit | Tier | Built for | Extras |
 |---|---|---|---|
-| **Bone** | Rare | Ranged fights: arrow-proof armour, Smite sword | Bow (Power VI, Infinity) |
+| **Iron** | Rare | Ranged fights: arrow-proof armour, Smite sword | Bow (Power VI, Infinity) |
 | **Lapis** | Rare | Close combat: Protection V, Sharpness VI | Shield |
-| **Glowstone** | Rare | Mining: Efficiency VI, Fortune IV pickaxe | Shovel |
-| **Prismarine** | Epic | All-rounder: Protection VI, Sharpness VII, Fortune III | Shield |
+| **Gold** | Rare | Mining: Efficiency VI, Fortune IV pickaxe | Shovel |
+| **Diamond** | Epic | All-rounder: Protection VI, Sharpness VII, Fortune III | Shield |
 | **Emerald** | Epic | Mobs and loot: Looting IV sword | Bow (Power VII, Flame, Infinity) |
-| **Blaze** | Epic | Mining: Efficiency VIII, Fortune IV pickaxe | Shovel |
+| **Copper** | Epic | Mining: Efficiency VIII, Fortune IV pickaxe | Shovel |
 | **Redstone** | Legendary | PvP: Protection VII, Sharpness X | Shield |
 | **Amethyst** | Legendary | Combat and loot: Sharpness IX, Looting V | Bow (Power IX, Flame, Infinity) |
 | **Quartz** | Legendary | Mining: Efficiency X on every tool, Fortune V pickaxe | Shovel |

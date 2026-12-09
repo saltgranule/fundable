@@ -60,6 +60,11 @@ class KitStoreTest {
         assertEquals(List.of("n1"), store(renamed, economy(renamed), 2, List.of(new Kit("n1", Tier.RARE, 1000))).today(1),
                 "a day whose kits were all removed is drawn again from the new ones");
         renamed.close();
+
+        Database partly = open();
+        var mixed = List.of(new Kit(day1.getFirst(), Tier.RARE, 1000), new Kit("n2", Tier.RARE, 1000), new Kit("n3", Tier.RARE, 1000));
+        assertEquals(2, store(partly, economy(partly), 2, mixed).today(1).size(), "a day with one kit renamed is drawn again, not left short");
+        partly.close();
     }
 
     @Test
