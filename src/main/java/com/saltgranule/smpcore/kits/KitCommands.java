@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** /kits: today's kits, a preview of each, buying with confirmation, and /kits admin give | restock | clear | reroll. */
+/** /kits: today's kits, a preview of each, buying with confirmation, and /admin kit give | restock | clear | reroll. */
 public final class KitCommands implements TabExecutor {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
@@ -71,11 +71,6 @@ public final class KitCommands implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length > 0 && args[0].equalsIgnoreCase("admin")) {
-            if (!sender.hasPermission("smpcore.kits.admin")) sender.sendRichMessage("<color:#ff6e6e>You can't use kit admin commands.");
-            else admin(sender, args);
-            return true;
-        }
         if (sender instanceof Player player) open(player);
         else sender.sendRichMessage("<color:#ff6e6e>Only players can open /kits.");
         return true;
@@ -216,7 +211,8 @@ public final class KitCommands implements TabExecutor {
         }
     }
 
-    private void admin(CommandSender sender, String[] args) {
+    /** /admin kit; args[0] is "kit". */
+    public void admin(CommandSender sender, String[] args) {
         String sub = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
         long today = day.current();
         switch (sub) {
@@ -224,7 +220,7 @@ public final class KitCommands implements TabExecutor {
                 Player target = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : null;
                 var e = args.length > 3 ? catalog.entries.get(args[3].toLowerCase(Locale.ROOT)) : null;
                 if (target == null || e == null) {
-                    sender.sendRichMessage("<color:#ff6e6e>Usage: /kits admin give <online player> <kit>");
+                    sender.sendRichMessage("<color:#ff6e6e>Usage: /admin kit give <online player> <kit>");
                     return;
                 }
                 int serial = store.grant(target.getUniqueId(), e.kit().id(), System.currentTimeMillis());
@@ -235,7 +231,7 @@ public final class KitCommands implements TabExecutor {
             case "restock" -> {
                 var e = args.length > 2 ? catalog.entries.get(args[2].toLowerCase(Locale.ROOT)) : null;
                 if (e == null || e.kit().tier() != KitStore.Tier.LEGENDARY) {
-                    sender.sendRichMessage("<color:#ff6e6e>Usage: /kits admin restock <legendary kit> [amount]");
+                    sender.sendRichMessage("<color:#ff6e6e>Usage: /admin kit restock <legendary kit> [amount]");
                     return;
                 }
                 int amount = catalog.settings.tiers().get(KitStore.Tier.LEGENDARY).stock();
@@ -253,12 +249,12 @@ public final class KitCommands implements TabExecutor {
                 int stock = store.restock(e.kit().id(), amount);
                 plugin.getLogger().info(sender.getName() + " restocked kit " + e.kit().id() + " to " + stock);
                 sender.sendRichMessage("<color:#6fdc8c>" + name(e) + " <color:#6fdc8c>now has <white>" + stock + "</white> copies. "
-                        + "<color:#ececec>It can be drawn from the next rotation, or now with /kits admin reroll.");
+                        + "<color:#ececec>It can be drawn from the next rotation, or now with /admin kit reroll.");
             }
             case "clear" -> {
                 var e = args.length > 2 ? catalog.entries.get(args[2].toLowerCase(Locale.ROOT)) : null;
                 if (e == null) {
-                    sender.sendRichMessage("<color:#ff6e6e>Usage: /kits admin clear <kit>");
+                    sender.sendRichMessage("<color:#ff6e6e>Usage: /admin kit clear <kit>");
                     return;
                 }
                 int count = store.clear(e.kit().id());
@@ -272,24 +268,25 @@ public final class KitCommands implements TabExecutor {
                 sender.sendRichMessage("<color:#6fdc8c>Drew today's kits again.");
                 announce(today);
             }
-            default -> sender.sendRichMessage("<color:#ff6e6e>Usage: /kits admin give <player> <kit> | restock <kit> [amount] | clear <kit> | reroll");
+            default -> sender.sendRichMessage("<color:#ff6e6e>Usage: /admin kit give <player> <kit> | restock <kit> [amount] | clear <kit> | reroll");
         }
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission("smpcore.kits.admin")) return List.of();
-        String last = args[args.length - 1].toLowerCase(Locale.ROOT);
+        return List.of();
+    }
+
+    /** Tab completion for /admin kit (args[0] is "kit"). */
+    public List<String> adminTab(String[] args) {
         List<String> options;
-        if (args.length == 1) options = List.of("admin");
-        else if (!args[0].equalsIgnoreCase("admin")) options = List.of();
-        else if (args.length == 2) options = List.of("give", "restock", "clear", "reroll");
+        if (args.length == 2) options = List.of("give", "restock", "clear", "reroll");
         else if (args[1].equalsIgnoreCase("give") && args.length == 3) return null; // online player names
         else if (args[1].equalsIgnoreCase("give") && args.length == 4 || args[1].equalsIgnoreCase("clear") && args.length == 3) options = List.copyOf(catalog.entries.keySet());
         else if (args[1].equalsIgnoreCase("restock") && args.length == 3) {
             options = catalog.entries.values().stream().filter(e -> e.kit().tier() == KitStore.Tier.LEGENDARY).map(e -> e.kit().id()).toList();
         } else options = List.of();
-        return options.stream().filter(o -> o.startsWith(last)).toList();
+        return options;
     }
 
     private static String reason(KitStore.Result r) {

@@ -62,13 +62,19 @@ public final class ClaimCommands implements TabExecutor {
             }
             case "info" -> info(player, here);
             case "show" -> borders.show(player);
-            case "admin" -> {
-                if (player.hasPermission("smpcore.claims.admin")) admin(player, here, args.length > 1 ? args[1].toLowerCase() : "", args.length > 2 ? args[2] : "0");
-                else player.sendRichMessage("<color:#ff6e6e>You don't have permission.");
-            }
             default -> player.sendRichMessage("<color:#ff6e6e>Usage: /claim [here | unclaim | add <player> | remove <player> | rename <name> | info | show]");
         }
         return true;
+    }
+
+    /** /admin claim, acting on the chunk the admin stands in; args[0] is "claim". */
+    public void admin(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendRichMessage("<color:#ff6e6e>Stand in the chunk in game to use claim admin commands.");
+            return;
+        }
+        var chunk = player.getChunk();
+        admin(player, new Pos(chunk.getWorld().getName(), chunk.getX(), chunk.getZ()), args.length > 1 ? args[1].toLowerCase() : "", args.length > 2 ? args[2] : "0");
     }
 
     private void admin(Player player, Pos here, String action, String radiusArg) {
@@ -82,7 +88,7 @@ public final class ClaimCommands implements TabExecutor {
                     radius = -1;
                 }
                 if (radius < 0 || radius > 32) {
-                    player.sendRichMessage("<color:#ff6e6e>Usage: /claim admin spawn [radius in chunks, 0-32]");
+                    player.sendRichMessage("<color:#ff6e6e>Usage: /admin claim spawn [radius in chunks, 0-32]");
                     return;
                 }
                 int added = 0;
@@ -115,7 +121,7 @@ public final class ClaimCommands implements TabExecutor {
                     player.sendRichMessage("<color:#ececec>Expires in <white>" + Math.max(0, left / 86_400_000) + " days</white> unless the owner logs in.");
                 }
             }
-            default -> player.sendRichMessage("<color:#ff6e6e>Usage: /claim admin <spawn [radius] | unclaim | delete | settings | info>");
+            default -> player.sendRichMessage("<color:#ff6e6e>Usage: /admin claim <spawn [radius] | unclaim | delete | settings | info>");
         }
     }
 
@@ -140,9 +146,6 @@ public final class ClaimCommands implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 1) return SUBCOMMANDS.stream().filter(s -> s.startsWith(args[0].toLowerCase())).toList();
-        if (args.length == 2 && args[0].equalsIgnoreCase("admin") && sender.hasPermission("smpcore.claims.admin")) {
-            return List.of("spawn", "unclaim", "delete", "settings", "info").stream().filter(s -> s.startsWith(args[1].toLowerCase())).toList();
-        }
         return args.length == 2 && (args[0].equalsIgnoreCase("add") || args[0].equalsIgnoreCase("remove")) ? null : List.of();
     }
 }

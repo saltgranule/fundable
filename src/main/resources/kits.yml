@@ -8,7 +8,7 @@ per-day: 3
 price-growth: 1.15
 
 # weight: chance of each kit of this tier being drawn, relative to the others.
-# stock: copies per appearance. Legendary stock never refills on its own: /kits admin restock <kit> [amount].
+# stock: copies per appearance. Legendary stock never refills on its own: /admin kit restock <kit> [amount].
 tiers:
   rare: { weight: 60, stock: 5 }
   epic: { weight: 30, stock: 3 }

@@ -82,6 +82,14 @@ public final class TagService implements CommandExecutor, Listener {
         return style == null ? Component.text(player.getName()) : render(style, player.getName());
     }
 
+    /** Takes off and destroys the player's worn tag (moderation: it isn't handed back). Returns false if they wore none. */
+    public boolean strip(java.util.UUID id) {
+        if (store.wear(id, null) == null) return false;
+        Player online = org.bukkit.Bukkit.getPlayer(id);
+        if (online != null) apply(online);
+        return true;
+    }
+
     /** Puts the worn tag on the player's chat name (Paper's chat uses the display name) and tab list name. */
     public void apply(Player player) {
         Component name = name(player);

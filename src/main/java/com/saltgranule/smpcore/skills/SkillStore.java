@@ -78,6 +78,12 @@ public final class SkillStore {
         return added;
     }
 
+    /** Sets a skill's XP outright (admin fixes), ignoring the per-minute cap. */
+    public void set(UUID player, String skill, long amount) {
+        xp.computeIfAbsent(player, k -> new HashMap<>()).put(skill, Math.max(0, amount));
+        dirty.add(player);
+    }
+
     /** Queues a write of every player whose XP changed since the last flush. */
     public void flush() {
         if (dirty.isEmpty()) return;

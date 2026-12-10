@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** /balance, /pay, /baltop and /eco. */
+/** /balance, /pay and /baltop, plus /admin eco and /admin event. */
 public final class EconomyCommands implements TabExecutor {
 
     private static final int PAGE_SIZE = 10;
@@ -35,7 +35,6 @@ public final class EconomyCommands implements TabExecutor {
             case "balance" -> balance(sender, args);
             case "pay" -> pay(sender, args);
             case "baltop" -> baltop(sender, args);
-            case "eco" -> eco(sender, args);
             default -> { return false; }
         }
         return true;
@@ -109,25 +108,23 @@ public final class EconomyCommands implements TabExecutor {
         }
     }
 
-    private void eco(CommandSender sender, String[] args) {
-        if (args.length >= 2 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("event")) {
-            event(sender, java.util.Arrays.copyOfRange(args, 2, args.length));
-            return;
-        }
+    /** /admin eco; args[0] is "eco". */
+    public void eco(CommandSender sender, String[] args) {
+        args = java.util.Arrays.copyOfRange(args, 1, args.length);
         if (args.length >= 1 && args[0].equalsIgnoreCase("stats")) {
             stats(sender, args.length == 2 ? args[1].toLowerCase() : "day");
             return;
         }
         String action = args.length == 3 ? args[0].toLowerCase() : "";
         if (!List.of("give", "take", "set").contains(action)) {
-            sender.sendRichMessage("<color:#ff6e6e>Usage: /eco <give|take|set> <player> <amount>, /eco stats [day|week|month|all], or /eco admin event");
+            sender.sendRichMessage("<color:#ff6e6e>Usage: /admin eco <give|take|set> <player> <amount>, or /admin eco stats [day|week|month|all]");
             return;
         }
         Optional<Account> target = account(sender, args[1]);
         Long amount = amount(sender, args[2]);
         if (target.isEmpty() || amount == null) return;
         UUID id = target.get().id();
-        String reason = "/eco by " + sender.getName();
+        String reason = "/admin eco by " + sender.getName();
         boolean ok = switch (action) {
             case "give" -> economy.deposit(id, amount, reason);
             case "take" -> economy.withdraw(id, amount, reason);
@@ -152,7 +149,7 @@ public final class EconomyCommands implements TabExecutor {
             default -> null;
         };
         if (length == null) {
-            sender.sendRichMessage("<color:#ff6e6e>Usage: /eco stats [day|week|month|all]");
+            sender.sendRichMessage("<color:#ff6e6e>Usage: /admin eco stats [day|week|month|all]");
             return;
         }
         long circulating = economy.circulating();
@@ -192,7 +189,7 @@ public final class EconomyCommands implements TabExecutor {
         return a;
     }
 
-    /** Parses a positive amount, or tells the sender why not and returns null. ("set 0" is allowed via /eco only.) */
+    /** Parses a positive amount, or tells the sender why not and returns null. ("set 0" is allowed via /admin eco only.) */
     private static Long amount(CommandSender sender, String input) {
         try {
             long cents = Money.parse(input);
@@ -202,9 +199,10 @@ public final class EconomyCommands implements TabExecutor {
         return null;
     }
 
-    /** /eco admin event: shows the running event; "stop" ends it; "<name...> <sell-mult> <xp-mult>" starts one. */
-    private void event(CommandSender sender, String[] args) {
-        String usage = "<color:#ff6e6e>Usage: /eco admin event <name> <sell multiplier> <xp multiplier>, or /eco admin event stop";
+    /** /admin event (args[0]): shows the running event; "stop" ends it; "<name...> <sell-mult> <xp-mult>" starts one. */
+    public void event(CommandSender sender, String[] args) {
+        args = java.util.Arrays.copyOfRange(args, 1, args.length);
+        String usage = "<color:#ff6e6e>Usage: /admin event <name> <sell multiplier> <xp multiplier>, or /admin event stop";
         if (args.length == 0) {
             String now = event.describe();
             sender.sendRichMessage(now.isEmpty() ? "<color:#ececec>No event is running. " + usage
@@ -245,16 +243,14 @@ public final class EconomyCommands implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        boolean playerArg = switch (command.getName()) {
-            case "balance", "pay" -> args.length == 1;
-            case "eco" -> args.length == 2 && !args[0].equalsIgnoreCase("stats");
-            default -> false;
-        };
-        if (command.getName().equals("eco") && args.length == 1) return List.of("give", "take", "set", "stats", "admin");
-        if (command.getName().equals("eco") && args[0].equalsIgnoreCase("admin")) {
-            return args.length == 2 ? List.of("event") : args.length == 3 ? List.of("stop", "<name>") : List.of();
-        }
-        if (command.getName().equals("eco") && args.length == 2 && args[0].equalsIgnoreCase("stats")) return PERIODS;
+        boolean playerArg = List.of("balance", "pay").contains(command.getName()) && args.length == 1;
         return playerArg ? null : List.of(); // null = Bukkit suggests online player names
+    }
+
+    /** Tab completion for /admin eco (args[0] is "eco"). */
+    public static List<String> ecoTab(String[] args) {
+        if (args.length == 2) return List.of("give", "take", "set", "stats");
+        if (args.length == 3) return args[1].equalsIgnoreCase("stats") ? PERIODS : null;
+        return List.of();
     }
 }

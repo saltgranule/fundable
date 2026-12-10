@@ -11,7 +11,7 @@ fly-vouchers:
 
 # Wands sell like kits: limited copies, one per player, each copy today costs price-growth times the last.
 # Unlike kits every wand is on sale every day, and the stock refills at local midnight.
-# /tokens admin restock <wand> <amount> adds copies for today only.
+# /admin tokens restock <wand> <amount> adds copies for today only.
 # uses: right-clicks that did something (a click that sells, condenses or smelts nothing is free).
 wand-price-growth: 1.1
 wands:

@@ -32,7 +32,7 @@ One custom Paper plugin (`SMPCore`) that covers economy, the shop, the auction h
 ## 2. Economy
 
 - One currency, Vault provider (so other plugins such as LuckPerms-prefix or chat plugins can read balances).
-- Commands: `/bal [player]`, `/pay <player> <amount>`, `/baltop`, admin `/eco give|take|set`.
+- Commands: `/bal [player]`, `/pay <player> <amount>`, `/baltop`, admin `/admin eco give|take|set`.
 - Every change of money goes through one `EconomyService` that writes to the database and the audit log. Nothing else touches balances directly.
 - Starting balance configurable (e.g. $500).
 
@@ -171,7 +171,8 @@ All numbers in `skills.yml`.
 ```
 SMPCore/
  ├─ core/        plugin main, config loader, database (SQLite, single writer thread)
- ├─ economy/     EconomyService, Vault hook, /bal /pay /baltop /eco, audit log
+ ├─ admin/       /admin: one command for every admin tool; features add their areas
+ ├─ economy/     EconomyService, Vault hook, /bal /pay /baltop, audit log
  ├─ shop/        categories, price table + recipe-based pricing, /shop GUI, /sell + fatigue
  ├─ auction/     listings, escrow, claims, /ah GUI + /ah list
  ├─ trade/       requests, trade session + GUI, ready/countdown, atomic swap
@@ -193,7 +194,7 @@ SMPCore/
 
 | Phase | Delivers | Playable result |
 |---|---|---|
-| **1. Foundation** | Gradle project, database, economy, Vault, `/bal /pay /baltop /eco` | Money exists |
+| **1. Foundation** | Gradle project, database, economy, Vault, `/bal /pay /baltop /eco` (now `/admin eco`) | Money exists |
 | **2. Shop + Sell** | GUI framework, categories, price table, `/shop`, `/sell` with diminishing returns | The basic loop works |
 | **3. Scoreboard** | Sidebar with name/money/biome/rank, `/lb` | Visible progress |
 | **4. Auction house** | `/ah`, `/ah list`, own-listings head, claims, fees/tax | Player trading |
@@ -265,7 +266,7 @@ Every claim has three roles. Each one has the permissions of the roles below it,
   - **Kill spawner mobs** (taking spawners off a stack needs Break blocks).
   - Set homes and player warps here.
 - Claim-wide toggles (not per role, all off by default): **PvP**, explosions, fire spread, mob griefing (endermen, zombies breaking doors).
-- Admins with `smpcore.claims.bypass` can build anywhere. `smpcore.claims.admin` (op) gives `/claim admin spawn [radius] | unclaim | delete | settings | info`. The **server claim** (`/claim admin spawn`) protects spawn, with no chunk balance or claim limit.
+- Admins with `smpcore.claims.bypass` can build anywhere. `smpcore.admin` (op) gives `/admin claim spawn [radius] | unclaim | delete | settings | info`. The **server claim** (`/claim admin spawn`) protects spawn, with no chunk balance or claim limit.
 
 ### What's protected
 For each action, the player's role in that claim needs the matching permission:
@@ -296,7 +297,7 @@ For each action, the player's role in that claim needs the matching permission:
 ### Expiry
 - If the owner is offline for **30 real days**, all their claims expire and the land becomes wild. Their chunk balance and bought chunks stay with them, so they can reclaim when they're back.
 - Containers stay as they are, so abandoned bases are lootable.
-- Admins see an "expires in" line in `/claim admin info`.
+- Admins see an "expires in" line in `/admin claim info`.
 
 ### Technical
 - Tables:
@@ -355,7 +356,7 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 - Each day, `kits-per-day` kits (e.g. 3) are drawn from the pool, weighted by tier (e.g. Rare 60, Epic 30, Legendary 10). No kit appears two days in a row. With 9 kits and Legendaries leaving once sold out, a given Legendary can be gone for weeks.
 - The draw is random and saved the first time a day is asked for, so a restart keeps the day's kits and nobody can predict the next day.
 - **Stock per appearance** for Rare and Epic kits (e.g. Rare 5, Epic 3). It refills each time the kit is drawn. When it sells out, the kit shows "Sold out" until the rotation.
-- **Legendary stock never refills on its own.** Each Legendary has a stock (e.g. 1) that carries across days. It's only drawn while it has stock left, so once the last copy sells, it leaves the rotation until an admin runs `/kits admin restock <kit> [amount]`.
+- **Legendary stock never refills on its own.** Each Legendary has a stock (e.g. 1) that carries across days. It's only drawn while it has stock left, so once the last copy sells, it leaves the rotation until an admin runs `/admin kit restock <kit> [amount]`.
 - **Rising price:** each copy sold in an appearance costs more than the last (`price × growth^sold`, growth e.g. 1.15).
 - **One copy per player per appearance**, so the richest player can't buy the whole stock.
 - **Numbered copies:** every piece carries its kit, a serial number and the date in lore and in its item data, e.g. "Lapis #3 (8 Dec)". Serials count across all appearances, so a low number shows an early copy.
@@ -369,10 +370,10 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
   2. Withdraw the price through `EconomyService`. The audit log records `kit lapis #3`.
   3. Record the sale (queued DB write) and give the items.
 - Admins:
-  - `/kits admin give <player> <kit>` (free, audited, doesn't use stock);
-  - `/kits admin restock <kit> [amount]` (the only way a Legendary comes back; amount defaults to the tier's stock);
-  - `/kits admin clear <kit>` forgets every copy sold or given (testing copies), so the next serial is #1; copies already out keep their number;
-  - `/kits admin reroll` (draws today's kits again).
+  - `/admin kit give <player> <kit>` (free, audited, doesn't use stock);
+  - `/admin kit restock <kit> [amount]` (the only way a Legendary comes back; amount defaults to the tier's stock);
+  - `/admin kit clear <kit>` forgets every copy sold or given (testing copies), so the next serial is #1; copies already out keep their number;
+  - `/admin kit reroll` (draws today's kits again).
 
 ### Keeping the power contained
 - **Anvil:** a kit piece can't go in the anvil's **second** slot, so its enchantments can never be moved onto normal gear. It can be repaired or renamed in the first slot. A result that would add Mending to a kit piece is blocked.
@@ -421,7 +422,7 @@ Every kit is a **full loadout**: a four-piece armour set, a sword, a pickaxe, an
 The mace has no netherite version; Thunderlord's netherite armour carries it.
 
 ### Still open
-- Re-check kit prices once there's sales data in `/eco stats`.
+- Re-check kit prices once there's sales data in `/admin eco stats`.
 - Whether a kit needs a skill level too (e.g. Redstone needs Combat 30). That would tie the top end to the grind, not just money.
 - Whether kit gear can be traded at all (the plan says yes), or should be bound to its buyer.
 
@@ -445,7 +446,7 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 - **Atomic trades.** On the main thread, in one call: check stock, space and the payer's balance; move the money (`EconomyService.transfer` with tax, one DB transaction); then move the items. Matching uses the saved item, never the clicked one.
 - **Nothing leaks out of a shop chest.** Only the owner opens or breaks it (members and visitors get the shop menu). Hoppers and hopper minecarts can fill but never empty it; explosions and pistons can't touch it; both halves of a double chest count; the sign is waxed.
 - **Claims only.** If the claim is lost (expiry or unclaim) or the chest is gone, the shop closes on its next use.
-- **Audit:** every trade is a `transfer` row (`chestshop #id 16 wheat`) plus a `withdraw` row for the tax, so Discord's econ channel and `/eco stats` show it.
+- **Audit:** every trade is a `transfer` row (`chestshop #id 16 wheat`) plus a `withdraw` row for the tax, so Discord's econ channel and `/admin eco stats` show it.
 
 ### Build order
 1. Store, creation via sign, protection. **Done.**
@@ -479,13 +480,13 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 - **Fly vouchers** (1h $12,500, 2h $24,000, 5h $55,000; first $3,000/h, raised because farm owners could fly all the time; startup moves untouched old prices up): add fly time, stored per player (`fly_time`). `/fly` turns flight on anywhere. Time only runs while airborne, with white dust at the feet. Combat or running out turns it off and forgives the next fall.
 - **Wands** (sell, smelt, condense) with limited uses. Sold like kits (stock, one per player, +10% per copy), but every wand is on sale daily and stock refills at midnight (`wand_sales`, `wand_restock`).
 - Vouchers and wands are marked by item data and kept out of crafting, crafters and furnaces.
-- Admin: `/tokens admin give <player> <fly <hours> | wand> [amount]`, `restock <wand> <amount>` (today only), `fly <player> <add | set> <minutes>`.
+- Admin: `/admin tokens give <player> <fly <hours> | wand> [amount]`, `restock <wand> <amount>` (today only), `fly <player> <add | set> <minutes>`.
 
 ---
 
 ## 19. Events (`events/`)
 
-**Done.** `/eco admin event <name> <sell-mult> <xp-mult>` starts a server-wide event (one at a time, saved in `server_event`), `stop` ends it.
+**Done.** `/admin event <name> <sell-mult> <xp-mult>` starts a server-wide event (one at a time, saved in `server_event`), `stop` ends it.
 - The sell multiplier joins the weekly deal in `SellService`'s base price, so every sell price shown or paid includes it.
 - The XP multiplier scales skill XP and the per-minute XP cap with it.
 - The scoreboard's `<event>` line only shows while an event runs.

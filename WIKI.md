@@ -466,8 +466,34 @@ Admins run events for holidays and weekends, like Christmas. While one runs it's
 shown at the top of the scoreboard, and boosts **sell prices** (`/sell`, the sell menu and the Sell Wand) and/or **skill XP**,
 e.g. "Christmas: 2x sell prices, 2x skill XP". The skill XP limit per minute grows with the boost too.
 
-Admin: `/eco admin event <name> <sell multiplier> <xp multiplier>` starts one (a multiplier of 1 leaves that part alone,
-up to 10x), `/eco admin event` shows it, `/eco admin event stop` ends it. It keeps running through restarts.
+Admin: `/admin event <name> <sell multiplier> <xp multiplier>` starts one (a multiplier of 1 leaves that part alone,
+up to 10x), `/admin event` shows it, `/admin event stop` ends it. It keeps running through restarts.
+
+---
+
+## Admin commands
+
+Everything is under `/admin` (permission `smpcore.admin`, ops by default). `/admin` alone lists it all, and tab completes.
+
+| Command | What it does |
+|---|---|
+| `/admin eco give\|take\|set <player> <amount>` | Change a balance |
+| `/admin eco stats [day\|week\|month\|all]` | Where money came from and went |
+| `/admin log <player> [count]` | A player's latest money movements (default 20), for scam reports |
+| `/admin event ...` | Start or stop an event (see Events) |
+| `/admin kit give\|restock\|clear\|reroll` | Give a kit, restock a Legendary, reset serials, redraw today's kits |
+| `/admin tokens give\|restock\|fly` | Give vouchers or wands, restock wands, change fly time |
+| `/admin claim spawn\|unclaim\|delete\|settings\|info` | Acts on the chunk you stand in |
+| `/admin tag remove <player>` | Takes off and destroys their worn tag |
+| `/admin ah cancel <player>` | Takes down all their listings; the items go to their `/ah` claims |
+| `/admin order cancel <player>` | Cancels their buy orders and refunds the unspent money |
+| `/admin chestshop remove <player>` | Closes all their chest shops (the chests keep their items) |
+| `/admin skill set <player> <skill> <level>` / `reset <player>` | Fix a skill level, or reset all to 0 |
+| `/admin spawner give <player> <mob> [amount]` | Give spawners |
+| `/admin quest reset <player>` | Lets them do this period's quests again |
+
+Admins can also delete any player warp with `/pwarp delete`. `smpcore.claims.bypass` (not given to ops) lets you build in any claim.
+Every admin action is written to the console log.
 
 ---
 

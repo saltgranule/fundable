@@ -205,7 +205,11 @@ public final class SMPCore extends JavaPlugin implements Listener {
         }
 
         var commands = new EconomyCommands(this, economy, serverEvent);
-        for (String name : List.of("balance", "pay", "baltop", "eco")) getCommand(name).setExecutor(commands);
+        for (String name : List.of("balance", "pay", "baltop")) getCommand(name).setExecutor(commands);
+        var admin = new com.saltgranule.smpcore.admin.AdminCommand(this, economy);
+        getCommand("admin").setExecutor(admin);
+        admin.add("eco", "eco <give|take|set> <player> <amount> | eco stats [day|week|month|all]", commands::eco, EconomyCommands::ecoTab);
+        admin.add("event", "event <name> <sell mult> <xp mult> | event stop", commands::event, a -> a.length == 2 ? List.of("stop") : List.of());
 
         var cfg = getConfig();
         double sellRatio = cfg.getDouble("shop.sell-ratio", 0.35);
@@ -295,6 +299,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         orderCommands.start();
         var kitCommands = new KitCommands(this, kits, kitCatalog, economy);
         getCommand("kits").setExecutor(kitCommands);
+        admin.add("kit", "kit give <player> <kit> | restock <kit> [amount] | clear <kit> | reroll", kitCommands::admin, kitCommands::adminTab);
         kitCommands.start();
         getServer().getPluginManager().registerEvents(new com.saltgranule.smpcore.kits.KitAnvilGuard(kitCatalog.kitKey), this);
         var combat = new com.saltgranule.smpcore.combat.CombatTag(this);
@@ -334,6 +339,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
             fly.start();
             var tokenMenu = new com.saltgranule.smpcore.tokens.TokenMenu(this, tokenStore, tokenItems, fly, economy, vouchers, shopGui::openMain);
             getCommand("tokens").setExecutor(tokenMenu);
+            admin.add("tokens", "tokens give <player> <fly <hours> | wand> [amount] | restock <wand> <amount> | fly <player> <add|set> <minutes>",
+                    tokenMenu::admin, tokenMenu::adminTab);
             shopGui.setTokenMenu(tokenMenu::open);
         } catch (java.sql.SQLException | IllegalArgumentException e) {
             getLogger().log(Level.SEVERE, "Could not load tokens", e);
@@ -351,7 +358,10 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var claimMenus = new ClaimMenus(this, claims, claimBorders, claimConfig.getInt("spawn-radius-chunks"));
         getServer().getPluginManager().registerEvents(claimMenus, this);
         long claimExpiry = (long) (claimConfig.getDouble("expire-days") * 86_400_000);
-        getCommand("claim").setExecutor(new ClaimCommands(claims, claimMenus, claimBorders, claimExpiry));
+        var claimCommands = new ClaimCommands(claims, claimMenus, claimBorders, claimExpiry);
+        getCommand("claim").setExecutor(claimCommands);
+        admin.add("claim", "claim spawn [radius] | unclaim | delete | settings | info  (the chunk you stand in)", claimCommands::admin,
+                a -> a.length == 2 ? List.of("spawn", "unclaim", "delete", "settings", "info") : List.of());
         new ClaimExpiry(this, claims, claimExpiry).start();
         getServer().getPluginManager().registerEvents(claimBorders, this);
         var claimGuard = new ClaimProtection(claims);
@@ -369,6 +379,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
             getLogger().log(Level.SEVERE, "Could not load chest shops", e);
         }
         getServer().getPluginManager().registerEvents(new ClaimEdges(claimGuard, claims), this);
+        com.saltgranule.smpcore.admin.AdminTools.register(admin, getLogger(), tags, auctions, orders, chestShops, skills, spawnerItems, questStore);
         getCommand("rtp").setExecutor(worldTeleports);
         discord = com.saltgranule.smpcore.discord.DiscordLink.start(this, economy);
 

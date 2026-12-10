@@ -142,7 +142,7 @@ public final class ClaimMenus implements Listener {
 
     private boolean owns(Player player, Claim claim) {
         // Admins can manage any claim, including the server's spawn claim.
-        if (store.exists(claim) && (claim.owner.equals(player.getUniqueId()) || player.hasPermission("smpcore.claims.admin"))) return true;
+        if (store.exists(claim) && (claim.owner.equals(player.getUniqueId()) || player.hasPermission("smpcore.admin"))) return true;
         player.sendRichMessage("<color:#ff6e6e>That claim isn't yours any more.");
         player.closeInventory();
         return false;

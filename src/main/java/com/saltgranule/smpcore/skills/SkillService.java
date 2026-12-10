@@ -102,6 +102,11 @@ public final class SkillService implements Listener {
         return curve.level(xp(player, skill));
     }
 
+    /** Puts the player at the start of {@code level}, for admin fixes. */
+    public void setLevel(UUID player, Skill skill, int level) {
+        store.set(player, skill.key(), curve.start(level));
+    }
+
     /** Power level: every skill's level added up, like mcMMO's. */
     public int power(UUID player) {
         int sum = 0;

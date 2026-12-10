@@ -17,9 +17,10 @@ commands:
   baltop:
     description: Show the richest players.
     usage: /baltop [page]
-  eco:
-    description: Admin economy controls.
-    usage: /eco <give|take|set> <player> <amount> | /eco stats [day|week|month|all] | /eco admin event [<name> <sell-mult> <xp-mult> | stop]
+  admin:
+    description: Every admin tool. /admin alone lists them.
+    usage: /admin <eco|event|kit|tokens|claim|tag|ah|order|chestshop|skill|spawner|quest|log> ...
+    aliases: [smpadmin]
     permission: smpcore.admin
   shop:
     description: Buy items, or search for one.
@@ -88,8 +89,8 @@ commands:
     description: Turn teleport requests on or off.
     usage: /tptoggle
   tokens:
-    description: Fly vouchers and wands; admins can give, restock and set fly time.
-    usage: /tokens [admin give|restock|fly]
+    description: Fly vouchers and wands.
+    usage: /tokens
     aliases: [token]
   fly:
     description: Turn flight on or off, using your fly time.
@@ -129,7 +130,7 @@ commands:
     aliases: [rewards, reward]
   kits:
     description: Today's kits.
-    usage: /kits [admin give <player> <kit> | admin restock <kit> [amount] | admin clear <kit> | admin reroll]
+    usage: /kits
     aliases: [kit]
   orders:
     description: Buy orders.
@@ -141,18 +142,9 @@ commands:
     aliases: [quest]
 
 permissions:
-  smpcore.claims.admin:
-    description: /claim admin (spawn claims, deleting claims, editing any claim's settings).
-    default: op
   smpcore.claims.bypass:
     description: Build and open containers in any claim.
     default: false
-  smpcore.tokens.admin:
-    description: /tokens admin (give vouchers and wands, restock wands, change fly time).
-    default: op
-  smpcore.kits.admin:
-    description: /kits admin (give kits, restock Legendary kits, clear serials, reroll the day's kits).
-    default: op
   smpcore.admin:
-    description: Use /eco.
+    description: /admin (every admin tool), deleting any player warp, and editing any claim's settings.
     default: op

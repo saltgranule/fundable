@@ -22,6 +22,9 @@ public final class EconomyService {
 
     public record Account(UUID id, String name, long balance) { }
 
+    /** One audit log row; from or to is null for money made or destroyed (sales, shop buys, admin changes). */
+    public record Entry(long time, String type, UUID from, UUID to, long amount, String note) { }
+
     /** One audit-log row, with player names filled in (null when there's no player on that side). */
     public record Transaction(long time, String type, String from, String to, long amount, String note) { }
 
@@ -168,6 +171,27 @@ public final class EconomyService {
         });
     }
 
+    /** A player's latest {@code limit} audit rows, newest first, read on the DB thread and handed to {@code done} there. */
+    public void history(UUID player, int limit, Consumer<List<Entry>> done) {
+        db.write(conn -> {
+            var rows = new java.util.ArrayList<Entry>();
+            try (var ps = conn.prepareStatement("SELECT time, type, from_uuid, to_uuid, amount, note FROM transactions"
+                    + " WHERE from_uuid = ? OR to_uuid = ? ORDER BY id DESC LIMIT ?")) {
+                ps.setString(1, player.toString());
+                ps.setString(2, player.toString());
+                ps.setInt(3, limit);
+                try (var rs = ps.executeQuery()) {
+                    while (rs.next()) rows.add(new Entry(rs.getLong(1), rs.getString(2), uuid(rs.getString(3)), uuid(rs.getString(4)), rs.getLong(5), rs.getString(6)));
+                }
+            }
+            done.accept(rows);
+        });
+    }
+
+    private static UUID uuid(String s) {
+        return s == null ? null : UUID.fromString(s);
+    }
+
     /** Total of every balance. */
     public synchronized long circulating() {
         return accounts.values().stream().mapToLong(Account::balance).sum();
@@ -219,7 +243,8 @@ public final class EconomyService {
         for (Row r : rows) listener.accept(new Transaction(time, r.type(), name(r.from()), name(r.to()), r.amount(), r.note()));
     }
 
-    private String name(UUID id) {
+    /** The name a player last joined with, or null if there's no such account. */
+    public synchronized String name(UUID id) {
         Account a = id == null ? null : accounts.get(id);
         return a == null ? null : a.name();
     }

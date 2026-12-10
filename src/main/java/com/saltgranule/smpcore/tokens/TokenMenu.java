@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** The Tokens part of /shop: fly vouchers (always in stock) and wands (daily stock), plus /tokens admin give | restock | fly. */
+/** The Tokens part of /shop: fly vouchers (always in stock) and wands (daily stock), plus /admin tokens give | restock | fly. */
 public final class TokenMenu implements TabExecutor {
 
     private final JavaPlugin plugin;
@@ -117,19 +117,17 @@ public final class TokenMenu implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length == 0 || !args[0].equalsIgnoreCase("admin")) {
-            if (sender instanceof Player p) open(p);
-            else sender.sendRichMessage("<color:#ff6e6e>Only players can open the token shop.");
-            return true;
-        }
-        if (!sender.hasPermission("smpcore.tokens.admin")) {
-            sender.sendRichMessage("<color:#ff6e6e>You don't have permission.");
-            return true;
-        }
+        if (sender instanceof Player p) open(p);
+        else sender.sendRichMessage("<color:#ff6e6e>Only players can open the token shop.");
+        return true;
+    }
+
+    /** /admin tokens; args[0] is "tokens". */
+    public void admin(CommandSender sender, String[] args) {
         String sub = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
         switch (sub) {
             case "give" -> {
-                // /tokens admin give <player> <fly <hours> | wand> [amount]
+                // /admin tokens give <player> <fly <hours> | wand> [amount]
                 Player target = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : null;
                 String what = args.length > 3 ? args[3].toLowerCase(Locale.ROOT) : "";
                 boolean isFly = what.equals("fly");
@@ -139,33 +137,33 @@ public final class TokenMenu implements TabExecutor {
                 if (isFly && args.length > 4 && parse(args[4]) > 0) item = items.voucher(parse(args[4]));
                 else if (store.wand(what) != null) item = items.wand(what, store.wand(what).uses());
                 if (target == null || item == null || amount <= 0) {
-                    sender.sendRichMessage("<color:#ff6e6e>Usage: /tokens admin give <player> <fly <hours> | sell | condense | smelt> [amount]");
-                    return true;
+                    sender.sendRichMessage("<color:#ff6e6e>Usage: /admin tokens give <player> <fly <hours> | sell | condense | smelt> [amount]");
+                    return;
                 }
                 Inventories.give(target, item, amount);
                 plugin.getLogger().info(sender.getName() + " gave " + target.getName() + " " + amount + "x " + what + (isFly ? " " + args[4] + "h" : ""));
                 sender.sendRichMessage("<color:#6fdc8c>Gave <white>" + target.getName() + "</white> " + amount + "x " + what + (isFly ? " " + args[4] + "h voucher" : " wand") + ".");
             }
             case "restock" -> {
-                // /tokens admin restock <wand> <amount>: extra copies for today only
+                // /admin tokens restock <wand> <amount>: extra copies for today only
                 String wand = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
                 int amount = args.length > 3 ? parse(args[3]) : 0;
                 if (store.wand(wand) == null || amount <= 0) {
-                    sender.sendRichMessage("<color:#ff6e6e>Usage: /tokens admin restock <sell | condense | smelt> <amount>");
-                    return true;
+                    sender.sendRichMessage("<color:#ff6e6e>Usage: /admin tokens restock <sell | condense | smelt> <amount>");
+                    return;
                 }
                 int left = store.restock(wand, day.current(), amount);
                 plugin.getLogger().info(sender.getName() + " restocked wand " + wand + " by " + amount);
                 sender.sendRichMessage("<color:#6fdc8c>" + TokenItems.WAND_NAMES.get(wand) + ": <white>" + left + "</white> left today.");
             }
             case "fly" -> {
-                // /tokens admin fly <player> <add | set> <minutes>
+                // /admin tokens fly <player> <add | set> <minutes>
                 Player target = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : null;
                 String mode = args.length > 3 ? args[3].toLowerCase(Locale.ROOT) : "";
                 int minutes = args.length > 4 ? parseSigned(args[4]) : Integer.MIN_VALUE;
                 if (target == null || !(mode.equals("add") || mode.equals("set")) || minutes == Integer.MIN_VALUE) {
-                    sender.sendRichMessage("<color:#ff6e6e>Usage: /tokens admin fly <player> <add | set> <minutes>");
-                    return true;
+                    sender.sendRichMessage("<color:#ff6e6e>Usage: /admin tokens fly <player> <add | set> <minutes>");
+                    return;
                 }
                 long total = mode.equals("add") ? store.addFly(target.getUniqueId(), minutes * 60L) : store.setFly(target.getUniqueId(), minutes * 60L);
                 store.flush();
@@ -173,9 +171,8 @@ public final class TokenMenu implements TabExecutor {
                 plugin.getLogger().info(sender.getName() + " " + mode + " fly time of " + target.getName() + " " + minutes + "m, now " + total + "s");
                 sender.sendRichMessage("<color:#6fdc8c>" + target.getName() + " now has <white>" + FlyService.format(total) + "</white> of fly time.");
             }
-            default -> sender.sendRichMessage("<color:#ff6e6e>Usage: /tokens admin <give | restock | fly>");
+            default -> sender.sendRichMessage("<color:#ff6e6e>Usage: /admin tokens <give | restock | fly>");
         }
-        return true;
     }
 
     private static int parse(String s) {
@@ -193,17 +190,19 @@ public final class TokenMenu implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission("smpcore.tokens.admin")) return List.of();
+        return List.of();
+    }
+
+    /** Tab completion for /admin tokens (args[0] is "tokens"). */
+    public List<String> adminTab(String[] args) {
         List<String> wands = store.wands().stream().map(TokenStore.Wand::id).toList();
-        List<String> options = switch (args.length) {
-            case 1 -> List.of("admin");
-            case 2 -> args[0].equalsIgnoreCase("admin") ? List.of("give", "restock", "fly") : List.of();
+        return switch (args.length) {
+            case 2 -> List.of("give", "restock", "fly");
             case 3 -> args[1].equalsIgnoreCase("restock") ? wands : null; // null = online player names
             case 4 -> args[1].equalsIgnoreCase("give") ? concat(wands, "fly") : args[1].equalsIgnoreCase("fly") ? List.of("add", "set") : List.of();
             case 5 -> args[1].equalsIgnoreCase("give") && args[3].equalsIgnoreCase("fly") ? vouchers.keySet().stream().map(String::valueOf).toList() : List.of();
             default -> List.of();
         };
-        return options == null ? null : options.stream().filter(o -> o.startsWith(args[args.length - 1].toLowerCase(Locale.ROOT))).toList();
     }
 
     private static List<String> concat(List<String> list, String extra) {

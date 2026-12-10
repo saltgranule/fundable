@@ -99,6 +99,22 @@ public final class QuestStore {
         return quest;
     }
 
+    /** Forgets this period's quests for the player, active and finished, so they can do any of them again. */
+    public synchronized void reset(UUID owner) {
+        active.remove(owner);
+        progress.remove(owner);
+        dirty.remove(owner);
+        done.remove(owner);
+        long w = week;
+        db.write(conn -> {
+            try (var ps = conn.prepareStatement("DELETE FROM quest_progress WHERE owner = ? AND week = ?")) {
+                ps.setString(1, owner.toString());
+                ps.setLong(2, w);
+                ps.executeUpdate();
+            }
+        });
+    }
+
     /**
      * Adds progress to the active quest if it is {@code quest}. Returns true exactly once: when this call finishes it,
      * so the caller hands out the reward once.

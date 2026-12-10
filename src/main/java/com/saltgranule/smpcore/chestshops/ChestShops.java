@@ -163,6 +163,13 @@ public final class ChestShops implements Listener, TabExecutor {
         if (e != null) e.remove();
     }
 
+    /** Closes every shop the player owns (admin). The chests and their items stay where they are. */
+    public int closeAll(UUID owner) {
+        var shops = store.owned(owner);
+        shops.forEach(this::close);
+        return shops.size();
+    }
+
     private void close(Shop shop) {
         store.remove(shop);
         undisplay(shop);
