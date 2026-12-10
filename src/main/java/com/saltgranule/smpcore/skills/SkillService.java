@@ -148,6 +148,14 @@ public final class SkillService implements Listener {
         return SkillCurve.payout(meters.computeIfAbsent(player.getUniqueId(), id -> new java.util.concurrent.ConcurrentHashMap<>()), key, add);
     }
 
+    /**
+     * An ability's multiplier (x3 drops...) at the player's level: 1 at level 0, the setting at the bonus cap.
+     * Growing it keeps abilities from doubling a new player's income the moment they unlock.
+     */
+    public double abilityTimes(UUID player, Skill skill, String setting) {
+        return 1 + (setting(skill, setting) - 1) * progress(player, skill);
+    }
+
     public double setting(Skill skill, String setting) {
         return cfg.getDouble(skill.key() + "." + setting);
     }

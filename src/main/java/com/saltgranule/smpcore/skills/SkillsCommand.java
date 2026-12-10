@@ -113,7 +113,8 @@ public final class SkillsCommand implements TabExecutor {
     private List<Sub> subs(UUID p, Skill s) {
         return switch (s) {
             case MINING -> List.of(
-                    ability(p, s, "a pickaxe", "mine: faster mining and x" + (int) skills.setting(s, "super-breaker-drops") + " ore drops"),
+                    ability(p, s, "a pickaxe", "mine: faster mining and more ore drops (x" + (int) skills.setting(s, "super-breaker-drops")
+                            + " at level " + skills.curve().bonusLevel() + "); now " + times(p, s, "super-breaker-drops")),
                     new Sub("Double Drops", 0, "Extra drops from ores (not with Silk Touch)",
                             String.format(Locale.US, "+%.2f ore per ore", skills.scaled(p, s, "max-extra-drops"))),
                     new Sub("Blast Mining", (int) skills.setting(s, "blast-mining-level"), "TNT you light: ores drop double, stone vanishes, and it hurts you "
@@ -124,12 +125,14 @@ public final class SkillsCommand implements TabExecutor {
                     new Sub("Leaf Blower", (int) skills.setting(s, "leaf-blower-level"), "Axes break leaves instantly", "on"),
                     new Sub("Knock on Wood", (int) skills.setting(s, "knock-on-wood-level"), "Tree Feller clears the leaves too, so saplings and apples drop", "on"));
             case EXCAVATION -> List.of(
-                    ability(p, s, "a shovel", "dig: faster digging and x" + (int) skills.setting(s, "giga-drill-finds") + " rare finds"),
+                    ability(p, s, "a shovel", "dig: faster digging and more rare finds (x" + (int) skills.setting(s, "giga-drill-finds")
+                            + " at level " + skills.curve().bonusLevel() + "); now " + times(p, s, "giga-drill-finds")),
                     new Sub("Archaeology", 0, "Dig up diamonds, emeralds, nuggets and name tags", pct(skills.progress(p, s)) + " of the max find rate"),
                     new Sub("Double Drops", (int) skills.setting(s, "double-drops-level"), "Dug blocks sometimes drop double",
                             pct(skills.scaled(p, s, "max-double-chance")) + " of blocks"));
             case HERBALISM -> List.of(
-                    ability(p, s, "a hoe", "harvest: x" + (int) skills.setting(s, "green-terra-drops") + " crop drops and every crop replants"),
+                    ability(p, s, "a hoe", "harvest: every crop replants and drops more (x" + (int) skills.setting(s, "green-terra-drops")
+                            + " at level " + skills.curve().bonusLevel() + "); now " + times(p, s, "green-terra-drops")),
                     new Sub("Double Drops", 0, "Harvests sometimes drop double", pct(skills.scaled(p, s, "max-double-chance")) + " of harvests"),
                     new Sub("Green Thumb", (int) skills.setting(s, "green-thumb-level"), "Wheat, carrots, potatoes, beetroot and nether wart replant themselves",
                             pct(Math.min(1, skills.level(p, s) / Math.max(1, skills.setting(s, "green-thumb-full-level")))) + " of harvests"),
@@ -207,6 +210,10 @@ public final class SkillsCommand implements TabExecutor {
     private Sub ability(UUID p, Skill s, String tool, String effect) {
         return new Sub(s.ability, skills.config().getInt("abilities.unlock-level"),
                 "Right-click with " + tool + " to ready it, then " + effect, abilityState(p, s));
+    }
+
+    private String times(UUID p, Skill s, String setting) {
+        return String.format(Locale.US, "x%.1f", skills.abilityTimes(p, s, setting));
     }
 
     private String abilityState(UUID p, Skill s) {

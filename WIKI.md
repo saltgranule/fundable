@@ -398,10 +398,10 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 
 | Tool | Ability | What it does |
 |---|---|---|
-| Pickaxe | **Super Breaker** | Haste III and triple ore drops |
+| Pickaxe | **Super Breaker** | Haste III and more ore drops: x1.1 at level 5, x2 at 50, x3 at 100 |
 | Axe | **Tree Feller** | Every log you chop fells the whole tree (up to 64 logs; each log wears the axe, and claims are respected) |
-| Shovel | **Giga Drill Breaker** | Haste III and rare finds three times as often |
-| Hoe | **Green Terra** | Triple crop drops, and every crop replants |
+| Shovel | **Giga Drill Breaker** | Haste III and more rare finds, growing to three times as often at level 100 |
+| Hoe | **Green Terra** | Every crop replants, and crops drop more, growing to triple at level 100 |
 | Sword | **Serrated Strikes** | Hostile mobs near your target take half the hit too, and bleed |
 | Axe (on a mob) | **Skull Splitter** | Hostile mobs near your target take half the hit too |
 | Empty hand | **Berserk** | +50% fist damage; dirt, sand, gravel, leaves, wool and glass break instantly |

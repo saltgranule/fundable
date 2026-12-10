@@ -156,7 +156,7 @@ public final class GatheringListener implements Listener {
             }
             if (skill == Skill.EXCAVATION) {
                 rollFinds(player, block, "excavation.find.", rareFinds, skills.progress(player, skill)
-                        * (active(player, skill) ? skills.setting(skill, "giga-drill-finds") : 1), "Excavation: you dug up something rare!");
+                        * (active(player, skill) ? skills.abilityTimes(player.getUniqueId(), skill, "giga-drill-finds") : 1), "Excavation: you dug up something rare!");
                 if (skills.level(player, skill) >= skills.setting(skill, "double-drops-level")) {
                     pending.put(block.getLocation(), new Pending(skill, player, null, false));
                 }
@@ -194,8 +194,9 @@ public final class GatheringListener implements Listener {
         List<Item> items = event.getItems();
         switch (p.skill()) {
             case MINING -> {
-                int times = p.ability() ? (int) skills.setting(Skill.MINING, "super-breaker-drops") : 1;
-                for (Item item : items) grow(item, skills.buildUp(p.player(), Skill.MINING, "max-extra-drops") + item.getItemStack().getAmount() * (times - 1));
+                double times = p.ability() ? skills.abilityTimes(p.player().getUniqueId(), Skill.MINING, "super-breaker-drops") : 1;
+                for (Item item : items) grow(item, skills.buildUp(p.player(), Skill.MINING, "max-extra-drops")
+                        + skills.buildUp(p.player(), "mining.super-breaker", item.getItemStack().getAmount() * (times - 1)));
             }
             case WOODCUTTING, EXCAVATION -> {
                 if (skills.buildUp(p.player(), p.skill(), "max-double-chance") > 0) items.forEach(i -> grow(i, i.getItemStack().getAmount()));
@@ -203,8 +204,8 @@ public final class GatheringListener implements Listener {
             case HERBALISM -> {
                 if (p.replant() != null) takeOneSeed(items, SEEDS.get(p.replant()));
                 if (p.ability()) {
-                    int times = (int) skills.setting(Skill.HERBALISM, "green-terra-drops");
-                    items.forEach(i -> grow(i, i.getItemStack().getAmount() * (times - 1)));
+                    double times = skills.abilityTimes(p.player().getUniqueId(), Skill.HERBALISM, "green-terra-drops");
+                    items.forEach(i -> grow(i, skills.buildUp(p.player(), "herbalism.green-terra", i.getItemStack().getAmount() * (times - 1))));
                 } else if (skills.buildUp(p.player(), Skill.HERBALISM, "max-double-chance") > 0) {
                     items.forEach(i -> grow(i, i.getItemStack().getAmount()));
                 }

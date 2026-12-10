@@ -62,7 +62,7 @@ abilities:
   cooldown-seconds: 240
 mining:
   super-breaker-haste: 3       # Haste level while Super Breaker runs
-  super-breaker-drops: 3       # ores drop this many times their normal drops while it runs
+  super-breaker-drops: 3       # ores drop up to this many times their normal drops while it runs: x1 at level 0, growing to this at level 100
   blast-mining-level: 25       # from here, TNT you light: ores drop double, stone and debris vanish instead of dropping,
   blast-mining-damage: 0.5     # and your own TNT does this much less damage to you
   max-extra-drops: 1.2         # extra ore drops per ore at max level ≈ Fortune III; level 10 adds 0.12 per ore, so 1 extra every ~8 ores
@@ -102,7 +102,7 @@ woodcutting:
 
 herbalism:
   max-double-chance: 0.5       # chance a harvest drops double
-  green-terra-drops: 3         # crops drop this many times their normal drops while Green Terra runs, and always replant
+  green-terra-drops: 3         # crops drop up to this many times their normal drops while Green Terra runs (grows like Super Breaker), and always replant
   green-thumb-level: 10        # from here, wheat/carrots/potatoes/beetroot/nether wart sometimes replant themselves...
   green-thumb-full-level: 50   # ...growing to every time at this level
   farmers-diet-level: 20       # from here, food from crops fills more hunger...
@@ -212,7 +212,7 @@ fishing:
 
 excavation:
   giga-drill-haste: 3          # Haste level while Giga Drill Breaker runs
-  giga-drill-finds: 3          # rare finds come this many times as often while it runs
+  giga-drill-finds: 3          # rare finds come up to this many times as often while it runs (grows like Super Breaker)
   double-drops-level: 10       # from here, dug blocks sometimes drop double
   max-double-chance: 0.5
   xp:

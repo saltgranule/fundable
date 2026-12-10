@@ -493,7 +493,7 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 
 ## 20. Skills rework: mcMMO-style (`skills/`)
 
-**Phases 1-5 done** (roster + migration, per-skill pages, power level, `/skills top`, `/skills <player>`, `<power>`; abilities, gathering, combat, fishing, Repair and Salvage); phase 6 (balance pass) to do. Make skills feel like mcMMO: a skill per tool, **active abilities** you trigger with a right-click, **sub-skills that unlock at set levels**, and a power level to compete on. Parties/guilds are not needed: claim roles cover them.
+**Done (phases 1-6)** (roster + migration, per-skill pages, power level, `/skills top`, `/skills <player>`, `<power>`; abilities, gathering, combat, fishing, Repair and Salvage, balance pass). Re-tune with real player data. Make skills feel like mcMMO: a skill per tool, **active abilities** you trigger with a right-click, **sub-skills that unlock at set levels**, and a power level to compete on. Parties/guilds are not needed: claim roles cover them.
 
 ### What stays
 - `SkillStore`, XP per action, the XP curve (`curve-base × L^1.5`), the per-minute XP cap, xp-chance/variance, placed-block tracking, reduced spawner-mob XP, the event XP multiplier, the boss bar and level-up title.
@@ -560,7 +560,19 @@ Left out on purpose: **Alchemy, Taming, Smelting** (big, low value here; Smeltin
 3. **Done.** Combat in `CombatListener`, readying shared in `AbilityListener` (an axe readies Tree Feller and Skull Splitter; the next action picks). Area hits only reach hostile mobs and players. Counter Attack works while holding a sword (modern swords can't block). Arrow Retrieval left out: Arrow Saver already covers arrows. Critical Strikes skip maces.
 4. **Done.** Fishing in `FishingListener`: Treasure Hunter (weighted tiers in `skills.yml`), Shake (the mob's own loot table, one item, hurts it; never spawner mobs), Fisherman's Diet, Ice Fishing (asks claims first).
 5. **Done.** `RepairListener`: repair material from vanilla's `isRepairableBy`; Arcane Forging (an enchantment may drop a level per repair) replaces the anvil's "Too expensive" as what keeps kit gear wearing out. Salvage counts the material in the item's crafting recipe (`RepairMath`, tested: never more than the recipe), refuses enchanted, renamed and kit gear; netherite gear gives scrap.
-6. Balance pass: income per hour at levels 25/50/100 against today's, ability lengths and cooldowns, then the wiki.
+6. **Done.** Balance pass (modelled, no player data yet). Strip mining at diamond level, ~240 ores/hour (60 coal, 50 iron, 40 copper, 30 redstone, 10 lapis, 10 gold, 8 diamond, 1 emerald), sold at 35% of buy, Super Breaker saved for every diamond vein:
+
+   | Level | Before the rework (no Fortune / Fortune III) | After |
+   |---|---|---|
+   | 0 | $929 / $2,044 | same |
+   | 25 | $1,208 / $2,323 | $1,384 / $2,711 |
+   | 50 | $1,487 / $2,602 | $1,851 / $3,403 |
+   | 100 | $2,044 / $3,159 | $2,808 / $4,839 |
+
+   - With a flat x3, Super Breaker at level 5 already gave $1,914 / $3,876 at level 25 (saving it for diamonds triples every vein, since veins come slower than the 4-minute cooldown). So ability multipliers (Super Breaker drops, Green Terra drops, Giga Drill finds) now grow from x1 at level 0 to x3 at 100 (`SkillService.abilityTimes`).
+   - Fishing treasure: ~$26/hour at 25, ~$260/hour at 100 (240 catches/hour); Herbalism x1.6 drops and Woodcutting x1.5 logs at 100. Both small next to mining and spawners.
+   - Ability length (2 s + 1 per 5 levels, max 20) and the 4-minute cooldown are unchanged: 7.7% uptime at 100.
+   - Watch with real data: Fortune III + Super Breaker on diamonds (+53% at 100), and PvP damage stacking on Legendary kit swords (Limit Break + Stab + Rupture).
 
 ### Decided
 - Endurance stays. Disarm puts the weapon in the target's inventory. Repair and Salvage are in. Combat XP is copied to both Swords and Axes. No Alchemy, Taming or Smelting for now.
