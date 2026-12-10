@@ -2,14 +2,11 @@ package com.saltgranule.smpcore.skills;
 
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.EnumSet;
@@ -18,7 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Fishing, falls and damage taken (Acrobatics, Endurance): XP and bonuses. Gathering and combat have their own listeners. Numbers from skills.yml. */
+/** Falls and damage taken (Acrobatics, Endurance): XP and bonuses. Gathering, combat and fishing have their own listeners. Numbers from skills.yml. */
 public final class SkillListeners implements Listener {
 
     private final JavaPlugin plugin;
@@ -81,28 +78,4 @@ public final class SkillListeners implements Listener {
         lastFallTime.put(player.getUniqueId(), now);
         return true;
     }
-
-    // ---- Fishing ----
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onFish(PlayerFishEvent event) {
-        Player player = event.getPlayer();
-        switch (event.getState()) {
-            case FISHING -> {
-                double faster = 1 - skills.scaled(player, Skill.FISHING, "max-faster-bite");
-                var hook = event.getHook();
-                hook.setWaitTime((int) (hook.getMinWaitTime() * faster), (int) (hook.getMaxWaitTime() * faster));
-            }
-            case CAUGHT_FISH -> {
-                Material caught = event.getCaught() instanceof Item item ? item.getItemStack().getType() : null;
-                double xp = caught == null ? 0 : skills.config().getDouble("fishing.xp." + caught.name(), skills.setting(Skill.FISHING, "xp-per-catch"));
-                skills.give(player, Skill.FISHING, xp);
-                if (event.getCaught() instanceof Item item && skills.buildUp(player, Skill.FISHING, "max-double-chance") > 0) {
-                    GatheringListener.grow(item, 1);
-                }
-            }
-            default -> { }
-        }
-    }
-
 }

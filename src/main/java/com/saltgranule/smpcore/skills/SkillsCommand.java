@@ -139,7 +139,14 @@ public final class SkillsCommand implements TabExecutor {
                             pct(skills.progress(p, s)) + " of the max find rate"));
             case FISHING -> List.of(
                     new Sub("Master Angler", 0, "Fish bite sooner", pct(skills.scaled(p, s, "max-faster-bite")) + " faster"),
-                    new Sub("Double Catch", 0, "Catches sometimes come in doubled", pct(skills.scaled(p, s, "max-double-chance")) + " of catches"));
+                    new Sub("Double Catch", 0, "Catches sometimes come in doubled", pct(skills.scaled(p, s, "max-double-chance")) + " of catches"),
+                    new Sub("Treasure Hunter", 0, "Catches sometimes bring up treasure; better treasure at levels 25, 50 and 75",
+                            pct(skills.scaled(p, s, "max-treasure-chance")) + " of catches"),
+                    new Sub("Shake", (int) skills.setting(s, "shake-level"), "Reeling in a hooked mob can shake one of its drops loose (not spawner mobs)",
+                            pct(skills.scaled(p, s, "max-shake-chance")) + " of hooks"),
+                    new Sub("Fisherman's Diet", (int) skills.setting(s, "fishermans-diet-level"), "Fish fill more hunger",
+                            "+" + Math.round(skills.scaled(p, s, "max-diet-bonus")) + " hunger"),
+                    new Sub("Ice Fishing", (int) skills.setting(s, "ice-fishing-level"), "Right-click ice over water with a rod to open a fishing hole", "on"));
             case SWORDS -> List.of(
                     ability(p, s, "a sword", "hit: hostile mobs (and players, where PvP is on) near your target are hit too and bleed"),
                     new Sub("Limit Break", 0, "More damage with swords, spears and tridents", "+" + pct(skills.scaled(p, s, "max-bonus-damage"))),

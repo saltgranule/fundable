@@ -195,6 +195,20 @@ fishing:
     POTION: 10
   max-faster-bite: 0.5         # fish bite up to 50% sooner
   max-double-chance: 0.3       # chance a catch comes in doubled
+  max-treasure-chance: 0.1     # Treasure Hunter: chance a catch also brings up a treasure...
+  treasures:                   # ...picked by weight from the tiers at or below your level (one item each)
+    0: { IRON_INGOT: 20, LAPIS_LAZULI: 15, GOLD_INGOT: 12, EXPERIENCE_BOTTLE: 10, NAME_TAG: 2 }
+    25: { EMERALD: 8, SADDLE: 3, NAUTILUS_SHELL: 3 }
+    50: { DIAMOND: 3, PRISMARINE_SHARD: 6 }
+    75: { HEART_OF_THE_SEA: 1, NETHERITE_SCRAP: 1 }
+  shake-level: 15              # from here, reeling in a hooked mob can shake one of its drops loose...
+  max-shake-chance: 0.5
+  shake-damage: 4              # ...hurting it this much (half-hearts). Never works on spawner mobs, so farms can't be milked
+  shake-xp: 10
+  fishermans-diet-level: 20    # from here, fish fill more hunger...
+  max-diet-bonus: 4            # ...up to this many extra hunger points
+  diet-foods: [COD, SALMON, COOKED_COD, COOKED_SALMON, TROPICAL_FISH]
+  ice-fishing-level: 25        # from here, right-clicking ice over water with a rod opens a fishing hole
 
 excavation:
   giga-drill-haste: 3          # Haste level while Giga Drill Breaker runs

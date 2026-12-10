@@ -493,7 +493,7 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 
 ## 20. Skills rework: mcMMO-style (`skills/`)
 
-**Phases 1-3 done** (roster + migration, per-skill pages, power level, `/skills top`, `/skills <player>`, `<power>`; abilities, gathering and combat skills); phases 4-6 to do. Make skills feel like mcMMO: a skill per tool, **active abilities** you trigger with a right-click, **sub-skills that unlock at set levels**, and a power level to compete on. Parties/guilds are not needed: claim roles cover them.
+**Phases 1-4 done** (roster + migration, per-skill pages, power level, `/skills top`, `/skills <player>`, `<power>`; abilities, gathering, combat and fishing skills); phases 5-6 to do. Make skills feel like mcMMO: a skill per tool, **active abilities** you trigger with a right-click, **sub-skills that unlock at set levels**, and a power level to compete on. Parties/guilds are not needed: claim roles cover them.
 
 ### What stays
 - `SkillStore`, XP per action, the XP curve (`curve-base × L^1.5`), the per-minute XP cap, xp-chance/variance, placed-block tracking, reduced spawner-mob XP, the event XP multiplier, the boss bar and level-up title.
@@ -558,7 +558,7 @@ Left out on purpose: **Alchemy, Taming, Smelting** (big, low value here; Smeltin
    - Swords: swords, spears, tridents. Axes: axes, maces. Old `brawler`/`farming`/`combat` sections in a server's `skills.yml` are ignored; the new sections fall back to the jar.
 2. **Done.** `Abilities` (pure, tested), readying on right-click, `/skills abilities` (player data), and the gathering skills in `GatheringListener`. Tree Feller is now only the ability (no more random chance), asks claims per log with a real break event and wears the axe per log. Green Terra's block greening, Excavation's treasure tiers and Woodcutting's Knock on Wood XP were left out. Was: Mining, Woodcutting, Excavation, Herbalism with their abilities.
 3. **Done.** Combat in `CombatListener`, readying shared in `AbilityListener` (an axe readies Tree Feller and Skull Splitter; the next action picks). Area hits only reach hostile mobs and players. Counter Attack works while holding a sword (modern swords can't block). Arrow Retrieval left out: Arrow Saver already covers arrows. Critical Strikes skip maces.
-4. Fishing additions.
+4. **Done.** Fishing in `FishingListener`: Treasure Hunter (weighted tiers in `skills.yml`), Shake (the mob's own loot table, one item, hurts it; never spawner mobs), Fisherman's Diet, Ice Fishing (asks claims first).
 5. Repair and Salvage.
 6. Balance pass: income per hour at levels 25/50/100 against today's, ability lengths and cooldowns, then the wiki.
 

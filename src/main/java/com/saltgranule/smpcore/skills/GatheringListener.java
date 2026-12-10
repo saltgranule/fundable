@@ -245,7 +245,7 @@ public final class GatheringListener implements Listener {
     }
 
     /** Asks claims and other protection plugins, the way a normal break would. */
-    private static boolean mayBreak(Player player, Block block) {
+    static boolean mayBreak(Player player, Block block) {
         var check = new BlockBreakEvent(block, player);
         check.callEvent();
         return !check.isCancelled();
