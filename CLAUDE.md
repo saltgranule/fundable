@@ -15,7 +15,7 @@ The full design is in [PLAN.md](PLAN.md). Build in the phase order listed there,
 - Report the jar's full path to the user: `build/libs/SMPCore-<version>.jar`, ready to drop into `plugins/`.
 - `localserver/` is the user's Paper 26.3 test server (gitignored). The build copies the jar into `localserver/plugins` automatically.
 - After building, start it headless (`java -jar server.jar nogui` with commands piped to stdin), check the SMPCore startup lines for warnings/errors, try console commands, then `stop`. GUIs and player-only commands need the user in-game.
-- `localserver/plugins/SMPCore/*.yml` are the server's copies; resources only overwrite them if they're deleted.
+- `localserver/plugins/SMPCore/*.yml` are the server's copies. On startup `core/DefaultFiles` replaces a copy nobody edited with the jar's version (fingerprints in `shipped-defaults.txt` and `shipped-history.txt`); edited copies are kept, so delete one to reset it. config.yml isn't covered: it uses migrations in `SMPCore.onEnable`.
 
 ## Working rules
 - Ponytail mode: smallest change that fully solves the task. No speculative abstractions, options or "for later" code.

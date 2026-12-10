@@ -1,6 +1,6 @@
 # Kits: overpowered gear sold in /kits on a daily rotation.
 # This file is not merged with the plugin's copy: a kit you delete here stays deleted.
-# To pick up a new plugin version's kits, delete this file and restart.
+# While you haven't edited it, a new plugin version replaces it with its own kits on startup; once you edit it, it's yours.
 
 # How many kits are on sale each day (reset at local midnight, same as daily rewards).
 per-day: 3

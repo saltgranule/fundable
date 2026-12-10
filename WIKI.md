@@ -471,6 +471,16 @@ up to 10x), `/eco admin event` shows it, `/eco admin event stop` ends it. It kee
 
 ---
 
+## Config files (admins)
+
+`plugins/SMPCore/` holds the server's copies of `kits.yml`, `quests.yml`, `skills.yml`, `shop.yml`, `prices.yml`, `spawners.yml`, `tokens.yml`, `tags.yml` and `claims.yml`.
+
+- **Never edited:** a new SMPCore version replaces it with its own on startup, and logs "Updated kits.yml...". No need to delete anything when you update.
+- **Edited by you:** it's kept as it is. Settings added in a new version still apply from the plugin's defaults (except `kits.yml` and `shop.yml`, which are used exactly as written). To get the new version's file, delete yours and restart.
+- `config.yml` is never replaced; new settings and renamed lines are added to it on startup.
+
+---
+
 ## Discord
 
 The server is linked to Discord. Joins, leaves and in-game chat show up in the main channel, and every money

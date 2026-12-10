@@ -465,6 +465,7 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 - **`/back`:** returns you to your last death point, once. Death points are kept in memory only.
 - **`/msg` and `/r`:** private messages. They're never relayed to Discord.
 - **AFK:** a player is marked AFK after `afk.minutes` with no head turning, chat, commands or clicks. Position changes don't count, so AFK pools don't keep anyone active.
+- **Config upkeep:** `core/DefaultFiles` replaces server copies of the feature YAMLs that nobody edited (fingerprint matches a shipped version: `shipped-history.txt` from git for versions before this, `shipped-defaults.txt` on the server after), so updates need no deleting. Edited copies stay.
 - **Backups:** `data.db` is copied to `backups/` a minute after startup, then every `backups.interval-hours`. The newest `backups.keep` copies are kept.
 
 ### Still open
