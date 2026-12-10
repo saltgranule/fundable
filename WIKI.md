@@ -111,7 +111,7 @@ Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** bu
 - Both buttons list what each item will pay, and its market change, before you click.
 - After selling, hover the chat message to see what each item paid.
 - Only plain items sell: anything renamed, enchanted, damaged or holding items is left alone.
-- Anything you get from a **villager** or **wandering trader** can't be sold here (it says so on the item), and nor can anything crafted from it. Trade with villagers for gear and books, and sell villager emeralds to players instead.
+- **Gear** bought from a **villager** or **wandering trader** can't be sold here (it says so on the item). Emeralds and everything else from villagers sell as normal.
 
 ### The market
 

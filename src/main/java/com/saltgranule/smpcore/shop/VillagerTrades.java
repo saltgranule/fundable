@@ -22,10 +22,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Marks everything villagers and wandering traders hand out, so /sell refuses it (a marked item isn't plain).
- * Many villager inputs cost a few dollars in /shop but earn an emerald that sells for $14, and cured villagers
- * sell iron and diamond gear for 1 emerald. Crafting with a marked item marks the result (emeralds into blocks).
- * shortcut: furnaces and stonecutters don't pass the mark on; their outputs from villager items are worth a few dollars.
+ * Marks gear that villagers and wandering traders sell, so /sell refuses it (a marked item isn't plain): cured
+ * villagers sell iron armour worth ~$30 for 1 emerald. Emeralds and other materials stay sellable, since restocks
+ * cap them (30 villagers: ~720 emeralds, ~$9K a day). Crafting with marked gear (repairing two pieces) marks the result.
+ * shortcut: smelting marked gear into nuggets isn't marked; that's worth a dollar or two.
  */
 public final class VillagerTrades implements Listener {
 
@@ -47,7 +47,8 @@ public final class VillagerTrades implements Listener {
         Merchant merchant = inventory.getMerchant();
         List<MerchantRecipe> recipes = merchant.getRecipes();
         for (int i = 0; i < recipes.size(); i++) {
-            if (!isMarked(recipes.get(i).getResult())) merchant.setRecipe(i, marked(recipes.get(i)));
+            MerchantRecipe recipe = recipes.get(i);
+            if (marked(recipe) != recipe) merchant.setRecipe(i, marked(recipe));
         }
     }
 
@@ -68,7 +69,7 @@ public final class VillagerTrades implements Listener {
     }
 
     private MerchantRecipe marked(MerchantRecipe recipe) {
-        if (isMarked(recipe.getResult())) return recipe;
+        if (recipe.getResult().getType().getMaxDurability() == 0 || isMarked(recipe.getResult())) return recipe;
         MerchantRecipe copy = new MerchantRecipe(mark(recipe.getResult()), recipe.getUses(), recipe.getMaxUses(),
                 recipe.hasExperienceReward(), recipe.getVillagerExperience(), recipe.getPriceMultiplier(),
                 recipe.getDemand(), recipe.getSpecialPrice(), recipe.shouldIgnoreDiscounts());
@@ -81,7 +82,7 @@ public final class VillagerTrades implements Listener {
         copy.editMeta(meta -> {
             meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
             List<Component> lore = meta.hasLore() ? new java.util.ArrayList<>(meta.lore()) : new java.util.ArrayList<>();
-            lore.add(Component.text("From a villager: can't be sold in /sell", TextColor.color(0xB5B5B5)).decoration(TextDecoration.ITALIC, false));
+            lore.add(Component.text("Villager gear: can't be sold in /sell", TextColor.color(0xB5B5B5)).decoration(TextDecoration.ITALIC, false));
             meta.lore(lore);
         });
         return copy;

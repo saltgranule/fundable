@@ -59,7 +59,7 @@ One custom Paper plugin (`SMPCore`) that covers economy, the shop, the auction h
   - Fatigue decays over time (e.g. halves every 6 hours), so normal play is never punished — only spamming one item.
   - The GUI shows the current price and the multiplier, so players know when to switch items.
 - Unsellable: renamed/enchanted items, shulkers with contents, anything flagged in config.
-- Unsellable: anything from a villager or wandering trader (`shop/VillagerTrades` marks trade results, and crafting with a marked item marks the result). Shop balance pass: many villager inputs cost $2-13 in /shop per emerald (11 glass panes: $2.31) and an emerald sells for $14, and cured villagers sell iron and diamond gear for 1 emerald. Also raw gold was $15 while a gold ingot (from $6 nether gold ore) was $6.30, so smelting raw gold lost 58%: raw gold is now $6, gold ore $7.
+- Unsellable: gear from a villager or wandering trader (`shop/VillagerTrades` marks trade results with durability; crafting with marked gear marks the result), since cured villagers sell iron armour worth ~$30 for 1 emerald. Villager emeralds stay sellable even though many villager inputs cost $2-13 in /shop per emerald (11 glass panes: $2.31) and an emerald sells for $14: restocks (12 uses, 2 a day) cap a 30-villager hall at ~720 emeralds, ~$9K a day, with emeralds at ~91%. Also raw gold was $15 while a gold ingot (from $6 nether gold ore) was $6.30, so smelting raw gold lost 58%: raw gold is now $6, gold ore $7.
 
 ---
 
