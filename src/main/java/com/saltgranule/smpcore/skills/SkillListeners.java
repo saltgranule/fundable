@@ -64,7 +64,7 @@ public final class SkillListeners implements Listener {
         this.placed = placed;
         var cfg = skills.config();
         var log = plugin.getLogger();
-        for (Skill s : List.of(Skill.MINING, Skill.WOODCUTTING, Skill.EXCAVATION, Skill.FARMING)) {
+        for (Skill s : List.of(Skill.MINING, Skill.WOODCUTTING, Skill.EXCAVATION, Skill.HERBALISM)) {
             Map<Material, Integer> table = new EnumMap<>(Material.class);
             var section = cfg.getConfigurationSection(s.key() + ".xp");
             if (section != null) for (String pattern : section.getKeys(false)) {
@@ -112,12 +112,12 @@ public final class SkillListeners implements Listener {
             if (skill == Skill.EXCAVATION) rollRareFind(player, block);
         }
 
-        Integer farmXp = blockXp.get(Skill.FARMING).get(type);
+        Integer farmXp = blockXp.get(Skill.HERBALISM).get(type);
         boolean grown = !(block.getBlockData() instanceof Ageable crop) || crop.getAge() == crop.getMaximumAge();
         if (farmXp != null && grown) {
-            skills.give(player, Skill.FARMING, farmXp);
-            boolean replant = SEEDS.containsKey(type) && skills.level(player, Skill.FARMING) >= skills.setting(Skill.FARMING, "replant-level");
-            pending.put(block.getLocation(), new Pending(Skill.FARMING, player, replant ? type : null));
+            skills.give(player, Skill.HERBALISM, farmXp);
+            boolean replant = SEEDS.containsKey(type) && skills.level(player, Skill.HERBALISM) >= skills.setting(Skill.HERBALISM, "replant-level");
+            pending.put(block.getLocation(), new Pending(Skill.HERBALISM, player, replant ? type : null));
             if (replant) plugin.getServer().getScheduler().runTask(plugin, () -> {
                 if (block.getType().isAir()) block.setType(type); // new crop starts at age 0
             });
@@ -136,8 +136,8 @@ public final class SkillListeners implements Listener {
             case WOODCUTTING -> {
                 if (skills.buildUp(p.player(), Skill.WOODCUTTING, "max-double-chance") > 0) items.forEach(i -> grow(i, i.getItemStack().getAmount()));
             }
-            case FARMING -> {
-                if (skills.buildUp(p.player(), Skill.FARMING, "max-double-chance") > 0) items.forEach(i -> grow(i, i.getItemStack().getAmount()));
+            case HERBALISM -> {
+                if (skills.buildUp(p.player(), Skill.HERBALISM, "max-double-chance") > 0) items.forEach(i -> grow(i, i.getItemStack().getAmount()));
                 if (p.replant() != null) takeOneSeed(items, SEEDS.get(p.replant()));
             }
             default -> { }
@@ -234,7 +234,7 @@ public final class SkillListeners implements Listener {
         return true;
     }
 
-    // ---- Fighting: brawler, combat, archery ----
+    // ---- Fighting: unarmed, swords, axes, archery ----
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent event) {
@@ -244,10 +244,10 @@ public final class SkillListeners implements Listener {
         if (event.getDamager() instanceof Player player && event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
             ItemStack hand = player.getInventory().getItemInMainHand();
             if (hand.isEmpty()) {
-                event.setDamage(event.getDamage() + skills.scaled(player, Skill.BRAWLER, "max-bonus-damage"));
-                skills.give(player, Skill.BRAWLER, event.getFinalDamage() * skills.setting(Skill.BRAWLER, "xp-per-damage") * spawnerFactor);
-            } else if (isWeapon(hand.getType())) {
-                event.setDamage(event.getDamage() * (1 + skills.scaled(player, Skill.COMBAT, "max-bonus-damage")));
+                event.setDamage(event.getDamage() + skills.scaled(player, Skill.UNARMED, "max-bonus-damage"));
+                skills.give(player, Skill.UNARMED, event.getFinalDamage() * skills.setting(Skill.UNARMED, "xp-per-damage") * spawnerFactor);
+            } else if (weaponSkill(hand.getType()) != null) {
+                event.setDamage(event.getDamage() * (1 + skills.scaled(player, weaponSkill(hand.getType()), "max-bonus-damage")));
             }
         } else if (event.getDamager() instanceof AbstractArrow arrow && arrow.getShooter() instanceof Player player) {
             event.setDamage(event.getDamage() * (1 + skills.scaled(player, Skill.ARCHERY, "max-bonus-damage")));
@@ -259,14 +259,15 @@ public final class SkillListeners implements Listener {
     public void onKill(EntityDeathEvent event) {
         LivingEntity dead = event.getEntity();
         Player killer = dead.getKiller();
-        if (killer == null || dead instanceof Player || !isWeapon(killer.getInventory().getItemInMainHand().getType())) return;
+        Skill weapon = killer == null ? null : weaponSkill(killer.getInventory().getItemInMainHand().getType());
+        if (weapon == null || dead instanceof Player) return;
         var maxHealth = dead.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
         Double single = MobStacks.singleHealth(plugin, dead); // a stack's health is scaled up; XP scales by stack size below instead
-        double xp = (single != null ? single : maxHealth == null ? 10 : maxHealth.getValue()) * skills.setting(Skill.COMBAT, "xp-per-max-health");
+        double xp = (single != null ? single : maxHealth == null ? 10 : maxHealth.getValue()) * skills.setting(weapon, "xp-per-max-health");
         if (fromSpawner(dead)) xp *= skills.config().getDouble("spawner-mob-xp-multiplier", 0.5);
         int stack = MobStacks.count(plugin, dead);
         if (stack > 1) xp *= Math.pow(stack, skills.config().getDouble("stacked-mob-xp-exponent", 0.75)); // bigger stacks give more, but far less than per mob
-        skills.give(killer, Skill.COMBAT, xp);
+        skills.give(killer, weapon, xp);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -302,9 +303,12 @@ public final class SkillListeners implements Listener {
         }
     }
 
-    private static boolean isWeapon(Material type) {
+    /** The skill a weapon trains: Swords for blades and stabbing weapons, Axes for heavy ones; null if it isn't a weapon. */
+    private static Skill weaponSkill(Material type) {
         String name = type.name();
-        return name.endsWith("_SWORD") || name.endsWith("_AXE") || name.endsWith("_SPEAR") || type == Material.TRIDENT || type == Material.MACE;
+        if (name.endsWith("_SWORD") || name.endsWith("_SPEAR") || type == Material.TRIDENT) return Skill.SWORDS;
+        if (name.endsWith("_AXE") || type == Material.MACE) return Skill.AXES;
+        return null;
     }
 
     private static boolean fromSpawner(LivingEntity entity) {

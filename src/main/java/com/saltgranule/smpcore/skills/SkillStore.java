@@ -33,11 +33,23 @@ public final class SkillStore {
                         skill  TEXT NOT NULL,
                         xp     INTEGER NOT NULL,
                         PRIMARY KEY (player, skill))""");
+                // mcMMO-style names: Brawler became Unarmed, Farming Herbalism, and Combat split into Swords and Axes,
+                // each keeping all of Combat's XP so nobody loses levels on the weapon they used. Finds nothing after the first run.
+                st.execute("UPDATE OR IGNORE skills SET skill = 'unarmed' WHERE skill = 'brawler'");
+                st.execute("UPDATE OR IGNORE skills SET skill = 'herbalism' WHERE skill = 'farming'");
+                st.execute("INSERT OR IGNORE INTO skills SELECT player, 'swords', xp FROM skills WHERE skill = 'combat'");
+                st.execute("INSERT OR IGNORE INTO skills SELECT player, 'axes', xp FROM skills WHERE skill = 'combat'");
+                st.execute("DELETE FROM skills WHERE skill IN ('brawler', 'farming', 'combat')");
                 try (var rs = st.executeQuery("SELECT player, skill, xp FROM skills")) {
                     while (rs.next()) xp.computeIfAbsent(UUID.fromString(rs.getString(1)), k -> new HashMap<>()).put(rs.getString(2), rs.getLong(3));
                 }
             }
         });
+    }
+
+    /** Everyone with any skill XP. */
+    public java.util.Set<UUID> players() {
+        return xp.keySet();
     }
 
     public long xp(UUID player, String skill) {

@@ -60,20 +60,48 @@ public final class SkillService implements Listener {
     public YamlConfiguration config() { return cfg; }
 
     public long xp(Player player, Skill skill) {
-        return store.xp(player.getUniqueId(), skill.key());
+        return xp(player.getUniqueId(), skill);
+    }
+
+    public long xp(UUID player, Skill skill) {
+        return store.xp(player, skill.key());
     }
 
     public int level(Player player, Skill skill) {
+        return level(player.getUniqueId(), skill);
+    }
+
+    public int level(UUID player, Skill skill) {
         return curve.level(xp(player, skill));
+    }
+
+    /** Power level: every skill's level added up, like mcMMO's. */
+    public int power(UUID player) {
+        int sum = 0;
+        for (Skill s : Skill.values()) sum += level(player, s);
+        return sum;
+    }
+
+    /** Everyone with any skill XP. */
+    public java.util.Set<UUID> players() {
+        return store.players();
     }
 
     /** level / max level, 0.0–1.0. Bonuses scale with this. */
     public double progress(Player player, Skill skill) {
+        return progress(player.getUniqueId(), skill);
+    }
+
+    public double progress(UUID player, Skill skill) {
         return curve.progress(level(player, skill));
     }
 
     /** A skill setting scaled by the player's level: value at max level × progress. */
     public double scaled(Player player, Skill skill, String setting) {
+        return scaled(player.getUniqueId(), skill, setting);
+    }
+
+    public double scaled(UUID player, Skill skill, String setting) {
         return cfg.getDouble(skill.key() + "." + setting) * progress(player, skill);
     }
 

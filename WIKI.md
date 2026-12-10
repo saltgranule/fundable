@@ -70,7 +70,7 @@ You start with **$500**.
 | `/pwarp create <name>` | Create a warp where you stand |
 | `/pwarp delete <name>` | Delete your warp |
 | `/pwarp feature <name>` | Buy a featured spot for your warp |
-| `/skills` | Your skill levels and bonuses |
+| `/skills [player]` | Skill levels and bonuses; `/skills top [skill]` for the leaderboard |
 | `/quests` (`/quest`) | Today's quests |
 | `/tag` (`/tags`) | Create, edit and take off name tags |
 | `/sb` | Show or hide the sidebar |
@@ -380,22 +380,27 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 
 | Skill | How to train | Bonus (at level 100) |
 |---|---|---|
-| Acrobatics | Take fall damage | Up to 50% less fall damage, and up to 1 fall in 10 taken with no damage |
-| Brawler | Punch mobs and players | Up to +3 hearts of fist damage |
 | Mining | Mine stone and ores | Extra ore drops that build up with level (about Fortune III at max), not with Silk Touch |
 | Woodcutting | Chop logs | Double logs; from level 50, every so often the whole tree falls |
-| Farming | Harvest fully grown crops | Double harvests; from level 50, crops replant themselves |
-| Combat | Kill mobs with weapons | Up to +30% weapon damage |
-| Archery | Hit with arrows | Up to +30% arrow damage, and up to 3 shots in 10 don't use the arrow |
-| Fishing | Catch things (treasure is worth more) | Fish bite up to 50% faster, and some catches come in doubled |
 | Excavation | Dig dirt, sand and gravel | Rare finds: diamonds, emeralds, nuggets, name tags |
+| Herbalism | Harvest fully grown crops | Double harvests; from level 50, crops replant themselves |
+| Fishing | Catch things (treasure is worth more) | Fish bite up to 50% faster, and some catches come in doubled |
+| Swords | Kill mobs with a sword, spear or trident | Up to +30% damage with them |
+| Axes | Kill mobs with an axe or mace | Up to +30% damage with them |
+| Unarmed | Punch mobs and players | Up to +3 hearts of fist damage |
+| Archery | Hit with arrows | Up to +30% arrow damage, and up to 3 shots in 10 don't use the arrow |
+| Acrobatics | Take fall damage | Up to 50% less fall damage, and up to 1 fall in 10 taken with no damage |
 | Endurance | Take damage and survive | +1 max heart every 25 levels (up to +4) |
+
+- `/skills` shows every skill; click one for its bonuses, what each does, and the level it unlocks at.
+- Your **power level** is all your skill levels added up. `/skills top` ranks everyone by it, `/skills top <skill>` by one skill, and `/skills <player>` shows someone else's skills.
+- Brawler, Farming and Combat were renamed Unarmed, Herbalism and Swords + Axes. Combat's XP went to both Swords and Axes.
 
 **No luck involved.** Skill bonuses build up steadily instead of being rolled for. At level 10 Mining, every ore mined adds 0.12 of an extra drop, so you get one extra ore every 8 or 9 ores, every time. Higher levels fill the meter faster. The same goes for double logs and crops, double catches, saved arrows, rolls, tree feller and rare finds.
 
 - A boss bar shows your XP as you earn it.
 - Hitting levels 10, 25, 50, 75, 100, 150 and 200 is announced in chat.
-- Mobs from spawners give half Combat XP. A stacked mob gives more for its size (x10 gives 5.6x, x100 gives 32x), up to the per-minute XP cap.
+- Mobs from spawners give half Swords/Axes XP. A stacked mob gives more for its size (x10 gives 5.6x, x100 gives 32x), up to the per-minute XP cap.
 - Endurance ignores falls, cactus, suffocation, drowning and starving, so it can't be AFK-farmed.
 
 ---

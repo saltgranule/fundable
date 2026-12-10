@@ -493,7 +493,7 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 
 ## 20. Skills rework: mcMMO-style (`skills/`)
 
-**Planned, not started.** Make skills feel like mcMMO: a skill per tool, **active abilities** you trigger with a right-click, **sub-skills that unlock at set levels**, and a power level to compete on. Parties/guilds are not needed: claim roles cover them.
+**Phase 1 done** (roster + migration, per-skill pages, power level, `/skills top`, `/skills <player>`, `<power>` placeholder); phases 2-6 to do. Make skills feel like mcMMO: a skill per tool, **active abilities** you trigger with a right-click, **sub-skills that unlock at set levels**, and a power level to compete on. Parties/guilds are not needed: claim roles cover them.
 
 ### What stays
 - `SkillStore`, XP per action, the XP curve (`curve-base × L^1.5`), the per-minute XP cap, xp-chance/variance, placed-block tracking, reduced spawner-mob XP, the event XP multiplier, the boss bar and level-up title.
@@ -554,16 +554,13 @@ Left out on purpose: **Alchemy, Taming, Smelting** (big, low value here; Smeltin
 - Tests: migration (renames + combat copy), ability timing, salvage never beating `/sell` for a sample of items.
 
 ### Build order
-1. Framework: new roster + migration, `Ability`, sub-skill table, per-skill GUI page, power level, `/skills top`, `/skills <player>`.
-2. Gathering: Mining, Woodcutting, Excavation, Herbalism with their abilities.
+1. **Done.** New roster + migration, per-skill GUI page (sub-skills listed in `SkillsCommand.subs`, read from the same settings as the listeners), power level, `/skills top`, `/skills <player>`. `Ability` moved to phase 2, where its first users are.
+   - Swords: swords, spears, tridents. Axes: axes, maces. Old `brawler`/`farming`/`combat` sections in a server's `skills.yml` are ignored; the new sections fall back to the jar.
+2. `Ability` (pure, tested) + readying on right-click + `/skills abilities`; then gathering: Mining, Woodcutting, Excavation, Herbalism with their abilities.
 3. Combat: Swords, Axes, Unarmed, Archery, Acrobatics (Dodge).
 4. Fishing additions.
 5. Repair and Salvage.
 6. Balance pass: income per hour at levels 25/50/100 against today's, ability lengths and cooldowns, then the wiki.
 
-### Decisions needed
-1. Keep **Endurance** (not mcMMO), or fold its hearts into Acrobatics?
-2. **Disarm:** weapon into their inventory (proposed, no loot drama) or on the floor like mcMMO?
-3. Add **Repair/Salvage** now, or leave them out (anvils already repair)?
-4. Combat XP split: copy to both Swords and Axes (proposed), or ask players to pick one?
-5. Any of Alchemy, Taming or Smelting wanted?
+### Decided
+- Endurance stays. Disarm puts the weapon in the target's inventory. Repair and Salvage are in. Combat XP is copied to both Swords and Axes. No Alchemy, Taming or Smelting for now.

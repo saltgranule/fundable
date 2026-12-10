@@ -30,6 +30,30 @@ class SkillsTest {
     }
 
     @Test
+    void oldSkillsMoveToTheirMcmmoNames() throws Exception {
+        UUID p = UUID.randomUUID();
+        Database db = new Database("jdbc:sqlite:" + dir.resolve("m.db"), Logger.getLogger("test"));
+        db.runNow(conn -> {
+            try (var st = conn.createStatement()) {
+                st.execute("CREATE TABLE skills (player TEXT NOT NULL, skill TEXT NOT NULL, xp INTEGER NOT NULL, PRIMARY KEY (player, skill))");
+                st.execute("INSERT INTO skills VALUES ('" + p + "', 'brawler', 10), ('" + p + "', 'farming', 20), ('" + p + "', 'combat', 30), ('" + p + "', 'mining', 40)");
+            }
+        });
+        var store = new SkillStore(db, 100);
+        assertEquals(10, store.xp(p, "unarmed"));
+        assertEquals(20, store.xp(p, "herbalism"));
+        assertEquals(30, store.xp(p, "swords"), "combat XP goes to swords...");
+        assertEquals(30, store.xp(p, "axes"), "...and to axes");
+        assertEquals(40, store.xp(p, "mining"));
+        assertEquals(0, store.xp(p, "combat"));
+        db.close();
+
+        Database again = new Database("jdbc:sqlite:" + dir.resolve("m.db"), Logger.getLogger("test"));
+        assertEquals(30, new SkillStore(again, 100).xp(p, "axes"), "a second startup changes nothing");
+        again.close();
+    }
+
+    @Test
     void curveLevels() {
         var curve = new SkillCurve(20, 1.5, 100);
         assertEquals(0, curve.level(0));

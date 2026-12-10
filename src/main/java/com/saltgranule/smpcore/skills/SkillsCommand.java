@@ -2,19 +2,31 @@ package com.saltgranule.smpcore.skills;
 
 import com.saltgranule.smpcore.gui.Icons;
 import com.saltgranule.smpcore.gui.Menu;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
+import java.util.function.ToIntFunction;
 
-/** /skills: every skill with level, progress bar and current bonuses. */
+/** /skills [player]: every skill with level and progress, a page per skill with its sub-skills; /skills top [skill]. */
 public final class SkillsCommand implements TabExecutor {
 
-    private static final int[] SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
+    private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 20, 21, 23, 24};
+    private static final int TOP = 10;
     private final SkillService skills;
+
+    /** One bonus of a skill: unlocked from {@code level}; {@code value} is what it gives the player now. */
+    private record Sub(String name, int level, String what, String value) { }
 
     public SkillsCommand(SkillService skills) {
         this.skills = skills;
@@ -22,44 +34,122 @@ public final class SkillsCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player player)) {
-            sender.sendRichMessage("<color:#ff6e6e>Only players have skills.");
+        if (args.length >= 1 && args[0].equalsIgnoreCase("top")) {
+            top(sender, args.length >= 2 ? args[1] : null);
             return true;
         }
-        Menu menu = new Menu(4, "<color:#b5b5b5>Your skills");
+        if (!(sender instanceof Player player)) {
+            sender.sendRichMessage("<color:#ff6e6e>Only players can open the skills menu. Use /skills top [skill].");
+            return true;
+        }
+        if (args.length == 0) {
+            openMain(player, player.getUniqueId(), player.getName());
+            return true;
+        }
+        var target = Bukkit.getOfflinePlayerIfCached(args[0]);
+        if (target == null || !skills.players().contains(target.getUniqueId())) {
+            player.sendRichMessage("<color:#ff6e6e>No skills found for <name>.", Placeholder.unparsed("name", args[0]));
+            return true;
+        }
+        openMain(player, target.getUniqueId(), target.getName());
+        return true;
+    }
+
+    private void openMain(Player viewer, UUID id, String name) {
+        boolean own = viewer.getUniqueId().equals(id);
+        Menu menu = new Menu(4, "<color:#b5b5b5>" + (own ? "Your skills" : name + "'s skills"));
+        menu.button(4, Icons.named(Material.NETHER_STAR, "<color:#ffa95e><bold>Power level <white>" + skills.power(id),
+                "<color:#ececec>Every skill's level added up.",
+                "<color:#b5b5b5>/skills top for the leaderboard"), null);
         Skill[] all = Skill.values();
         for (int i = 0; i < all.length; i++) {
             Skill s = all[i];
-            int level = skills.level(player, s);
+            int level = skills.level(id, s);
             SkillCurve curve = skills.curve();
-            long into = skills.xp(player, s) - curve.start(level);
+            long into = skills.xp(id, s) - curve.start(level);
             long span = Math.max(1, curve.next(level) - curve.start(level));
-            menu.button(SLOTS[i], Icons.named(s.icon, "<color:#ffa95e><bold>" + s.displayName + " <color:#ffcf9e>" + level,
+            menu.button(SLOTS[i], Icons.named(s.icon, "<color:#ffa95e><bold>" + s.displayName + " <color:#ffffff>" + level,
                     bar((double) into / span) + String.format(Locale.US, " <color:#ececec>%,d/%,d XP", into, span)
                             + (level >= curve.bonusLevel() ? " <color:#ffa95e>(bonuses maxed)" : ""),
                     "",
                     "<color:#ececec>Train: <white>" + s.howToTrain,
-                    "<color:#ececec>Bonus now: <color:#ffa95e>" + bonus(player, s)), null);
+                    "<color:#ffcf9e>Click to see its bonuses"), p -> openSkill(p, id, name, s));
         }
-        menu.open(player);
-        return true;
+        menu.open(viewer);
     }
 
-    private String bonus(Player p, Skill s) {
+    private void openSkill(Player viewer, UUID id, String name, Skill s) {
+        int level = skills.level(id, s);
+        Menu menu = new Menu(3, "<color:#b5b5b5>" + s.displayName + (viewer.getUniqueId().equals(id) ? "" : " (" + name + ")"));
+        menu.button(4, Icons.named(s.icon, "<color:#ffa95e><bold>" + s.displayName + " <color:#ffffff>" + level,
+                "<color:#ececec>Train: <white>" + s.howToTrain,
+                "<color:#b5b5b5>Bonuses grow until level " + skills.curve().bonusLevel()), null);
+        List<Sub> subs = subs(id, s);
+        int start = 13 - subs.size() / 2;
+        for (int i = 0; i < subs.size(); i++) {
+            Sub sub = subs.get(i);
+            boolean open = level >= sub.level();
+            menu.button(start + i, Icons.named(open ? Material.LIME_DYE : Material.GRAY_DYE,
+                    "<color:#ffa95e><bold>" + sub.name(),
+                    "<color:#ececec>" + sub.what(),
+                    "",
+                    open ? "<color:#ececec>Now: <white>" + sub.value()
+                            : "<color:#ff6e6e>Unlocks at level " + sub.level()), null);
+        }
+        menu.button(18, Icons.named(Material.ARROW, "<color:#ffcf9e>Back to skills"), p -> openMain(p, id, name));
+        menu.open(viewer);
+    }
+
+    /** Every bonus a skill gives, read from the same settings the listeners use. */
+    private List<Sub> subs(UUID p, Skill s) {
         return switch (s) {
-            case ACROBATICS -> pct(skills.scaled(p, s, "max-reduction")) + " less fall damage, " + pct(skills.scaled(p, s, "max-roll-chance")) + " of falls rolled";
-            case BRAWLER -> String.format(Locale.US, "+%.1f fist damage", skills.scaled(p, s, "max-bonus-damage"));
-            case MINING -> String.format(Locale.US, "+%.2f ore per ore mined", skills.scaled(p, s, "max-extra-drops"));
-            case WOODCUTTING -> pct(skills.scaled(p, s, "max-double-chance")) + " double logs"
-                    + (skills.level(p, s) >= skills.setting(s, "tree-feller-level") ? ", " + pct(skills.scaled(p, s, "max-tree-feller-chance")) + " tree feller" : "");
-            case FARMING -> pct(skills.scaled(p, s, "max-double-chance")) + " double crops"
-                    + (skills.level(p, s) >= skills.setting(s, "replant-level") ? ", auto-replant" : "");
-            case COMBAT -> "+" + pct(skills.scaled(p, s, "max-bonus-damage")) + " weapon damage";
-            case ARCHERY -> "+" + pct(skills.scaled(p, s, "max-bonus-damage")) + " arrow damage, " + pct(skills.scaled(p, s, "max-save-arrow-chance")) + " arrows saved";
-            case FISHING -> pct(skills.scaled(p, s, "max-faster-bite")) + " faster bites, " + pct(skills.scaled(p, s, "max-double-chance")) + " double catches";
-            case EXCAVATION -> pct(skills.progress(p, s)) + " of the max rare-find rate";
-            case ENDURANCE -> "+" + skills.level(p, s) / Math.max(1, (int) skills.setting(s, "levels-per-heart")) + " max hearts";
+            case MINING -> List.of(new Sub("Double Drops", 0, "Extra drops from ores (not with Silk Touch)",
+                    String.format(Locale.US, "+%.2f ore per ore", skills.scaled(p, s, "max-extra-drops"))));
+            case WOODCUTTING -> List.of(
+                    new Sub("Double Drops", 0, "Logs sometimes drop double", pct(skills.scaled(p, s, "max-double-chance")) + " of logs"),
+                    new Sub("Tree Feller", (int) skills.setting(s, "tree-feller-level"), "Sometimes chops the whole tree at once",
+                            pct(skills.scaled(p, s, "max-tree-feller-chance")) + " per log"));
+            case EXCAVATION -> List.of(new Sub("Archaeology", 0, "Dig up diamonds, emeralds, nuggets and name tags",
+                    pct(skills.progress(p, s)) + " of the max find rate"));
+            case HERBALISM -> List.of(
+                    new Sub("Double Drops", 0, "Harvests sometimes drop double", pct(skills.scaled(p, s, "max-double-chance")) + " of harvests"),
+                    new Sub("Green Thumb", (int) skills.setting(s, "replant-level"), "Wheat, carrots, potatoes, beetroot and nether wart replant themselves", "on"));
+            case FISHING -> List.of(
+                    new Sub("Master Angler", 0, "Fish bite sooner", pct(skills.scaled(p, s, "max-faster-bite")) + " faster"),
+                    new Sub("Double Catch", 0, "Catches sometimes come in doubled", pct(skills.scaled(p, s, "max-double-chance")) + " of catches"));
+            case SWORDS, AXES -> List.of(new Sub("Limit Break", 0, "More damage with this weapon", "+" + pct(skills.scaled(p, s, "max-bonus-damage"))));
+            case UNARMED -> List.of(new Sub("Iron Arm", 0, "Your fists hit harder",
+                    String.format(Locale.US, "+%.1f damage", skills.scaled(p, s, "max-bonus-damage"))));
+            case ARCHERY -> List.of(
+                    new Sub("Skill Shot", 0, "Arrows hit harder", "+" + pct(skills.scaled(p, s, "max-bonus-damage"))),
+                    new Sub("Arrow Saver", 0, "Some shots don't use up the arrow", pct(skills.scaled(p, s, "max-save-arrow-chance")) + " of shots"));
+            case ACROBATICS -> List.of(
+                    new Sub("Soft Landing", 0, "Less fall damage", pct(skills.scaled(p, s, "max-reduction")) + " less"),
+                    new Sub("Roll", 0, "Some falls do no damage at all", pct(skills.scaled(p, s, "max-roll-chance")) + " of falls"));
+            case ENDURANCE -> List.of(new Sub("Toughness", 0, "Extra max health",
+                    "+" + Math.min(skills.level(p, s), skills.curve().bonusLevel()) / Math.max(1, (int) skills.setting(s, "levels-per-heart")) + " hearts"));
         };
+    }
+
+    /** Top players by power level, or by one skill's level. Everyone's XP is already in memory. */
+    private void top(CommandSender sender, String skillName) {
+        Skill skill = skillName == null ? null : Arrays.stream(Skill.values()).filter(s -> s.key().equalsIgnoreCase(skillName)).findFirst().orElse(null);
+        if (skillName != null && skill == null) {
+            sender.sendRichMessage("<color:#ff6e6e>No skill called <name>.", Placeholder.unparsed("name", skillName));
+            return;
+        }
+        ToIntFunction<UUID> score = skill == null ? skills::power : id -> skills.level(id, skill);
+        List<UUID> ranked = new ArrayList<>(skills.players());
+        ranked.sort(Comparator.comparingInt(score).reversed());
+        sender.sendRichMessage("<color:#ffa95e><bold>Top " + (skill == null ? "power levels" : skill.displayName));
+        for (int i = 0; i < Math.min(TOP, ranked.size()); i++) {
+            UUID id = ranked.get(i);
+            String name = Bukkit.getOfflinePlayer(id).getName();
+            sender.sendRichMessage("<color:#ffcf9e>#<rank></color> <white><name></white> <color:#ececec>- <color:#ffa95e><score>",
+                    Placeholder.unparsed("rank", String.valueOf(i + 1)),
+                    Placeholder.unparsed("name", name == null ? "?" : name),
+                    Placeholder.unparsed("score", String.valueOf(score.applyAsInt(id))));
+        }
     }
 
     private static String pct(double fraction) {
@@ -73,6 +163,12 @@ public final class SkillsCommand implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 1) {
+            List<String> options = new ArrayList<>(List.of("top"));
+            Bukkit.getOnlinePlayers().forEach(p -> options.add(p.getName()));
+            return options;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("top")) return Arrays.stream(Skill.values()).map(Skill::key).toList();
         return List.of();
     }
 }

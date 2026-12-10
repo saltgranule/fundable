@@ -31,7 +31,7 @@ acrobatics:
   max-reduction: 0.5           # fall damage reduced by up to 50%
   max-roll-chance: 0.10        # chance to take no fall damage at all
 
-brawler:
+unarmed:
   xp-per-damage: 2             # per half-heart of damage dealt with an empty hand (crits and bonus damage count)
   max-bonus-damage: 6          # extra fist damage (half-hearts)
 
@@ -71,7 +71,7 @@ woodcutting:
     "*_LOG": 4
     "*_STEM": 4
 
-farming:
+herbalism:
   max-double-chance: 0.5       # chance a harvest drops double
   replant-level: 50            # from this level, wheat/carrots/potatoes/beetroot/nether wart replant themselves
   xp:                          # only fully grown crops count
@@ -87,10 +87,14 @@ farming:
     SUGAR_CANE: 1
     CACTUS: 1
 
-combat:
+swords:                        # swords, spears and tridents
   xp-chance: 0.7
-  xp-per-max-health: 1.5       # killing a mob with a weapon: XP = max health × this (a stacked mob counts as one)
+  xp-per-max-health: 1.5       # killing a mob with one: XP = max health × this (a stacked mob counts as one)
   max-bonus-damage: 0.3        # weapon damage +30%
+axes:                          # axes and maces
+  xp-chance: 0.7
+  xp-per-max-health: 1.5
+  max-bonus-damage: 0.3
 
 archery:
   xp-per-damage: 1

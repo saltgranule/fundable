@@ -228,7 +228,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var tags = new TagService(this, tagStore, loadWithDefaults("tags.yml"));
         getCommand("tag").setExecutor(tags);
         var claimBorders = new ClaimBorders(this, claims);
-        var scoreboard = new ScoreboardService(this, economy, tags::name, p -> TagResolver.resolver(quests.placeholders(p), claimBorders.placeholder(p)), claimBorders::color, serverEvent::describe);
+        var scoreboard = new ScoreboardService(this, economy, tags::name, p -> TagResolver.resolver(quests.placeholders(p), claimBorders.placeholder(p),
+                net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("power", String.valueOf(skills.power(p.getUniqueId())))) /* skills is set later in onEnable, before the first render */, claimBorders::color, serverEvent::describe);
         var lbCommands = new LeaderboardCommands(economy, scoreboard);
         for (String name : List.of("leaderboard", "scoreboard")) getCommand(name).setExecutor(lbCommands);
 
