@@ -41,6 +41,7 @@ final class TradeSession {
         Side other() { return this == a ? b : a; }
 
         List<byte[]> offerBytes() { return offer.stream().map(ItemStack::serializeAsBytes).toList(); }
+        int offerAmount() { return offer.stream().mapToInt(ItemStack::getAmount).sum(); }
     }
 
     final Side a, b;
@@ -130,7 +131,7 @@ final class TradeSession {
         a.ready = false;
         b.ready = false;
         stopCountdown();
-        escrow.save(side.player.getUniqueId(), side.offerBytes());
+        escrow.save(side.player.getUniqueId(), side.offerBytes(), side.offerAmount());
         side.other().player.sendActionBar(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
                 .deserialize("<color:#ffcf9e><name> changed their offer - check it!", Placeholder.unparsed("name", side.player.getName())));
         render();
@@ -168,9 +169,8 @@ final class TradeSession {
         escrow.log(a.player.getUniqueId(), b.player.getUniqueId(), a.money, b.money, a.offerBytes(), b.offerBytes());
         give(b.player, a.offer);
         give(a.player, b.offer);
-        // shortcut: a crash in the instant between these writes and the next player-data save could duplicate or lose items; the window is milliseconds.
-        escrow.save(a.player.getUniqueId(), List.of());
-        escrow.save(b.player.getUniqueId(), List.of());
+        escrow.save(a.player.getUniqueId(), List.of(), 0);
+        escrow.save(b.player.getUniqueId(), List.of(), 0);
         for (Side s : List.of(a, b)) s.player.sendRichMessage("<color:#6fdc8c>Trade with <name> complete.", Placeholder.unparsed("name", s.other().player.getName()));
         closeBoth();
     }
@@ -182,7 +182,7 @@ final class TradeSession {
         stopCountdown();
         for (Side s : List.of(a, b)) {
             give(s.player, s.offer);
-            escrow.save(s.player.getUniqueId(), List.of());
+            escrow.save(s.player.getUniqueId(), List.of(), 0);
             s.player.sendRichMessage("<color:#ff6e6e>Trade cancelled: <reason>", Placeholder.unparsed("reason", reason));
         }
         closeBoth();

@@ -1,5 +1,6 @@
 package com.saltgranule.smpcore.shop;
 
+import com.saltgranule.smpcore.core.ItemEscrow;
 import com.saltgranule.smpcore.economy.Money;
 import com.saltgranule.smpcore.gui.Icons;
 import com.saltgranule.smpcore.gui.Menu;
@@ -12,12 +13,13 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * /sell GUI: players drop items into the top 5 rows and press Sell. Whatever is left is returned on close.
- * shortcut: items sitting in this menu during a server crash are lost; acceptable since it's open for seconds.
+ * /sell GUI: players drop items into the top 5 rows and press Sell. Whatever is left is returned on close,
+ * and items sitting in it are held in {@link ItemEscrow}, so a crash returns them on the next join.
  */
 public final class SellMenu extends Menu {
 
@@ -25,10 +27,13 @@ public final class SellMenu extends Menu {
     private static final int SELL_SLOT = 49;
     private static final int SELL_ALL_SLOT = 51;
     private final SellService sell;
+    private final ItemEscrow escrow;
+    private List<byte[]> held = List.of();
 
-    public SellMenu(SellService sell, Player player) {
+    public SellMenu(SellService sell, ItemEscrow escrow, Player player) {
         super(6, "<color:#b5b5b5>Sell items");
         this.sell = sell;
+        this.escrow = escrow;
         for (int slot = LAST_ITEM_SLOT + 1; slot < 54; slot++) button(slot, Icons.filler(), null);
         refresh(player);
     }
@@ -69,6 +74,22 @@ public final class SellMenu extends Menu {
             player.getInventory().addItem(item).values()
                     .forEach(overflow -> player.getWorld().dropItemNaturally(player.getLocation(), overflow));
         }
+        hold(player);
+    }
+
+    /** Saves what the menu holds to the escrow, only when it changed (each save also writes the player's data file). */
+    private void hold(Player player) {
+        List<byte[]> items = new ArrayList<>();
+        int amount = 0;
+        for (int slot = 0; slot <= LAST_ITEM_SLOT; slot++) {
+            ItemStack item = getInventory().getItem(slot);
+            if (item == null || item.isEmpty()) continue;
+            items.add(item.serializeAsBytes());
+            amount += item.getAmount();
+        }
+        if (items.size() == held.size() && java.util.stream.IntStream.range(0, items.size()).allMatch(i -> Arrays.equals(items.get(i), held.get(i)))) return;
+        held = items;
+        escrow.save(player.getUniqueId(), items, amount);
     }
 
     private void sellMenu(Player player) {
@@ -90,6 +111,7 @@ public final class SellMenu extends Menu {
     }
 
     private void refresh(Player player) {
+        hold(player);
         var preview = sell.preview(getInventory(), 0, LAST_ITEM_SLOT);
         List<String> lore = new ArrayList<>(List.of(
                 "<color:#ececec>Sellable items: <white>" + preview.items(),

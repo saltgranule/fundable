@@ -8,10 +8,6 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -21,7 +17,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** /trade requests and running sessions. */
-public final class TradeService implements TabExecutor, Listener {
+public final class TradeService implements TabExecutor {
 
     private final JavaPlugin plugin;
     private final EconomyService economy;
@@ -147,19 +143,6 @@ public final class TradeService implements TabExecutor, Listener {
     private boolean near(Player a, Player b) {
         if (maxDistance <= 0) return true;
         return a.getWorld().equals(b.getWorld()) && a.getLocation().distanceSquared(b.getLocation()) <= maxDistance * maxDistance;
-    }
-
-    /** Hands back items from a trade that was interrupted by a crash. */
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        Player player = event.getPlayer();
-        List<byte[]> items = escrow.takePending(player.getUniqueId());
-        if (items.isEmpty()) return;
-        for (byte[] bytes : items) {
-            player.getInventory().addItem(ItemStack.deserializeBytes(bytes)).values()
-                    .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
-        }
-        player.sendRichMessage("<color:#ffcf9e>Your items from an interrupted trade were returned.");
     }
 
     @Override

@@ -12,10 +12,12 @@ public final class ShopCommands implements TabExecutor {
 
     private final ShopGui shop;
     private final SellService sell;
+    private final com.saltgranule.smpcore.core.ItemEscrow escrow;
 
-    public ShopCommands(ShopGui shop, SellService sell) {
+    public ShopCommands(ShopGui shop, SellService sell, com.saltgranule.smpcore.core.ItemEscrow escrow) {
         this.shop = shop;
         this.sell = sell;
+        this.escrow = escrow;
     }
 
     @Override
@@ -31,7 +33,7 @@ public final class ShopCommands implements TabExecutor {
         }
         var inv = player.getInventory();
         switch (args.length == 0 ? "" : args[0].toLowerCase()) {
-            case "" -> new SellMenu(sell, player).open(player);
+            case "" -> new SellMenu(sell, escrow, player).open(player);
             case "hand" -> sell.sell(player, inv, inv.getHeldItemSlot(), inv.getHeldItemSlot());
             case "all" -> sell.sell(player, inv, 0, 35); // main inventory + hotbar; armor and offhand are never sold
             default -> player.sendRichMessage("<color:#ff6e6e>Usage: /sell [hand|all]");

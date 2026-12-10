@@ -91,6 +91,7 @@ One custom Paper plugin (`SMPCore`) that covers economy, the shop, the auction h
   - Hovering an offered item shows its full details (enchants, durability, shulker contents preview).
 - **Finishing the swap** happens in one step on the server: re-check both players still have the offered money and are online, check both have room for what they receive, then move items and money together. If anything fails, nothing moves and both get their items back.
 - **Cancel = everything returned:** closing the GUI, `/trade cancel`, logging out, dying, teleporting or moving too far all cancel the trade and return the offered items to their owners. On a server crash, offered items are saved to the database first so they're returned on next join.
+- **Crash safety (`core/ItemEscrow`, shared with the `/sell` menu):** the escrow table and the player's data file are written in the order that can only duplicate, never lose: items going into a menu hit the escrow first and then `saveData()`; items going back to the player are saved in the player file first. The gap is milliseconds instead of the minutes between autosaves.
 - No tax by default (it's a straight swap); optional small money-transfer tax in config if `/trade` starts replacing `/ah` as a way to dodge AH tax.
 - Every completed trade is written to the audit log with both full item lists and amounts — needed for scam reports.
 

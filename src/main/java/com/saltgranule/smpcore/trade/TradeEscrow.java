@@ -1,33 +1,31 @@
 package com.saltgranule.smpcore.trade;
 
 import com.saltgranule.smpcore.core.Database;
+import com.saltgranule.smpcore.core.ItemEscrow;
 import com.saltgranule.smpcore.economy.EconomyService;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Base64;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
  * Database side of /trade (no Bukkit, so it's testable):
- * - items currently offered are saved, so a crash mid-trade returns them on next join;
+ * - items currently offered are held in {@link ItemEscrow}, so a crash mid-trade returns them on next join;
  * - the money swap is all-or-nothing;
  * - every completed trade is logged with both full item lists.
  */
 public final class TradeEscrow {
 
     private final Database db;
-    private final Map<UUID, List<byte[]>> pending = new HashMap<>(); // left over from a crash, returned on join
+    private final ItemEscrow items;
 
-    public TradeEscrow(Database db) throws SQLException {
+    public TradeEscrow(Database db, ItemEscrow items) throws SQLException {
         this.db = db;
+        this.items = items;
         db.runNow(conn -> {
             try (var st = conn.createStatement()) {
-                st.execute("CREATE TABLE IF NOT EXISTS trade_escrow (player TEXT NOT NULL, item BLOB NOT NULL)");
                 st.execute("""
                     CREATE TABLE IF NOT EXISTS trade_log (
                         id      INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,37 +36,13 @@ public final class TradeEscrow {
                         b_money INTEGER NOT NULL,
                         a_items TEXT NOT NULL,
                         b_items TEXT NOT NULL)""");
-                try (var rs = st.executeQuery("SELECT player, item FROM trade_escrow")) {
-                    while (rs.next()) pending.computeIfAbsent(UUID.fromString(rs.getString(1)), k -> new ArrayList<>()).add(rs.getBytes(2));
-                }
             }
         });
     }
 
-    /** Replaces what's saved as this player's current offer. */
-    public void save(UUID player, List<byte[]> items) {
-        List<byte[]> copy = List.copyOf(items);
-        db.write(conn -> {
-            try (var del = conn.prepareStatement("DELETE FROM trade_escrow WHERE player = ?")) {
-                del.setString(1, player.toString());
-                del.executeUpdate();
-            }
-            try (var ins = conn.prepareStatement("INSERT INTO trade_escrow (player, item) VALUES (?, ?)")) {
-                for (byte[] item : copy) {
-                    ins.setString(1, player.toString());
-                    ins.setBytes(2, item);
-                    ins.executeUpdate();
-                }
-            }
-        });
-    }
-
-    /** Items from a trade that was cut off by a crash. Returns them once; the caller gives them to the player. */
-    public List<byte[]> takePending(UUID player) {
-        List<byte[]> items = pending.remove(player);
-        if (items == null) return List.of();
-        save(player, List.of());
-        return items;
+    /** Replaces what's saved as this player's current offer; amount is its total item count. */
+    public void save(UUID player, List<byte[]> offer, int amount) {
+        items.save(player, offer, amount);
     }
 
     /**

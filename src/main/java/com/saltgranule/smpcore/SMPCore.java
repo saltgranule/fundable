@@ -83,6 +83,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private EconomyService economy;
     private AuctionHouse auctions;
     private TradeEscrow tradeEscrow;
+    private com.saltgranule.smpcore.core.ItemEscrow itemEscrow;
     private CoinflipTable coinflips;
     private YamlConfiguration skillConfig;
     private SkillStore skillStore;
@@ -163,7 +164,13 @@ public final class SMPCore extends JavaPlugin implements Listener {
                     ah.getDouble("listing-fee"), Money.parse(ah.getString("min-listing-fee")),
                     ah.getDouble("sales-tax"), (long) (ah.getDouble("duration-hours") * 3_600_000),
                     ah.getInt("max-listings"), Money.parse(ah.getString("min-price"))));
-            tradeEscrow = new TradeEscrow(db);
+            itemEscrow = new com.saltgranule.smpcore.core.ItemEscrow(db, id -> {
+                Player p = getServer().getPlayer(id);
+                if (p != null) p.saveData();
+            }, task -> {
+                if (isEnabled()) getServer().getScheduler().runTask(this, task);
+            });
+            tradeEscrow = new TradeEscrow(db, itemEscrow);
             serverEvent = new com.saltgranule.smpcore.events.ServerEvent(db);
             var cf = getConfig().getConfigurationSection("coinflip");
             coinflips = new CoinflipTable(db, economy, new CoinflipTable.Settings(
@@ -226,7 +233,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var sell = new SellService(catalog, economy, market, deals, farmable, serverEvent::money);
         var shopGui = new ShopGui(this, catalog, sell, economy, deals, cfg.getLong("shop.market.stats-hours"));
         getServer().getPluginManager().registerEvents(shopGui, this);
-        var shopCommands = new ShopCommands(shopGui, sell);
+        var shopCommands = new ShopCommands(shopGui, sell, itemEscrow);
         for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);
 
         var placed = new PlacedBlocks(this);
@@ -258,7 +265,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
 
         var trade = new TradeService(this, economy, tradeEscrow);
         getCommand("trade").setExecutor(trade);
-        getServer().getPluginManager().registerEvents(trade, this);
+        getServer().getPluginManager().registerEvents(new com.saltgranule.smpcore.core.EscrowReturns(itemEscrow), this);
         trade.start();
 
         var cfCommands = new CoinflipCommands(this, coinflips, economy);

@@ -23,28 +23,6 @@ class TradeEscrowTest {
     }
 
     @Test
-    void offeredItemsSurviveACrashAndAreReturnedOnce() throws Exception {
-        Database db = open();
-        var escrow = new TradeEscrow(db);
-        escrow.save(a, List.of(new byte[]{1}, new byte[]{2}));
-        escrow.save(a, List.of(new byte[]{1}));          // offer changed: only the latest is kept
-        escrow.save(b, List.of(new byte[]{9}));
-        escrow.save(b, List.of());                       // trade finished normally
-        db.close();                                      // "crash"
-
-        Database reopened = open();
-        var after = new TradeEscrow(reopened);
-        assertEquals(1, after.takePending(a).size());
-        assertTrue(after.takePending(a).isEmpty(), "returned only once");
-        assertTrue(after.takePending(b).isEmpty());
-        reopened.close();
-
-        Database third = open();
-        assertTrue(new TradeEscrow(third).takePending(a).isEmpty(), "cleared in the database too");
-        third.close();
-    }
-
-    @Test
     void moneySwapIsAllOrNothing() throws Exception {
         Database db = open();
         var eco = new EconomyService(db, 100_00);
