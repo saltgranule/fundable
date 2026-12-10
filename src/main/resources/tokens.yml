@@ -1,12 +1,13 @@
 # Tokens: the Tokens button in /shop (also /tokens).
 
 # Fly vouchers: hours -> price in dollars. Always in stock. Fly time only runs while a player flies,
-# so an hour of it is an hour in the air. A luxury money sink: 1h costs a few hours of normal gathering
-# ($500-1,500/h), and bigger vouchers are a little cheaper per hour.
+# so an hour of it is an hour in the air: that covers a lot of travel and building. A luxury money sink:
+# 1h costs a few hours of active gathering (~$1,400-4,800/h with skills), and bigger vouchers are a little cheaper per hour.
+# At $3,000/h, players with spawner farms could fly all the time.
 fly-vouchers:
-  1: 3000
-  2: 5500
-  5: 12500
+  1: 12500
+  2: 24000
+  5: 55000
 
 # Wands sell like kits: limited copies, one per player, each copy today costs price-growth times the last.
 # Unlike kits every wand is on sale every day, and the stock refills at local midnight.

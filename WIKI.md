@@ -231,7 +231,7 @@ Kit gear can be sold on `/ah` or traded, but not sold with `/sell` or to buy ord
 
 The **Tokens** button in `/shop` (or `/tokens`) sells fly time and wands.
 
-- **Fly vouchers:** **1h $3,000**, **2h $5,500**, **5h $12,500**, always in stock.
+- **Fly vouchers:** **1h $12,500**, **2h $24,000**, **5h $55,000**, always in stock.
   - Right-click a voucher to add its time, then `/fly` to take off. Flight works anywhere.
   - Fly time **only runs while you're in the air**, and you leave white particles at your feet.
   - Being hit by a player, or hitting one, turns flight off; so does running out. Your next fall after that doesn't hurt.

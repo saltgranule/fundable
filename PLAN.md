@@ -475,7 +475,7 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 ## 18. Tokens (`tokens/`)
 
 **Done.** A Tokens button in `/shop` (and `/tokens`), configured in `tokens.yml`.
-- **Fly vouchers** (1h, 2h, 5h): add fly time, stored per player (`fly_time`). `/fly` turns flight on anywhere. Time only runs while airborne, with white dust at the feet. Combat or running out turns it off and forgives the next fall.
+- **Fly vouchers** (1h $12,500, 2h $24,000, 5h $55,000; first $3,000/h, raised because farm owners could fly all the time; startup moves untouched old prices up): add fly time, stored per player (`fly_time`). `/fly` turns flight on anywhere. Time only runs while airborne, with white dust at the feet. Combat or running out turns it off and forgives the next fall.
 - **Wands** (sell, smelt, condense) with limited uses. Sold like kits (stock, one per player, +10% per copy), but every wand is on sale daily and stock refills at midnight (`wand_sales`, `wand_restock`).
 - Vouchers and wands are marked by item data and kept out of crafting, crafters and furnaces.
 - Admin: `/tokens admin give <player> <fly <hours> | wand> [amount]`, `restock <wand> <amount>` (today only), `fly <player> <add | set> <minutes>`.

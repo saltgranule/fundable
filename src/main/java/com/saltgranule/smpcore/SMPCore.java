@@ -304,6 +304,17 @@ public final class SMPCore extends JavaPlugin implements Listener {
         try {
             var tokenConfig = loadWithDefaults("tokens.yml");
             tokenConfig.options().copyDefaults(true); // wands and vouchers added in an update reach older tokens.yml copies
+            // fly vouchers were first priced at $3,000/h, so cheap that rich players could fly all the time; only untouched prices move up
+            if (tokenConfig.getLong("fly-vouchers.1") == 3000 && tokenConfig.getLong("fly-vouchers.2") == 5500 && tokenConfig.getLong("fly-vouchers.5") == 12500) {
+                tokenConfig.set("fly-vouchers.1", 12500);
+                tokenConfig.set("fly-vouchers.2", 24000);
+                tokenConfig.set("fly-vouchers.5", 55000);
+                try {
+                    tokenConfig.save(new File(getDataFolder(), "tokens.yml"));
+                } catch (java.io.IOException e) {
+                    getLogger().warning("Could not save the new fly voucher prices to tokens.yml: " + e.getMessage());
+                }
+            }
             var wands = new java.util.ArrayList<com.saltgranule.smpcore.tokens.TokenStore.Wand>();
             var wandSection = tokenConfig.getConfigurationSection("wands");
             for (String id : wandSection.getKeys(false)) {
