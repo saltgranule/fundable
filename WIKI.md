@@ -197,16 +197,16 @@ They cost a lot and are hard to get. `/kits` shows **today's kits**, each shown 
 | **Epic** | Netherite | $215k to $270k | 3 each time it's on sale |
 | **Legendary** | Netherite | $790k to $890k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
 
-Every kit has armour, a sword, a pickaxe and an axe. From Copper up, every piece is at least as good as the kit before it. What sets them apart:
+Every kit has armour, a sword, a pickaxe and an axe. Every piece is at least as good as the same piece in the kit before it, so kits only get better going up. What sets them apart:
 
 | Kit | Tier | Built for | Extras |
 |---|---|---|---|
-| **Iron** | Rare | Ranged fights: arrow-proof armour, Smite sword | Bow (Power VI, Infinity) |
-| **Lapis** | Rare | Close combat: Protection V, Sharpness VI | Shield |
-| **Gold** | Rare | Mining: Efficiency VI, Fortune IV pickaxe | Shovel |
-| **Diamond** | Epic | All-rounder: Protection VI, Sharpness VII, Fortune III | Shield |
-| **Emerald** | Epic | Mobs and loot: Looting IV sword | Bow (Power VII, Flame, Infinity) |
-| **Copper** | Epic | Mining: Efficiency VIII, Fortune IV pickaxe | Shovel |
+| **Iron** | Rare | Starter: Protection III, Sharpness IV, Efficiency V | Bow (Power VI, Infinity) |
+| **Lapis** | Rare | Protection IV, Sharpness V | Shield |
+| **Gold** | Rare | Mining: Efficiency VI, Fortune III pickaxe, Respiration helmet | Shovel |
+| **Diamond** | Epic | Protection V, Sharpness VI, Efficiency VII, Aqua Affinity and Blast Protection | Shield |
+| **Emerald** | Epic | Unbreaking V, Fortune IV pickaxe, Blast Protection V | Bow (Power VII, Flame, Infinity) |
+| **Copper** | Epic | Mining: Efficiency VIII, Fortune IV pickaxe, Sharpness VI | Shovel |
 | **Redstone** | Legendary | PvP: Protection VII, Sharpness X; everything Copper's gear has, or better | Shield |
 | **Amethyst** | Legendary | Everything Redstone has, plus Projectile Protection VI armour and a Looting V sword | Bow (Power IX, Flame, Infinity) |
 | **Quartz** | Legendary | The best kit: everything Amethyst has, Unbreaking X, Efficiency X on every tool, Fortune V pickaxe | Shovel |

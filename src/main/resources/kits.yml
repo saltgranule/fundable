@@ -18,8 +18,9 @@ tiers:
 # Price = the pieces' /shop price (netherite armour, sword, pickaxe and axe: ~$36k; ~$40.5k with a shovel)
 # x the tier's exclusivity (rare 3, epic 6, legendary 20), +10% for kits that earn money (Fortune or Looting above III),
 # rounded to $5k. Re-check if netherite's shop price changes.
-# Every piece is at least as good as the same piece in the kit before it (Copper and up), so higher kits only get better:
-# each Legendary has all of the one below plus its own specialty, and costs $50k more.
+# Every piece is at least as good as the same piece in the kit before it, so kits only get better going up.
+# Below Copper they share Copper's enchantments at lower levels; each kit's character is its extras. Each Legendary has
+# all of the one below plus its specialty. Prices rise every step.
 # icon: the item shown for the kit in /kits (its trim material, with a glint).
 # Each kit is a full loadout: armour, a sword, a pickaxe, an axe, and one or two extras. Gear only: no food, torches or other supplies.
 # Each kit: name, tier, price, gradient (two shades of one colour for its bold name), and pieces (one inventory slot each).
@@ -33,18 +34,18 @@ kits:
   iron:
     name: Iron
     tier: rare
-    price: 110000
+    price: 100000
     icon: IRON_INGOT
     gradient: ["#c8ccd2", "#f0f2f5"]
     trim: { pattern: rib, material: iron }
     pieces:
-      - { item: NETHERITE_HELMET, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
-      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
-      - { item: NETHERITE_LEGGINGS, enchants: { protection: 4, projectile_protection: 5, unbreaking: 4 } }
-      - { item: NETHERITE_BOOTS, enchants: { protection: 4, feather_falling: 4, unbreaking: 4 } }
-      - { item: NETHERITE_SWORD, enchants: { sharpness: 5, smite: 6, unbreaking: 4 } }
-      - { item: NETHERITE_PICKAXE, enchants: { efficiency: 5, unbreaking: 4 } }
-      - { item: NETHERITE_AXE, enchants: { efficiency: 5, unbreaking: 4 } }
+      - { item: NETHERITE_HELMET, enchants: { protection: 3, unbreaking: 3 } }
+      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 3, unbreaking: 3 } }
+      - { item: NETHERITE_LEGGINGS, enchants: { protection: 3, unbreaking: 3 } }
+      - { item: NETHERITE_BOOTS, enchants: { protection: 3, feather_falling: 3, unbreaking: 3 } }
+      - { item: NETHERITE_SWORD, enchants: { sharpness: 4, unbreaking: 3 } }
+      - { item: NETHERITE_PICKAXE, enchants: { efficiency: 5, unbreaking: 3 } }
+      - { item: NETHERITE_AXE, enchants: { efficiency: 5, unbreaking: 3 } }
       - { item: BOW, enchants: { power: 6, punch: 2, infinity: 1, unbreaking: 4 } }
       - { item: ARROW }
   lapis:
@@ -55,18 +56,18 @@ kits:
     gradient: ["#a9bff5", "#dfe8ff"]
     trim: { pattern: sentry, material: lapis }
     pieces:
-      - { item: NETHERITE_HELMET, enchants: { protection: 5, unbreaking: 4 } }
-      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 5, unbreaking: 4 } }
-      - { item: NETHERITE_LEGGINGS, enchants: { protection: 5, unbreaking: 4 } }
-      - { item: NETHERITE_BOOTS, enchants: { protection: 5, feather_falling: 4, unbreaking: 4 } }
-      - { item: NETHERITE_SWORD, enchants: { sharpness: 6, knockback: 2, unbreaking: 4 } }
+      - { item: NETHERITE_HELMET, enchants: { protection: 4, unbreaking: 3 } }
+      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 4, unbreaking: 3 } }
+      - { item: NETHERITE_LEGGINGS, enchants: { protection: 4, unbreaking: 3 } }
+      - { item: NETHERITE_BOOTS, enchants: { protection: 4, feather_falling: 3, unbreaking: 3 } }
+      - { item: NETHERITE_SWORD, enchants: { sharpness: 5, unbreaking: 3 } }
       - { item: NETHERITE_PICKAXE, enchants: { efficiency: 5, unbreaking: 4 } }
-      - { item: NETHERITE_AXE, enchants: { efficiency: 5, sharpness: 5, unbreaking: 4 } }
+      - { item: NETHERITE_AXE, enchants: { efficiency: 5, unbreaking: 4 } }
       - { item: SHIELD, enchants: { unbreaking: 5 } }
   gold:
     name: Gold
     tier: rare
-    price: 135000
+    price: 120000
     icon: GOLD_INGOT
     gradient: ["#f5d77a", "#fff3c4"]
     trim: { pattern: shaper, material: gold }
@@ -76,7 +77,7 @@ kits:
       - { item: NETHERITE_LEGGINGS, enchants: { protection: 4, unbreaking: 4 } }
       - { item: NETHERITE_BOOTS, enchants: { protection: 4, feather_falling: 4, unbreaking: 4 } }
       - { item: NETHERITE_SWORD, enchants: { sharpness: 5, unbreaking: 4 } }
-      - { item: NETHERITE_PICKAXE, enchants: { efficiency: 6, fortune: 4, unbreaking: 5 } }
+      - { item: NETHERITE_PICKAXE, enchants: { efficiency: 6, fortune: 3, unbreaking: 5 } }
       - { item: NETHERITE_AXE, enchants: { efficiency: 6, unbreaking: 5 } }
       - { item: NETHERITE_SHOVEL, enchants: { efficiency: 6, unbreaking: 5 } }
 
@@ -84,33 +85,33 @@ kits:
   diamond:
     name: Diamond
     tier: epic
-    price: 215000
+    price: 200000
     icon: DIAMOND
     gradient: ["#8ee6e0", "#d8fbf8"]
     trim: { pattern: tide, material: diamond }
     pieces:
-      - { item: NETHERITE_HELMET, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_LEGGINGS, enchants: { protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_BOOTS, enchants: { protection: 6, feather_falling: 5, unbreaking: 5 } }
-      - { item: NETHERITE_SWORD, enchants: { sharpness: 7, fire_aspect: 2, looting: 3, unbreaking: 5 } }
+      - { item: NETHERITE_HELMET, enchants: { protection: 5, respiration: 3, aqua_affinity: 1, unbreaking: 4 } }
+      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 5, blast_protection: 4, unbreaking: 4 } }
+      - { item: NETHERITE_LEGGINGS, enchants: { protection: 5, unbreaking: 4 } }
+      - { item: NETHERITE_BOOTS, enchants: { protection: 5, feather_falling: 4, unbreaking: 4 } }
+      - { item: NETHERITE_SWORD, enchants: { sharpness: 6, unbreaking: 4 } }
       - { item: NETHERITE_PICKAXE, enchants: { efficiency: 7, fortune: 3, unbreaking: 5 } }
-      - { item: NETHERITE_AXE, enchants: { efficiency: 7, sharpness: 6, unbreaking: 5 } }
+      - { item: NETHERITE_AXE, enchants: { efficiency: 7, unbreaking: 5 } }
       - { item: SHIELD, enchants: { unbreaking: 6 } }
   emerald:
     name: Emerald
     tier: epic
-    price: 235000
+    price: 225000
     icon: EMERALD
     gradient: ["#86dca4", "#d4f7e0"]
     trim: { pattern: wild, material: emerald }
     pieces:
-      - { item: NETHERITE_HELMET, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
-      - { item: NETHERITE_LEGGINGS, enchants: { protection: 5, projectile_protection: 6, unbreaking: 5 } }
+      - { item: NETHERITE_HELMET, enchants: { protection: 5, respiration: 3, aqua_affinity: 1, unbreaking: 5 } }
+      - { item: NETHERITE_CHESTPLATE, enchants: { protection: 5, blast_protection: 5, unbreaking: 5 } }
+      - { item: NETHERITE_LEGGINGS, enchants: { protection: 5, unbreaking: 5 } }
       - { item: NETHERITE_BOOTS, enchants: { protection: 5, feather_falling: 5, unbreaking: 5 } }
-      - { item: NETHERITE_SWORD, enchants: { sharpness: 7, looting: 4, sweeping_edge: 4, unbreaking: 5 } }
-      - { item: NETHERITE_PICKAXE, enchants: { efficiency: 7, unbreaking: 5 } }
+      - { item: NETHERITE_SWORD, enchants: { sharpness: 6, unbreaking: 5 } }
+      - { item: NETHERITE_PICKAXE, enchants: { efficiency: 7, fortune: 4, unbreaking: 5 } }
       - { item: NETHERITE_AXE, enchants: { efficiency: 7, unbreaking: 5 } }
       - { item: BOW, enchants: { power: 7, flame: 1, infinity: 1, unbreaking: 5 } }
       - { item: ARROW }
