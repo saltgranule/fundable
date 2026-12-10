@@ -126,6 +126,8 @@ One custom Paper plugin (`SMPCore`) that covers economy, the shop, the auction h
 
 ## 9. Skills (XP / level based, slow grind)
 
+> Being reworked to play like mcMMO: see §20. The table below is the current (pre-rework) system.
+
 Each skill: levels 1–100, XP curve grows per level (`xpNeeded = 100 * level^1.6`), action-bar popup when you gain XP, title + sound on level up. `/skills` opens a GUI with progress bars and the current bonuses.
 
 | Skill | How you gain XP | Bonus (scales with level) |
@@ -486,3 +488,82 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 - The sell multiplier joins the weekly deal in `SellService`'s base price, so every sell price shown or paid includes it.
 - The XP multiplier scales skill XP and the per-minute XP cap with it.
 - The scoreboard's `<event>` line only shows while an event runs.
+
+---
+
+## 20. Skills rework: mcMMO-style (`skills/`)
+
+**Planned, not started.** Make skills feel like mcMMO: a skill per tool, **active abilities** you trigger with a right-click, **sub-skills that unlock at set levels**, and a power level to compete on. Parties/guilds are not needed: claim roles cover them.
+
+### What stays
+- `SkillStore`, XP per action, the XP curve (`curve-base × L^1.5`), the per-minute XP cap, xp-chance/variance, placed-block tracking, reduced spawner-mob XP, the event XP multiplier, the boss bar and level-up title.
+- Levels never stop; bonuses grow to `bonus-max-level` (100). Every number lives in `skills.yml`.
+
+### Skill roster (mcMMO name → what it replaces)
+| Skill | Trains by | Active ability (tool) | Sub-skills (unlock level) |
+|---|---|---|---|
+| **Mining** | Stone, ores | **Super Breaker** (pickaxe): fast mining, triple ore drops | Double Drops (0), Blast Mining: TNT mines more, takes less damage (25) |
+| **Woodcutting** | Logs | **Tree Feller** (axe): whole tree at once, up to `tree-feller-max-logs` | Double Drops (0), Leaf Blower: instant leaves (10), Knock on Wood: saplings/apples from Tree Feller (35) |
+| **Excavation** | Dirt, sand, gravel, clay, soul sand | **Giga Drill Breaker** (shovel): fast digging, triple treasure chance | Archaeology: treasure tiers by level (0), Double Drops (10) |
+| **Herbalism** (was Farming) | Grown crops, plus mushrooms/flowers/vines | **Green Terra** (hoe): triple crop drops, mossy/greening blocks on right-click | Double Drops (0), Green Thumb: auto-replant (10, chance grows to 100% at 50), Farmer's Diet (20), Hylian Luck: finds from bushes/flowers (35) |
+| **Swords** (from Combat) | Sword damage dealt | **Serrated Strikes** (sword): hits nearby mobs too and makes them bleed | Rupture/bleed (0), Counter Attack: reflect part of a hit while blocking (20), Stab: bonus damage (50) |
+| **Axes** (from Combat) | Axe damage dealt | **Skull Splitter** (axe): area damage around the target | Critical Strikes (0), Axe Mastery: bonus damage (10), Armor Impact: extra armour wear (25), Greater Impact: knockback (35) |
+| **Unarmed** (was Brawler) | Fist damage dealt | **Berserk** (fist): +50% damage, instant-break dirt/sand/glass-free blocks | Iron Arm: bonus damage (0), Arrow Deflect (20), Disarm: knock the weapon *into their inventory*, not on the floor (25), Iron Grip: resist disarm (50) |
+| **Archery** | Bow/crossbow damage, more for long shots | none (mcMMO has none) | Skill Shot: bonus damage (0), Arrow Retrieval: arrows back from kills (5), Daze: PvP nausea + extra damage (25) |
+| **Acrobatics** | Fall damage, dodges | none | Roll (0), Graceful Roll: sneak for a double roll chance (10), Dodge: halve a hit's damage (20) |
+| **Fishing** | Catches | none | Treasure Hunter: loot tiers by level (0), Master Angler: faster bites (10), Shake: hook a mob to pull an item from it (15), Fisherman's Diet (20), Ice Fishing (25) |
+| **Repair** (new) | Repairing | none | Right-click an **iron block** with a damaged tool/armour to repair it with its material; level raises repair amount and adds a chance of double repair. Kit pieces: allowed (same as anvil). |
+| **Salvage** (new) | Salvaging | none | Right-click a **gold block** to break an item into part of its materials, by durability; level raises the share. **Kit pieces and enchanted items refused** (no turning kits into netherite). |
+| **Endurance** (ours, kept) | Damage taken and survived | none | +1 max heart per 25 levels. Not mcMMO; kept so nobody loses health they earned. |
+
+Left out on purpose: **Alchemy, Taming, Smelting** (big, low value here; Smelting would also overlap the Smelt Wand). Could come later.
+
+### Active abilities (mcMMO rules)
+- **Ready:** right-click with the tool (or an empty hand for Berserk) → "You ready your pickaxe". Ready lasts 4 s.
+- **Activate:** break a matching block / hit a mob while ready → the ability runs. Sneak + right-click never readies, so placing blocks and opening chests stay normal.
+- **Length:** `ability-base-seconds` (2) + 1 s per `ability-levels-per-second` (5) levels, capped at `ability-max-seconds` (20).
+- **Cooldown:** `ability-cooldown-seconds` (240) per ability, shown in the action bar and on `/skills`. "Your Super Breaker is ready again" when it ends.
+- Abilities work in claims only where the player could break/hit anyway; PvP parts (bleed, Skull Splitter, Daze, Disarm) only where PvP is allowed, and they combat-tag like any hit.
+- `/skills abilities` turns readying off for players who find the right-click annoying (saved).
+
+### Social / competition
+- **Power level** = sum of all skill levels. A `<power>` scoreboard placeholder.
+- `/skills top [skill]` (like `/mctop`): top 10 by power level or one skill, read from memory (all XP is already loaded).
+- `/skills <player>` (like `/inspect`): another player's levels.
+- Chat announcement on milestone levels (already there), plus on first unlock of an ability.
+
+### `/skills` GUI
+- Main page: each skill's level, progress bar and ability cooldown; power level at the top.
+- Clicking a skill opens its page: every sub-skill with its unlock level, current value ("Double Drops: 34% chance") and locked/unlocked state, plus how to train it.
+
+### Economy interplay (the part mcMMO doesn't worry about)
+- Triple drops from Super Breaker/Green Terra/Tree Feller raise income: all of it still goes through `/sell` fatigue and the market, and placed blocks never count. Re-check the per-hour income at max level against today's numbers before shipping.
+- Salvage must never return more than `/sell` pays for the item's materials, so shop items can't be laundered into cash (shop buy price is already above the ingredient value).
+- Excavation/Fishing treasure tables stay small and in `skills.yml`; no diamonds faster than mining (same rule as now).
+- Spawner mobs: abilities and bleed work, XP stays reduced. Stacked mobs still count as N for quests.
+
+### Migrating existing XP
+- `brawler` → `unarmed`, `farming` → `herbalism` (renamed keys, one-time SQL on startup, flagged so it runs once).
+- `combat` → copied to **both** `swords` and `axes`, so nobody loses levels on the weapon they used.
+- Old `skills.yml` keys: `loadWithDefaults` fills the new sections; renamed sections are read from the old name once if the new one is missing.
+
+### Technical
+- `Ability` (pure: ready/active/cooldown timestamps per player, no Bukkit) with a test for ready window, length by level, cooldown and refresh.
+- `SubSkills`: unlock levels and values read from `skills.yml`, used by both listeners and the GUI so the GUI never lies.
+- Split `SkillListeners` (313 lines) into one listener per group: gathering, combat, fishing, repair/salvage.
+- Tests: migration (renames + combat copy), ability timing, salvage never beating `/sell` for a sample of items.
+
+### Build order
+1. Framework: new roster + migration, `Ability`, sub-skill table, per-skill GUI page, power level, `/skills top`, `/skills <player>`.
+2. Gathering: Mining, Woodcutting, Excavation, Herbalism with their abilities.
+3. Combat: Swords, Axes, Unarmed, Archery, Acrobatics (Dodge).
+4. Fishing additions.
+5. Repair and Salvage.
+6. Balance pass: income per hour at levels 25/50/100 against today's, ability lengths and cooldowns, then the wiki.
+
+### Decisions needed
+1. Keep **Endurance** (not mcMMO), or fold its hearts into Acrobatics?
+2. **Disarm:** weapon into their inventory (proposed, no loot drama) or on the floor like mcMMO?
+3. Add **Repair/Salvage** now, or leave them out (anvils already repair)?
+4. Combat XP split: copy to both Swords and Axes (proposed), or ask players to pick one?
+5. Any of Alchemy, Taming or Smelting wanted?
