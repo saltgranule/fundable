@@ -429,9 +429,10 @@ Area hits, bleeding, Daze and Disarm only affect players where PvP is allowed. A
 - Natural dungeon spawners can be picked up with Silk Touch too, but don't stack.
 - **Mob stacking:** mobs from placed spawners merge into one mob (up to 200 within 8 blocks). Stacked mobs don't walk or attack, but water and gravity still move them into your kill chamber. A stack is tougher than one mob but not as tough as all of them (x10 has 2x health, x100 has 4x). Killing it kills the whole stack, with all their drops.
 - **Spawner mobs only drop what `/sell` buys:** bones and arrows from skeletons, but no bows, armour or other gear.
-- **Spawner types:** chicken, zombie, spider, cave spider, skeleton, creeper, slime, sheep, pig, blaze, enderman, cow, squid, zombified piglin, rabbit, magma cube, guardian, witch, villager and iron golem.
+- **Spawner types:** chicken, zombie, spider, cave spider, skeleton, creeper, slime, sheep, pig, blaze, enderman, cow, squid, zombified piglin, rabbit, magma cube, guardian, witch, villager, iron golem, pillager, vindicator, wither skeleton and evoker.
   - **Villager** spawners drop an **emerald** a quarter of the time, plus **5% per Looting level** on your weapon (40% with Looting III). You can't trade with their villagers.
   - **Squid** and **guardian** spawners need water to spawn their mobs.
+  - **Evoker** spawners drop a **totem of undying** from every mob, and **wither skeleton** spawners drop skulls (2.5% a mob), so they're the priciest spawners.
 
 ---
 

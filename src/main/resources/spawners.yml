@@ -32,8 +32,7 @@ prices:
   BLAZE: 4000
   ENDERMAN: 4000
   COW: 4500
-  # Added later, priced the same way. Water mobs (squid, guardian) only spawn in water. Wither skeletons
-  # aren't sold: their skulls make withers, and nether stars are worth far more than the spawner.
+  # Added later, priced the same way. Water mobs (squid, guardian) only spawn in water.
   SQUID: 1500
   ZOMBIFIED_PIGLIN: 1500
   RABBIT: 1750
@@ -42,6 +41,12 @@ prices:
   WITCH: 4000
   VILLAGER: 7500
   IRON_GOLEM: 30000
+  # Illagers and wither skeletons, priced the same way. Pillagers only drop arrows, so they're at the hostile floor.
+  # Wither skeletons are priced as if every 3 skulls become a nether star. Every evoker drops a totem.
+  PILLAGER: 1000
+  VINDICATOR: 15000
+  WITHER_SKELETON: 20000
+  EVOKER: 400000
 
 # Extra drops for spawner mobs, as item: chance per mob (one item each time it hits).
 # Villagers drop nothing in vanilla, so their emeralds come from here. Spawner villagers can't be traded with.

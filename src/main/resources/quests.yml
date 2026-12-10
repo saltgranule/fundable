@@ -150,7 +150,7 @@ quests:
     target: [ANCIENT_DEBRIS]
     amount: 8
     what: ancient debris
-  # Only common mobs: no wither skeletons (no spawner to give), and no niche ones like guardians or villagers.
+  # Only common mobs: no wither skeletons, illagers or other niche ones like guardians or villagers.
   creeper_hunt:
     difficulty: hard
     type: kill
