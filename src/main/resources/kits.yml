@@ -28,7 +28,7 @@ tiers:
 # Kits are named after the trim materials, and each kit's trim uses its own material.
 # A piece: item (material), optional amount, enchants (may pass vanilla caps).
 # Pieces are named after the kit and the item, e.g. "Angler Chestplate", "Angler Fishing Rod".
-# Enchantment names are the vanilla ids, e.g. sharpness, fire_aspect, luck_of_the_sea. Never add mending.
+# Enchantment names are the vanilla ids, e.g. sharpness, fire_aspect, luck_of_the_sea. Kits ship without mending; players can add it with a book.
 kits:
   # Rare
   iron:

@@ -348,7 +348,7 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 - **Names are bold gradients**, one soft pastel gradient per kit in shades of a single colour, on the kit's icon and on every piece (`<bold><gradient:#b9c9da:#e6eef6>Knight Sword`). Kit item names are the one place outside the UI palette, because they're items, not menus.
 - **Every kit is netherite.** Tiers differ by enchantments and copies, and every piece is at least as good as the same piece in the kit below, Iron to Quartz (lower kits share Copper's enchantments at lower levels; each Legendary has all of the one below plus its specialty).
 - **Price** = the pieces' `/shop` price (~$36k, ~$40.5k with a shovel) × tier exclusivity (rare 3, epic 6, legendary 20), +10% for kits that earn money, rounded to $5k; prices rise every step.
-- No Mending on any kit piece, and Mending can't be added later. Kit gear wears out, so the top end keeps spending money (anvil repair with materials still works, until vanilla's "Too expensive").
+- Kits ship without Mending. Players may add it, or any other enchantment, with books in an anvil (the owner's call: enchanting kits is allowed).
 
 ### Daily rotation
 - Only a few kits are for sale at a time. The shop **rotates every 24 hours** at the same midnight as daily rewards and quests (`Period.hours(24)`).
@@ -376,7 +376,7 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
   - `/admin kit reroll` (draws today's kits again).
 
 ### Keeping the power contained
-- **Anvil:** a kit piece can't go in the anvil's **second** slot, so its enchantments can never be moved onto normal gear. It can be repaired or renamed in the first slot. A result that would add Mending to a kit piece is blocked.
+- **Anvil:** a kit piece can't go in the anvil's **second** slot, so its enchantments can never be moved onto normal gear. It can be repaired, renamed or enchanted with books (Mending included) in the first slot.
 - `/sell` and buy orders already refuse enchanted or named items, so kit gear can't be dumped for cash.
 - **The AH and `/trade` stay open** for kit gear. With kits rotating out for weeks, the resale market is where people find them between appearances, and every resale pays AH tax.
 - Kit gear drops on death like any other item, so it's real PvP loot.

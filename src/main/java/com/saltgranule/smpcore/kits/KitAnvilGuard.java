@@ -1,15 +1,14 @@
 package com.saltgranule.smpcore.kits;
 
 import org.bukkit.NamespacedKey;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Keeps kit power on kit gear: a kit piece can't be the anvil's second item (that would move its over-cap
- * enchantments onto normal gear), and Mending can't be added to one, so kit gear still wears out.
+ * Keeps kit power on kit gear: a kit piece can't be the anvil's second item, which would move its over-cap
+ * enchantments onto normal gear. Enchanting a kit piece with books, Mending included, is allowed.
  */
 public final class KitAnvilGuard implements Listener {
 
@@ -21,10 +20,7 @@ public final class KitAnvilGuard implements Listener {
 
     @EventHandler
     public void onPrepare(PrepareAnvilEvent event) {
-        ItemStack first = event.getInventory().getFirstItem();
-        ItemStack second = event.getInventory().getSecondItem();
-        ItemStack result = event.getResult();
-        if (isKit(second) || isKit(first) && result != null && result.containsEnchantment(Enchantment.MENDING)) event.setResult(null);
+        if (isKit(event.getInventory().getSecondItem())) event.setResult(null);
     }
 
     private boolean isKit(ItemStack item) {

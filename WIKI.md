@@ -212,7 +212,7 @@ Every kit has armour, a sword, a pickaxe and an axe. Every piece is at least as 
 | **Amethyst** | Legendary | Everything Redstone has, plus Projectile Protection VI armour and a Looting V sword | Bow (Power IX, Flame, Infinity) |
 | **Quartz** | Legendary | The best kit: everything Amethyst has, Unbreaking X, Efficiency X on every tool, Fortune V pickaxe | Shovel |
 
-**Kit gear wears out.** It has no Mending, and Mending can't be added to it. You can still repair or rename it in an anvil,
+**Kit gear comes without Mending**, but you can add it, or any other enchantment, with books in an anvil. You can also repair or rename it there,
 but a kit piece can't be used as the second item, so its enchantments never move onto other gear.
 Kit gear can be sold on `/ah` or traded, but not sold with `/sell` or to buy orders. It drops when you die.
 
