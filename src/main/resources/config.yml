@@ -12,7 +12,7 @@ shop:
     # Selling this many dollars of one item (all players together) lowers its sell price by 100%,
     # so a tenth of it lowers it by 10%. Each item in a sale is priced after the drop the ones before it caused.
     # Balanced so normal play barely moves prices (a solo miner selling diamonds: about -16%), while
-    # big AFK and spawner farms crash their own item (ten iron golem spawners: -90%, ~$6.8K/h, ~44 h payback).
+    # big AFK and spawner farms crash their own item (ten iron golem spawners: -90%, ~$7K/h, ~93 h payback).
     impact: 25000
     # Lowest sell price, as a share of normal.
     min: 0.1

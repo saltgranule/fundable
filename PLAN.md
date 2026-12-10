@@ -164,6 +164,7 @@ All numbers in `skills.yml`.
 - **Mob stacking** (recommended to keep lag down): spawned mobs of the same type near each other merge into one entity with a count; kill one at a time, or a full stack drops all at once in a grinder.
 - Natural dungeon spawners can be mined with Silk Touch (configurable) — gives exploring a payoff.
 - Price ramps per spawner a player already owns? Optional — a second money sink if spawner income gets too high.
+- **Balance pass** (modelled, no player data yet; ~430 mobs/h, the shared market's drop and 4 h recovery). Prices were ~5x an hour's drops at normal price, so the first spawner of a type paid back in 5-8 h and one of each (no evoker, $117K) made ~$13K/h AFK against ~$4.8K/h for max-level mining. Now each costs ~24 h of its own market-adjusted income (one of each: $359K for ~$14K/h), and at least 10x an hour's drops at normal price, since a spawner whose item sits at the 10% floor earns linearly: an evoker floors totems alone, so it's $800K (~86 h for the first, ~100 h for each one after). x64 stacks pay back in ~60-200 h. Spawners from kill quests are worth ~4x more than before.
 
 ---
 

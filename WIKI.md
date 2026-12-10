@@ -423,7 +423,7 @@ Area hits, bleeding, Daze and Disarm only affect players where PvP is allowed. A
 
 ## Spawners
 
-- Buy spawners in `/shop`.
+- Buy spawners in `/shop`, from **$1,750** (zombie, pillager) to **$800,000** (evoker). One spawner pays for itself in about a day of farming. More of the same mob pay back slower, because everyone selling the same drop lowers its price.
 - **Stacking:** place a spawner next to one of the same mob to stack them, up to **64**. The stack shows a label like "Zombie Spawner x5".
 - **Picking up:** you need a **Silk Touch** pickaxe. Breaking takes the whole stack; **sneak-break** takes one.
 - Natural dungeon spawners can be picked up with Silk Touch too, but don't stack.

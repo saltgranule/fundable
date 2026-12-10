@@ -374,7 +374,7 @@ EVOKER_SPAWN_EGG: 2500
 SNOW_GOLEM_SPAWN_EGG: 1000
 COPPER_GOLEM_SPAWN_EGG: 1000
 ALLAY_SPAWN_EGG: 1000
-# Iron golem: guards and iron, but an iron golem spawner is $30,000
+# Iron golem: guards and iron, but an iron golem spawner is $65,000
 IRON_GOLEM_SPAWN_EGG: 2000
 # Big mounts and finders
 SNIFFER_SPAWN_EGG: 2000
