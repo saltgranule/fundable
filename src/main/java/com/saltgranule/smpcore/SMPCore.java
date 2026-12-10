@@ -265,6 +265,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(gathering, this);
         getServer().getPluginManager().registerEvents(abilityListener, this);
         getServer().getPluginManager().registerEvents(new com.saltgranule.smpcore.skills.FishingListener(this, skills), this);
+        getServer().getPluginManager().registerEvents(new com.saltgranule.smpcore.skills.RepairListener(this, skills), this);
         getServer().getPluginManager().registerEvents(new com.saltgranule.smpcore.skills.CombatListener(this, skills, abilityListener), this);
         skills.start();
         gathering.start();

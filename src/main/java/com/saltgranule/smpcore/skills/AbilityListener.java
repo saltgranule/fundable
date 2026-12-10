@@ -60,6 +60,7 @@ public final class AbilityListener implements Listener {
         boolean air = event.getAction() == Action.RIGHT_CLICK_AIR;
         boolean plainBlock = event.getAction() == Action.RIGHT_CLICK_BLOCK && !event.getClickedBlock().getType().isInteractable();
         Player player = event.getPlayer();
+        if (event.useItemInHand() == org.bukkit.event.Event.Result.DENY) return; // the click was used for something else (a repair station)
         if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND || !(air || plainBlock) || player.isSneaking() || !skills.abilitiesOn(player)) return;
         String tool = tool(player.getInventory().getItemInMainHand().getType());
         if (tool == null) return;

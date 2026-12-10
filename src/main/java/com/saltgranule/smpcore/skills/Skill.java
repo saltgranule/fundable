@@ -13,7 +13,9 @@ public enum Skill {
     UNARMED("Unarmed", Material.LEATHER, "Punch mobs and players", "Berserk"),
     ARCHERY("Archery", Material.BOW, "Hit with arrows", null),
     ACROBATICS("Acrobatics", Material.FEATHER, "Take fall damage", null),
-    ENDURANCE("Endurance", Material.GOLDEN_APPLE, "Take damage and survive", null);
+    ENDURANCE("Endurance", Material.GOLDEN_APPLE, "Take damage and survive", null),
+    REPAIR("Repair", Material.IRON_BLOCK, "Repair gear on an iron block", null),
+    SALVAGE("Salvage", Material.GOLD_BLOCK, "Salvage gear on a gold block", null);
 
     public final String displayName;
     public final Material icon;

@@ -21,7 +21,7 @@ import java.util.function.ToIntFunction;
 /** /skills [player]: every skill with level and progress, a page per skill with its sub-skills; /skills top [skill]. */
 public final class SkillsCommand implements TabExecutor {
 
-    private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 20, 21, 23, 24};
+    private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24, 25};
     private static final int TOP = 10;
     private final SkillService skills;
 
@@ -186,6 +186,18 @@ public final class SkillsCommand implements TabExecutor {
                             pct(Math.min(1, skills.scaled(p, s, "max-roll-chance") * 2)) + " of falls"),
                     new Sub("Dodge", (int) skills.setting(s, "dodge-level"), "Some melee and arrow hits do half damage",
                             pct(skills.scaled(p, s, "max-dodge-chance")) + " of hits"));
+            case REPAIR -> {
+                double base = skills.setting(s, "arcane-forging-chance");
+                yield List.of(
+                        new Sub("Repair Mastery", 0, "Right-click an iron block holding damaged gear: each material restores more",
+                                pct(skills.setting(s, "base-share") + skills.scaled(p, s, "max-mastery")) + " of its durability"),
+                        new Sub("Super Repair", 0, "Some repairs count double", pct(skills.scaled(p, s, "max-super-repair-chance")) + " of repairs"),
+                        new Sub("Arcane Forging", 0, "Enchanted gear keeps its enchantments more often when repaired",
+                                pct(base - (base - skills.setting(s, "arcane-forging-min-chance")) * skills.progress(p, s)) + " chance one drops a level"));
+            }
+            case SALVAGE -> List.of(new Sub("Advanced Salvage", 0,
+                    "Right-click a gold block holding plain gear (not enchanted, renamed or kit) to break it into its material",
+                    pct(Math.min(1, skills.setting(s, "base-share") + skills.scaled(p, s, "max-advanced"))) + " of the recipe back"));
             case ENDURANCE -> List.of(new Sub("Toughness", 0, "Extra max health",
                     "+" + Math.min(skills.level(p, s), skills.curve().bonusLevel()) / Math.max(1, (int) skills.setting(s, "levels-per-heart")) + " hearts"));
         };

@@ -244,3 +244,18 @@ endurance:
   levels-per-heart: 25         # +1 max heart every 25 levels
   # Damage that gives no XP: falls train acrobatics; the rest can be AFK-farmed (cactus, berry bushes, suffocation).
   ignored-causes: [FALL, CONTACT, SUFFOCATION, STARVATION, DROWNING, VOID, KILL, WORLD_BORDER]
+
+repair:
+  station: IRON_BLOCK          # right-click this block (not sneaking) holding a damaged tool, weapon or armour piece
+  base-share: 0.25             # one of its repair material (from your inventory) restores this share of its durability...
+  max-mastery: 0.25            # ...plus up to this much more with Repair Mastery
+  max-super-repair-chance: 0.3 # Super Repair: chance a repair counts double
+  xp-per-durability: 0.1       # XP per durability point restored
+  arcane-forging-chance: 0.4   # Arcane Forging: chance one enchantment on the item drops a level, at level 0...
+  arcane-forging-min-chance: 0.1  # ...falling to this at max level (the anvil's limit doesn't apply here, so this keeps gear wearing out)
+salvage:
+  station: GOLD_BLOCK          # right-click this block (not sneaking) to break the held item into its material
+  base-share: 0.5              # share of the recipe's material you get back from an undamaged item...
+  max-advanced: 0.5            # ...plus up to this much more with Advanced Salvage (all of it at max level)
+  xp-per-material: 10
+  netherite-scrap: 4           # netherite gear is smithed, not crafted: it salvages into up to this much scrap

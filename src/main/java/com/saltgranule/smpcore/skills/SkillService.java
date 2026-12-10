@@ -73,8 +73,8 @@ public final class SkillService implements Listener {
 
     private final NamespacedKey abilitiesOffKey;
 
-    static net.kyori.adventure.text.Component text(String miniMessage) {
-        return MiniMessage.miniMessage().deserialize(miniMessage);
+    static net.kyori.adventure.text.Component text(String miniMessage, net.kyori.adventure.text.minimessage.tag.resolver.TagResolver... resolvers) {
+        return MiniMessage.miniMessage().deserialize(miniMessage, resolvers);
     }
 
     public void start() {

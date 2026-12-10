@@ -391,6 +391,8 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 | Archery | Hit with arrows | Up to +30% arrow damage, up to 3 shots in 10 don't use the arrow, and long shots give up to double XP. Level 25 **Daze**: some hits on players cause nausea and slowness and do extra damage |
 | Acrobatics | Take fall damage | Up to 50% less fall damage, and up to 1 fall in 10 taken with no damage. Level 10 **Graceful Roll**: sneak as you land to roll twice as often. Level 20 **Dodge**: some melee and arrow hits do half damage |
 | Endurance | Take damage and survive | +1 max heart every 25 levels (up to +4) |
+| Repair | Right-click an **iron block** holding damaged gear; one of its material (from your inventory) is used | Each material restores 25% of the durability, up to 50% with **Repair Mastery**. **Super Repair**: up to 3 in 10 repairs count double. **Arcane Forging**: repairing enchanted gear has a 40% chance (10% at level 100) of one enchantment dropping a level. No "Too expensive" limit, unlike the anvil |
+| Salvage | Right-click a **gold block** holding plain gear (not enchanted, renamed or kit gear) | Breaks it into its material: half of the recipe from undamaged gear, all of it at level 100 (less if worn). Netherite gear gives up to 4 netherite scrap |
 
 **Abilities.** From level 5, the gathering skills have an active ability, like mcMMO's. Right-click with the tool (not sneaking) to ready it, then start breaking or hit a mob within 4 seconds. An axe readies both of its abilities: chopping a log starts Tree Feller, hitting a mob starts Skull Splitter.
 
