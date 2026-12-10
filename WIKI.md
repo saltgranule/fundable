@@ -197,7 +197,7 @@ They cost a lot and are hard to get. `/kits` shows **today's kits**, each shown 
 | **Epic** | Netherite | $215k to $270k | 3 each time it's on sale |
 | **Legendary** | Netherite | $790k to $890k | Only a few ever. Once sold out, a Legendary only returns when an admin restocks it |
 
-Every kit has armour, a sword, a pickaxe and an axe. What sets them apart:
+Every kit has armour, a sword, a pickaxe and an axe. From Copper up, every piece is at least as good as the kit before it. What sets them apart:
 
 | Kit | Tier | Built for | Extras |
 |---|---|---|---|
@@ -207,9 +207,9 @@ Every kit has armour, a sword, a pickaxe and an axe. What sets them apart:
 | **Diamond** | Epic | All-rounder: Protection VI, Sharpness VII, Fortune III | Shield |
 | **Emerald** | Epic | Mobs and loot: Looting IV sword | Bow (Power VII, Flame, Infinity) |
 | **Copper** | Epic | Mining: Efficiency VIII, Fortune IV pickaxe | Shovel |
-| **Redstone** | Legendary | PvP: Protection VII, Sharpness X | Shield |
-| **Amethyst** | Legendary | Combat and loot: Sharpness IX, Looting V | Bow (Power IX, Flame, Infinity) |
-| **Quartz** | Legendary | Mining: Efficiency X on every tool, Fortune V pickaxe | Shovel |
+| **Redstone** | Legendary | PvP: Protection VII, Sharpness X; everything Copper's gear has, or better | Shield |
+| **Amethyst** | Legendary | Everything Redstone has, plus Projectile Protection VI armour and a Looting V sword | Bow (Power IX, Flame, Infinity) |
+| **Quartz** | Legendary | The best kit: everything Amethyst has, Unbreaking X, Efficiency X on every tool, Fortune V pickaxe | Shovel |
 
 **Kit gear wears out.** It has no Mending, and Mending can't be added to it. You can still repair or rename it in an anvil,
 but a kit piece can't be used as the second item, so its enchantments never move onto other gear.
