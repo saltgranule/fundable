@@ -125,10 +125,26 @@ public final class SMPCore extends JavaPlugin implements Listener {
             var lines = new java.util.ArrayList<>(getConfig().getStringList("scoreboard.lines"));
             if (lines.stream().noneMatch(l -> l.contains("<claim>"))) {
                 int biome = lines.indexOf(lines.stream().filter(l -> l.contains("<biome>")).findFirst().orElse(null));
-                lines.add(biome >= 0 ? biome + 1 : Math.max(0, lines.size() - 1), "<color:#ececec>Land <bold><color:#ffffff><claim>");
+                lines.add(biome >= 0 ? biome + 1 : Math.max(0, lines.size() - 1), "<color:#ececec>Claim <bold><color:#ffffff><claim>");
                 getConfig().set("scoreboard.lines", lines);
             }
             getConfig().set("scoreboard.claim-line-added", true);
+        }
+        // "Land" became "Claim"; only the shipped wording is renamed, so a custom label stays
+        if (!getConfig().getBoolean("scoreboard.claim-label-renamed")) {
+            getConfig().set("scoreboard.lines", getConfig().getStringList("scoreboard.lines").stream()
+                    .map(l -> l.replace("<color:#ececec>Land <bold>", "<color:#ececec>Claim <bold>")).toList());
+            getConfig().set("tablist.footer", getConfig().getString("tablist.footer", "").replace("<color:#ececec>Land <bold>", "<color:#ececec>Claim <bold>"));
+            getConfig().set("scoreboard.claim-label-renamed", true);
+        }
+        // the event line goes under the top spacer; it's hidden while no event runs
+        if (!getConfig().getBoolean("scoreboard.event-line-added")) {
+            var lines = new java.util.ArrayList<>(getConfig().getStringList("scoreboard.lines"));
+            if (lines.stream().noneMatch(l -> l.contains("<event>"))) {
+                lines.add(Math.min(1, lines.size()), "<color:#ffa95e><bold><event>");
+                getConfig().set("scoreboard.lines", lines);
+            }
+            getConfig().set("scoreboard.event-line-added", true);
         }
         saveConfig();
         try {
