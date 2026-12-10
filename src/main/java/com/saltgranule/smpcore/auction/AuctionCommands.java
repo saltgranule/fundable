@@ -23,8 +23,12 @@ public final class AuctionCommands implements TabExecutor, Listener {
 
     private final AuctionHouse house;
     private final AuctionGui gui;
+    private final java.util.function.ToLongFunction<ItemStack> sellValue; // what /sell pays for it now, 0 if unsellable
+    // a listing below the /sell value waits here for the same command again, so a typo like 1k for 1m isn't sniped
+    private final java.util.Map<java.util.UUID, String> unconfirmed = new java.util.HashMap<>();
 
-    public AuctionCommands(AuctionHouse house, AuctionGui gui) {
+    public AuctionCommands(AuctionHouse house, AuctionGui gui, java.util.function.ToLongFunction<ItemStack> sellValue) {
+        this.sellValue = sellValue;
         this.house = house;
         this.gui = gui;
     }
@@ -62,6 +66,14 @@ public final class AuctionCommands implements TabExecutor, Listener {
         ItemStack hand = player.getInventory().getItemInMainHand().clone(); // the original mirrors the slot and empties when cleared
         if (hand.isEmpty()) {
             player.sendRichMessage("<color:#ff6e6e>Hold the item you want to sell.");
+            return true;
+        }
+        long worth = sellValue.applyAsLong(hand);
+        String key = price + " " + hand.getType() + " " + hand.getAmount();
+        if (price < worth && !key.equals(unconfirmed.remove(player.getUniqueId()))) {
+            unconfirmed.put(player.getUniqueId(), key);
+            player.sendRichMessage("<color:#ff6e6e>That's less than /sell pays for it (<color:#ffa95e><worth></color>). <color:#b5b5b5>Run the same command again to list it anyway.",
+                    Placeholder.unparsed("worth", Money.format(worth)));
             return true;
         }
         try {

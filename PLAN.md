@@ -207,10 +207,10 @@ Each phase ends with a jar you can drop into `plugins/` and test.
 
 ## 13. Decisions still needed
 
-1. Server name / colour theme for the scoreboard and GUIs.
+1. ~~Server name / colour theme~~ Decided: salt's smp, pastel orange and whites.
 2. AH: fixed price only (as described), or also real bidding auctions later?
 3. Spawner pickup: Silk Touch only, or always?
-4. Mob stacking on or off?
+4. ~~Mob stacking on or off?~~ Decided: on, for spawner mobs.
 5. Should skills reset on death? (Plan assumes **no**.)
 7. `/trade`: distance limit, or allow trading from anywhere on the server?
 6. Any items that must never be in `/shop` beyond the obvious (elytra, beacon, totems, shulker shells…)?
@@ -341,9 +341,10 @@ Kits are sets of overpowered gear bought with money in `/kits`. They are meant t
 - **Kits are named after the vanilla trim materials** (Amethyst, Copper, Diamond, Emerald, Gold, Iron, Lapis, Quartz, Redstone; not Netherite or Resin) and use that material's colours.
 - **Armour trims:** each kit's armour has one trim (`trim:` in `kits.yml`) in its own material. Patterns: Iron rib, Lapis sentry, Gold shaper, Diamond tide, Emerald wild, Copper snout, Redstone vex, Amethyst spire, Quartz silence.
 - **Every kit has its own pieces**, named after the kit and the item: "Lapis Chestplate", "Lapis Sword". No kit is built from another kit's gear.
-- **The kit's icon is its chestplate**, so the menu shows at a glance what each kit is made of (iron, diamond, netherite).
+- **The kit's icon is its trim material** (Iron Ingot, Lapis Lazuli...) with a glint.
 - **Names are bold gradients**, one soft pastel gradient per kit in shades of a single colour, on the kit's icon and on every piece (`<bold><gradient:#b9c9da:#e6eef6>Knight Sword`). Kit item names are the one place outside the UI palette, because they're items, not menus.
-- **Netherite is for Legendary kits only.** Armour goes iron (Rare), diamond (Epic), netherite (Legendary); iron is the lowest tier.
+- **Every kit is netherite.** Tiers differ by enchantments and copies, and every piece is at least as good as the same piece in the kit below, Iron to Quartz (lower kits share Copper's enchantments at lower levels; each Legendary has all of the one below plus its specialty).
+- **Price** = the pieces' `/shop` price (~$36k, ~$40.5k with a shovel) × tier exclusivity (rare 3, epic 6, legendary 20), +10% for kits that earn money, rounded to $5k; prices rise every step.
 - No Mending on any kit piece, and Mending can't be added later. Kit gear wears out, so the top end keeps spending money (anvil repair with materials still works, until vanilla's "Too expensive").
 
 ### Daily rotation
@@ -418,8 +419,7 @@ Every kit is a **full loadout**: a four-piece armour set, a sword, a pickaxe, an
 The mace has no netherite version; Thunderlord's netherite armour carries it.
 
 ### Still open
-- Every piece is at least as good as the same piece in the kit below, Iron to Quartz (lower kits share Copper's enchantments at lower levels; each Legendary has all of the one below plus its specialty). Prices rise every step.
-- Every kit is netherite. Price = the pieces' `/shop` price (~$36k, ~$40.5k with a shovel) × tier exclusivity (rare 3, epic 6, legendary 20), +10% for kits that earn money (Fortune or Looting above III), rounded to $5k. Tiers differ by enchantments and copies. Re-check prices once there's sales data in `/eco stats`.
+- Re-check kit prices once there's sales data in `/eco stats`.
 - Whether a kit needs a skill level too (e.g. Redstone needs Combat 30). That would tie the top end to the grind, not just money.
 - Whether kit gear can be traded at all (the plan says yes), or should be bound to its buyer.
 

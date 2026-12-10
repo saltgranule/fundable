@@ -238,7 +238,8 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(tags, this);
         scoreboard.start();
 
-        var ahCommands = new AuctionCommands(auctions, new AuctionGui(auctions, economy));
+        var ahCommands = new AuctionCommands(auctions, new AuctionGui(auctions, economy),
+                item -> sell.sellable(item) ? sell.price(item.getType(), item.getAmount()) : 0);
         getCommand("ah").setExecutor(ahCommands);
         getServer().getPluginManager().registerEvents(ahCommands, this);
         ahCommands.start(this);

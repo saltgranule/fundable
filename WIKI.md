@@ -141,6 +141,7 @@ Hover them for the list, or click to buy from it.
 ## Auction house
 
 - `/ah list <price>` lists the item in your hand. The item leaves your inventory straight away.
+- Listing below what `/sell` pays for it asks you to run the same command again first, so a typo can't give your items away.
 - **Listing fee:** 2% of the price (at least $5), not refunded.
 - **Sales tax:** 5% is taken from your payout when it sells.
 - Listings last **48 hours**. Unsold items go to your claims in `/ah`.
