@@ -493,7 +493,7 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 
 ## 20. Skills rework: mcMMO-style (`skills/`)
 
-**Phase 1 done** (roster + migration, per-skill pages, power level, `/skills top`, `/skills <player>`, `<power>` placeholder); phases 2-6 to do. Make skills feel like mcMMO: a skill per tool, **active abilities** you trigger with a right-click, **sub-skills that unlock at set levels**, and a power level to compete on. Parties/guilds are not needed: claim roles cover them.
+**Phases 1-2 done** (roster + migration, per-skill pages, power level, `/skills top`, `/skills <player>`, `<power>`; abilities and the gathering skills); phases 3-6 to do. Make skills feel like mcMMO: a skill per tool, **active abilities** you trigger with a right-click, **sub-skills that unlock at set levels**, and a power level to compete on. Parties/guilds are not needed: claim roles cover them.
 
 ### What stays
 - `SkillStore`, XP per action, the XP curve (`curve-base × L^1.5`), the per-minute XP cap, xp-chance/variance, placed-block tracking, reduced spawner-mob XP, the event XP multiplier, the boss bar and level-up title.
@@ -556,7 +556,7 @@ Left out on purpose: **Alchemy, Taming, Smelting** (big, low value here; Smeltin
 ### Build order
 1. **Done.** New roster + migration, per-skill GUI page (sub-skills listed in `SkillsCommand.subs`, read from the same settings as the listeners), power level, `/skills top`, `/skills <player>`. `Ability` moved to phase 2, where its first users are.
    - Swords: swords, spears, tridents. Axes: axes, maces. Old `brawler`/`farming`/`combat` sections in a server's `skills.yml` are ignored; the new sections fall back to the jar.
-2. `Ability` (pure, tested) + readying on right-click + `/skills abilities`; then gathering: Mining, Woodcutting, Excavation, Herbalism with their abilities.
+2. **Done.** `Abilities` (pure, tested), readying on right-click, `/skills abilities` (player data), and the gathering skills in `GatheringListener`. Tree Feller is now only the ability (no more random chance), asks claims per log with a real break event and wears the axe per log. Green Terra's block greening, Excavation's treasure tiers and Woodcutting's Knock on Wood XP were left out. Was: Mining, Woodcutting, Excavation, Herbalism with their abilities.
 3. Combat: Swords, Axes, Unarmed, Archery, Acrobatics (Dodge).
 4. Fishing additions.
 5. Repair and Salvage.

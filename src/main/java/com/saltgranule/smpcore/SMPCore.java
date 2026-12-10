@@ -255,13 +255,15 @@ public final class SMPCore extends JavaPlugin implements Listener {
         cfCommands.start();
 
         skills = new SkillService(this, skillStore, skillConfig, serverEvent::xp);
-        var skillListeners = new SkillListeners(this, skills, placed);
+        var skillListeners = new SkillListeners(this, skills);
+        var gathering = new com.saltgranule.smpcore.skills.GatheringListener(this, skills, placed);
         getCommand("skills").setExecutor(new SkillsCommand(skills));
         getServer().getPluginManager().registerEvents(skills, this);
         getServer().getPluginManager().registerEvents(placed, this);
         getServer().getPluginManager().registerEvents(skillListeners, this);
+        getServer().getPluginManager().registerEvents(gathering, this);
         skills.start();
-        skillListeners.start();
+        gathering.start();
         var spawnerConfig = loadWithDefaults("spawners.yml");
         spawnerConfig.options().copyDefaults(true); // spawner types added in an update reach servers that kept an older spawners.yml
         var spawnerStacks = new SpawnerStacks(this, spawnerItems, spawnerConfig);

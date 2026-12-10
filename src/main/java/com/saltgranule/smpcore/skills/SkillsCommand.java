@@ -46,6 +46,12 @@ public final class SkillsCommand implements TabExecutor {
             openMain(player, player.getUniqueId(), player.getName());
             return true;
         }
+        if (args[0].equalsIgnoreCase("abilities")) {
+            player.sendRichMessage(skills.toggleAbilities(player)
+                    ? "<color:#6fdc8c>Abilities on:</color> <color:#ececec>right-click with a tool to ready it."
+                    : "<color:#ff6e6e>Abilities off:</color> <color:#ececec>right-clicking with tools won't ready them. <color:#b5b5b5>/skills abilities to turn them back on");
+            return true;
+        }
         var target = Bukkit.getOfflinePlayerIfCached(args[0]);
         if (target == null || !skills.players().contains(target.getUniqueId())) {
             player.sendRichMessage("<color:#ff6e6e>No skills found for <name>.", Placeholder.unparsed("name", args[0]));
@@ -68,12 +74,15 @@ public final class SkillsCommand implements TabExecutor {
             SkillCurve curve = skills.curve();
             long into = skills.xp(id, s) - curve.start(level);
             long span = Math.max(1, curve.next(level) - curve.start(level));
-            menu.button(SLOTS[i], Icons.named(s.icon, "<color:#ffa95e><bold>" + s.displayName + " <color:#ffffff>" + level,
+            List<String> lore = new ArrayList<>(List.of(
                     bar((double) into / span) + String.format(Locale.US, " <color:#ececec>%,d/%,d XP", into, span)
                             + (level >= curve.bonusLevel() ? " <color:#ffa95e>(bonuses maxed)" : ""),
                     "",
-                    "<color:#ececec>Train: <white>" + s.howToTrain,
-                    "<color:#ffcf9e>Click to see its bonuses"), p -> openSkill(p, id, name, s));
+                    "<color:#ececec>Train: <white>" + s.howToTrain));
+            if (s.ability != null) lore.add("<color:#ececec>" + s.ability + ": <white>" + abilityState(id, s));
+            lore.add("<color:#ffcf9e>Click to see its bonuses");
+            menu.button(SLOTS[i], Icons.named(s.icon, "<color:#ffa95e><bold>" + s.displayName + " <color:#ffffff>" + level,
+                    lore.toArray(String[]::new)), p -> openSkill(p, id, name, s));
         }
         menu.open(viewer);
     }
@@ -103,17 +112,31 @@ public final class SkillsCommand implements TabExecutor {
     /** Every bonus a skill gives, read from the same settings the listeners use. */
     private List<Sub> subs(UUID p, Skill s) {
         return switch (s) {
-            case MINING -> List.of(new Sub("Double Drops", 0, "Extra drops from ores (not with Silk Touch)",
-                    String.format(Locale.US, "+%.2f ore per ore", skills.scaled(p, s, "max-extra-drops"))));
+            case MINING -> List.of(
+                    ability(p, s, "pickaxe", "mine: faster mining and x" + (int) skills.setting(s, "super-breaker-drops") + " ore drops"),
+                    new Sub("Double Drops", 0, "Extra drops from ores (not with Silk Touch)",
+                            String.format(Locale.US, "+%.2f ore per ore", skills.scaled(p, s, "max-extra-drops"))),
+                    new Sub("Blast Mining", (int) skills.setting(s, "blast-mining-level"), "TNT you light: ores drop double, stone vanishes, and it hurts you "
+                            + pct(skills.setting(s, "blast-mining-damage")) + " less", "on"));
             case WOODCUTTING -> List.of(
+                    ability(p, s, "axe", "chop: whole trees fall, up to " + (int) skills.setting(s, "tree-feller-max-logs") + " logs"),
                     new Sub("Double Drops", 0, "Logs sometimes drop double", pct(skills.scaled(p, s, "max-double-chance")) + " of logs"),
-                    new Sub("Tree Feller", (int) skills.setting(s, "tree-feller-level"), "Sometimes chops the whole tree at once",
-                            pct(skills.scaled(p, s, "max-tree-feller-chance")) + " per log"));
-            case EXCAVATION -> List.of(new Sub("Archaeology", 0, "Dig up diamonds, emeralds, nuggets and name tags",
-                    pct(skills.progress(p, s)) + " of the max find rate"));
+                    new Sub("Leaf Blower", (int) skills.setting(s, "leaf-blower-level"), "Axes break leaves instantly", "on"),
+                    new Sub("Knock on Wood", (int) skills.setting(s, "knock-on-wood-level"), "Tree Feller clears the leaves too, so saplings and apples drop", "on"));
+            case EXCAVATION -> List.of(
+                    ability(p, s, "shovel", "dig: faster digging and x" + (int) skills.setting(s, "giga-drill-finds") + " rare finds"),
+                    new Sub("Archaeology", 0, "Dig up diamonds, emeralds, nuggets and name tags", pct(skills.progress(p, s)) + " of the max find rate"),
+                    new Sub("Double Drops", (int) skills.setting(s, "double-drops-level"), "Dug blocks sometimes drop double",
+                            pct(skills.scaled(p, s, "max-double-chance")) + " of blocks"));
             case HERBALISM -> List.of(
+                    ability(p, s, "hoe", "harvest: x" + (int) skills.setting(s, "green-terra-drops") + " crop drops and every crop replants"),
                     new Sub("Double Drops", 0, "Harvests sometimes drop double", pct(skills.scaled(p, s, "max-double-chance")) + " of harvests"),
-                    new Sub("Green Thumb", (int) skills.setting(s, "replant-level"), "Wheat, carrots, potatoes, beetroot and nether wart replant themselves", "on"));
+                    new Sub("Green Thumb", (int) skills.setting(s, "green-thumb-level"), "Wheat, carrots, potatoes, beetroot and nether wart replant themselves",
+                            pct(Math.min(1, skills.level(p, s) / Math.max(1, skills.setting(s, "green-thumb-full-level")))) + " of harvests"),
+                    new Sub("Farmer's Diet", (int) skills.setting(s, "farmers-diet-level"), "Food from crops fills more hunger",
+                            "+" + Math.round(skills.scaled(p, s, "max-diet-bonus")) + " hunger"),
+                    new Sub("Hylian Luck", (int) skills.setting(s, "hylian-luck-level"), "Breaking grass, flowers and bushes sometimes finds something",
+                            pct(skills.progress(p, s)) + " of the max find rate"));
             case FISHING -> List.of(
                     new Sub("Master Angler", 0, "Fish bite sooner", pct(skills.scaled(p, s, "max-faster-bite")) + " faster"),
                     new Sub("Double Catch", 0, "Catches sometimes come in doubled", pct(skills.scaled(p, s, "max-double-chance")) + " of catches"));
@@ -129,6 +152,19 @@ public final class SkillsCommand implements TabExecutor {
             case ENDURANCE -> List.of(new Sub("Toughness", 0, "Extra max health",
                     "+" + Math.min(skills.level(p, s), skills.curve().bonusLevel()) / Math.max(1, (int) skills.setting(s, "levels-per-heart")) + " hearts"));
         };
+    }
+
+    /** A skill's active ability as a sub-skill: how to use it, how long it lasts and whether it's cooling down. */
+    private Sub ability(UUID p, Skill s, String tool, String effect) {
+        return new Sub(s.ability, skills.config().getInt("abilities.unlock-level"),
+                "Right-click with a " + tool + " to ready it, then " + effect, abilityState(p, s));
+    }
+
+    private String abilityState(UUID p, Skill s) {
+        if (skills.level(p, s) < skills.config().getInt("abilities.unlock-level")) return "unlocks at level " + skills.config().getInt("abilities.unlock-level");
+        long left = skills.abilities().cooldownLeft(p, s.key(), System.currentTimeMillis());
+        String length = "lasts " + skills.abilities().length(skills.level(p, s)) / 1000 + "s";
+        return left > 0 ? length + ", ready in " + (left / 60_000 > 0 ? left / 60_000 + "m " : "") + (left / 1000 % 60) + "s" : length + ", ready";
     }
 
     /** Top players by power level, or by one skill's level. Everyone's XP is already in memory. */
@@ -164,7 +200,7 @@ public final class SkillsCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 1) {
-            List<String> options = new ArrayList<>(List.of("top"));
+            List<String> options = new ArrayList<>(List.of("top", "abilities"));
             Bukkit.getOnlinePlayers().forEach(p -> options.add(p.getName()));
             return options;
         }

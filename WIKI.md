@@ -380,10 +380,10 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 
 | Skill | How to train | Bonus (at level 100) |
 |---|---|---|
-| Mining | Mine stone and ores | Extra ore drops that build up with level (about Fortune III at max), not with Silk Touch |
-| Woodcutting | Chop logs | Double logs; from level 50, every so often the whole tree falls |
-| Excavation | Dig dirt, sand and gravel | Rare finds: diamonds, emeralds, nuggets, name tags |
-| Herbalism | Harvest fully grown crops | Double harvests; from level 50, crops replant themselves |
+| Mining | Mine stone and ores | Extra ore drops that build up with level (about Fortune III at max), not with Silk Touch. Level 25 **Blast Mining**: TNT you light drops ores double, makes stone vanish and hurts you half as much |
+| Woodcutting | Chop logs | Double logs. Level 10 **Leaf Blower**: axes break leaves instantly. Level 35 **Knock on Wood**: Tree Feller clears the leaves too |
+| Excavation | Dig dirt, sand and gravel | Rare finds: diamonds, emeralds, nuggets, name tags. Level 10: double drops |
+| Herbalism | Harvest fully grown crops | Double harvests. Level 10 **Green Thumb**: crops replant themselves, every time by level 50. Level 20 **Farmer's Diet**: crop food fills more hunger. Level 35 **Hylian Luck**: grass, flowers and bushes sometimes drop emeralds, nuggets or seeds |
 | Fishing | Catch things (treasure is worth more) | Fish bite up to 50% faster, and some catches come in doubled |
 | Swords | Kill mobs with a sword, spear or trident | Up to +30% damage with them |
 | Axes | Kill mobs with an axe or mace | Up to +30% damage with them |
@@ -391,6 +391,17 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 | Archery | Hit with arrows | Up to +30% arrow damage, and up to 3 shots in 10 don't use the arrow |
 | Acrobatics | Take fall damage | Up to 50% less fall damage, and up to 1 fall in 10 taken with no damage |
 | Endurance | Take damage and survive | +1 max heart every 25 levels (up to +4) |
+
+**Abilities.** From level 5, the gathering skills have an active ability, like mcMMO's. Right-click with the tool (not sneaking) to ready it, then start breaking within 4 seconds:
+
+| Tool | Ability | What it does |
+|---|---|---|
+| Pickaxe | **Super Breaker** | Haste III and triple ore drops |
+| Axe | **Tree Feller** | Every log you chop fells the whole tree (up to 64 logs; each log wears the axe, and claims are respected) |
+| Shovel | **Giga Drill Breaker** | Haste III and rare finds three times as often |
+| Hoe | **Green Terra** | Triple crop drops, and every crop replants |
+
+An ability lasts 2 seconds plus 1 per 5 levels (up to 20), then needs 4 minutes to recharge. You're told when it wears off and when it's ready again. `/skills abilities` turns readying off if right-clicking with tools gets in your way.
 
 - `/skills` shows every skill; click one for its bonuses, what each does, and the level it unlocks at.
 - Your **power level** is all your skill levels added up. `/skills top` ranks everyone by it, `/skills top <skill>` by one skill, and `/skills <player>` shows someone else's skills.

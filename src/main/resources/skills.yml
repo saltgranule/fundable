@@ -35,7 +35,22 @@ unarmed:
   xp-per-damage: 2             # per half-heart of damage dealt with an empty hand (crits and bonus damage count)
   max-bonus-damage: 6          # extra fist damage (half-hearts)
 
+# Active abilities, mcMMO style: right-click with the tool (not sneaking) to ready it, then start breaking a matching block
+# within ready-seconds. It lasts base-seconds + 1s per levels-per-second levels (up to max-seconds), then cools down.
+# Pickaxe: Super Breaker (Mining). Axe: Tree Feller (Woodcutting). Shovel: Giga Drill Breaker (Excavation). Hoe: Green Terra (Herbalism).
+# /skills abilities turns readying off for a player.
+abilities:
+  unlock-level: 5
+  ready-seconds: 4
+  base-seconds: 2
+  levels-per-second: 5
+  max-seconds: 20
+  cooldown-seconds: 240
 mining:
+  super-breaker-haste: 3       # Haste level while Super Breaker runs
+  super-breaker-drops: 3       # ores drop this many times their normal drops while it runs
+  blast-mining-level: 25       # from here, TNT you light: ores drop double, stone and debris vanish instead of dropping,
+  blast-mining-damage: 0.5     # and your own TNT does this much less damage to you
   max-extra-drops: 1.2         # extra ore drops per ore at max level ≈ Fortune III; level 10 adds 0.12 per ore, so 1 extra every ~8 ores
   bonus-blocks: ["*_ORE"]      # only these get extra drops (and never with Silk Touch)
   xp:
@@ -64,16 +79,29 @@ mining:
 
 woodcutting:
   max-double-chance: 0.5       # chance a log drops double
-  tree-feller-level: 50        # tree feller unlocks at this level...
-  max-tree-feller-chance: 0.10 # ...with up to this chance per log chopped
-  tree-feller-max-logs: 64
+  tree-feller-max-logs: 64     # Tree Feller (ability) fells up to this many logs per tree; each log wears the axe
+  leaf-blower-level: 10        # from here, an axe breaks leaves instantly
+  knock-on-wood-level: 35      # from here, Tree Feller also clears the tree's leaves (saplings and apples drop)
   xp:
     "*_LOG": 4
     "*_STEM": 4
 
 herbalism:
   max-double-chance: 0.5       # chance a harvest drops double
-  replant-level: 50            # from this level, wheat/carrots/potatoes/beetroot/nether wart replant themselves
+  green-terra-drops: 3         # crops drop this many times their normal drops while Green Terra runs, and always replant
+  green-thumb-level: 10        # from here, wheat/carrots/potatoes/beetroot/nether wart sometimes replant themselves...
+  green-thumb-full-level: 50   # ...growing to every time at this level
+  farmers-diet-level: 20       # from here, food from crops fills more hunger...
+  max-diet-bonus: 4            # ...up to this many extra hunger points (half-drumsticks)
+  diet-foods: [BREAD, CARROT, GOLDEN_CARROT, POTATO, BAKED_POTATO, BEETROOT, BEETROOT_SOUP, MELON_SLICE, PUMPKIN_PIE, COOKIE, APPLE, SWEET_BERRIES, GLOW_BERRIES]
+  hylian-luck-level: 35        # from here, breaking grass, flowers and bushes sometimes finds something
+  hylian-luck-blocks: [SHORT_GRASS, TALL_GRASS, FERN, LARGE_FERN, DEAD_BUSH, BUSH, "*_TULIP", DANDELION, POPPY, BLUE_ORCHID, ALLIUM, AZURE_BLUET, OXEYE_DAISY, CORNFLOWER, LILY_OF_THE_VALLEY, SUNFLOWER, LILAC, ROSE_BUSH, PEONY]
+  hylian-finds:                # chance per block at max level, like excavation's rare finds
+    EMERALD: 0.002
+    GOLD_NUGGET: 0.02
+    MELON_SEEDS: 0.01
+    PUMPKIN_SEEDS: 0.01
+    COCOA_BEANS: 0.01
   xp:                          # only fully grown crops count
     WHEAT: 3
     CARROTS: 3
@@ -128,6 +156,10 @@ fishing:
   max-double-chance: 0.3       # chance a catch comes in doubled
 
 excavation:
+  giga-drill-haste: 3          # Haste level while Giga Drill Breaker runs
+  giga-drill-finds: 3          # rare finds come this many times as often while it runs
+  double-drops-level: 10       # from here, dug blocks sometimes drop double
+  max-double-chance: 0.5
   xp:
     DIRT: 1
     GRASS_BLOCK: 1

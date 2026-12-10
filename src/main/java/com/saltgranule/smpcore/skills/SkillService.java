@@ -48,6 +48,33 @@ public final class SkillService implements Listener {
         this.cfg = cfg;
         this.curve = new SkillCurve(cfg.getDouble("curve-base", 20), cfg.getDouble("curve-exponent", 1.5), cfg.getInt("bonus-max-level", 100));
         this.healthKey = new NamespacedKey(plugin, "endurance_health");
+        this.abilitiesOffKey = new NamespacedKey(plugin, "abilities_off");
+        var a = cfg.getConfigurationSection("abilities");
+        this.abilities = new Abilities(new Abilities.Settings((long) (a.getDouble("ready-seconds") * 1000), (long) (a.getDouble("base-seconds") * 1000),
+                a.getInt("levels-per-second"), (long) (a.getDouble("max-seconds") * 1000), (long) (a.getDouble("cooldown-seconds") * 1000)));
+    }
+
+    private final Abilities abilities;
+
+    public Abilities abilities() { return abilities; }
+
+    /** Whether right-clicking with a tool readies its ability (on unless the player turned it off with /skills abilities). */
+    public boolean abilitiesOn(Player player) {
+        return !player.getPersistentDataContainer().has(abilitiesOffKey);
+    }
+
+    /** Flips {@link #abilitiesOn}; returns the new state. Kept in the player's data, so it survives restarts. */
+    public boolean toggleAbilities(Player player) {
+        var data = player.getPersistentDataContainer();
+        if (data.has(abilitiesOffKey)) data.remove(abilitiesOffKey);
+        else data.set(abilitiesOffKey, org.bukkit.persistence.PersistentDataType.BOOLEAN, true);
+        return abilitiesOn(player);
+    }
+
+    private final NamespacedKey abilitiesOffKey;
+
+    static net.kyori.adventure.text.Component text(String miniMessage) {
+        return MiniMessage.miniMessage().deserialize(miniMessage);
     }
 
     public void start() {

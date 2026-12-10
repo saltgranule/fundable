@@ -40,7 +40,7 @@ commands:
     aliases: [cf]
   skills:
     description: See skill levels and bonuses, yours or another player's, or the leaderboard.
-    usage: /skills [player] | /skills top [skill]
+    usage: /skills [player] | /skills top [skill] | /skills abilities
   leaderboard:
     description: Show the richest players.
     usage: /lb
