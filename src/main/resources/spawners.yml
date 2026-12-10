@@ -16,36 +16,37 @@ mob-stacking:
   health-exponent: 0.3
 
 # Price in dollars per spawner. Only these mobs are sold.
-# Priced so one spawner pays for itself in ~24 h of farming (~430 mobs/h) after its own selling lowers the item's
+# Priced so one spawner pays for itself in ~8 h of farming (~430 mobs/h) after its own selling lowers the item's
 # shared market price (shop.market in config.yml). More of one mob crash that price toward its 10% floor, so each
-# extra spawner pays back slower: a x64 stack takes ~60-200 h. Priced at least 10x an hour's drops at normal price,
-# so a spawner that floors its item on its own (evoker totems) still takes ~100 h. Wither skeletons are priced as
-# if every 3 skulls become a nether star. Water mobs (squid, guardian) only spawn in water.
+# extra spawner pays back slower: a x64 stack takes ~20-70 h. Priced at least 5x an hour's drops at normal price,
+# so a spawner whose item sits at the floor still takes ~50 h (evoker totems floor from one spawner).
+# Zombies, pillagers and zombified piglins drop almost nothing; they're at $1,000 for their XP. Wither skeletons
+# are priced as if every 3 skulls become a nether star. Water mobs (squid, guardian) only spawn in water.
 prices:
-  ZOMBIE: 1750
-  PILLAGER: 1750
-  SKELETON: 5000
-  SPIDER: 5500
-  CAVE_SPIDER: 5500
-  CHICKEN: 7000
-  CREEPER: 7000
-  SQUID: 7000
-  RABBIT: 8000
-  ZOMBIFIED_PIGLIN: 8500
-  MAGMA_CUBE: 8500
-  SLIME: 10000
-  WITCH: 11500
-  SHEEP: 12500
-  PIG: 12500
-  BLAZE: 12500
-  ENDERMAN: 12500
-  GUARDIAN: 12500
-  COW: 19500
-  VILLAGER: 27000
-  VINDICATOR: 43000
-  WITHER_SKELETON: 55000
-  IRON_GOLEM: 65000
-  EVOKER: 800000
+  ZOMBIE: 1000
+  PILLAGER: 1000
+  ZOMBIFIED_PIGLIN: 1000
+  SPIDER: 1750
+  CAVE_SPIDER: 1750
+  SKELETON: 1750
+  CHICKEN: 2250
+  CREEPER: 2250
+  SQUID: 2250
+  RABBIT: 2750
+  MAGMA_CUBE: 2750
+  SLIME: 3250
+  WITCH: 3750
+  GUARDIAN: 4000
+  SHEEP: 4250
+  PIG: 4250
+  BLAZE: 4250
+  ENDERMAN: 4250
+  COW: 6500
+  VILLAGER: 9000
+  VINDICATOR: 15000
+  WITHER_SKELETON: 20000
+  IRON_GOLEM: 32000
+  EVOKER: 390000
 
 # Extra drops for spawner mobs, as item: chance per mob (one item each time it hits).
 # Villagers drop nothing in vanilla, so their emeralds come from here. Spawner villagers can't be traded with.

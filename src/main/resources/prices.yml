@@ -53,7 +53,8 @@ BROWN_MUSHROOM: 0.5
 COAL: 3
 RAW_COPPER: 3
 RAW_IRON: 10
-RAW_GOLD: 15
+# Same as a gold ingot made from nether gold ore, so smelting raw gold never loses money.
+RAW_GOLD: 6
 REDSTONE: 2
 LAPIS_LAZULI: 3
 QUARTZ: 3
@@ -66,7 +67,7 @@ NETHERITE_SCRAP: 900
 "*COAL_ORE": 4
 "*COPPER_ORE": 5
 "*IRON_ORE": 12
-"*GOLD_ORE": 18
+"*GOLD_ORE": 7
 NETHER_GOLD_ORE: 6
 NETHER_QUARTZ_ORE: 5
 "*REDSTONE_ORE": 8
@@ -374,7 +375,7 @@ EVOKER_SPAWN_EGG: 2500
 SNOW_GOLEM_SPAWN_EGG: 1000
 COPPER_GOLEM_SPAWN_EGG: 1000
 ALLAY_SPAWN_EGG: 1000
-# Iron golem: guards and iron, but an iron golem spawner is $65,000
+# Iron golem: guards and iron, but an iron golem spawner is $32,000
 IRON_GOLEM_SPAWN_EGG: 2000
 # Big mounts and finders
 SNIFFER_SPAWN_EGG: 2000

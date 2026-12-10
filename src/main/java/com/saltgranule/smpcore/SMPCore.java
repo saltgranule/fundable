@@ -233,6 +233,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var sell = new SellService(catalog, economy, market, deals, farmable, serverEvent::money);
         var shopGui = new ShopGui(this, catalog, sell, economy, deals, cfg.getLong("shop.market.stats-hours"));
         getServer().getPluginManager().registerEvents(shopGui, this);
+        getServer().getPluginManager().registerEvents(new com.saltgranule.smpcore.shop.VillagerTrades(this), this);
         var shopCommands = new ShopCommands(shopGui, sell, itemEscrow);
         for (String name : List.of("shop", "sell")) getCommand(name).setExecutor(shopCommands);
 

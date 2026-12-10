@@ -111,6 +111,7 @@ Requests (trade and teleport) come with clickable **[Accept]** and **[Deny]** bu
 - Both buttons list what each item will pay, and its market change, before you click.
 - After selling, hover the chat message to see what each item paid.
 - Only plain items sell: anything renamed, enchanted, damaged or holding items is left alone.
+- Anything you get from a **villager** or **wandering trader** can't be sold here (it says so on the item), and nor can anything crafted from it. Trade with villagers for gear and books, and sell villager emeralds to players instead.
 
 ### The market
 
@@ -423,7 +424,7 @@ Area hits, bleeding, Daze and Disarm only affect players where PvP is allowed. A
 
 ## Spawners
 
-- Buy spawners in `/shop`, from **$1,750** (zombie, pillager) to **$800,000** (evoker). One spawner pays for itself in about a day of farming. More of the same mob pay back slower, because everyone selling the same drop lowers its price.
+- Buy spawners in `/shop`, from **$1,000** (zombie, pillager, zombified piglin) to **$390,000** (evoker). One spawner pays for itself in about 8 hours of farming. More of the same mob pay back slower, because everyone selling the same drop lowers its price.
 - **Stacking:** place a spawner next to one of the same mob to stack them, up to **64**. The stack shows a label like "Zombie Spawner x5".
 - **Picking up:** you need a **Silk Touch** pickaxe. Breaking takes the whole stack; **sneak-break** takes one.
 - Natural dungeon spawners can be picked up with Silk Touch too, but don't stack.
