@@ -104,6 +104,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
     private Market market;
     private List<Material> gatherables;
     private QuestService quests;
+    private com.saltgranule.smpcore.events.ServerEvent serverEvent;
     private com.saltgranule.smpcore.tokens.TokenStore tokenStore;
 
     @Override
@@ -140,6 +141,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
                     ah.getDouble("sales-tax"), (long) (ah.getDouble("duration-hours") * 3_600_000),
                     ah.getInt("max-listings"), Money.parse(ah.getString("min-price"))));
             tradeEscrow = new TradeEscrow(db);
+            serverEvent = new com.saltgranule.smpcore.events.ServerEvent(db);
             var cf = getConfig().getConfigurationSection("coinflip");
             coinflips = new CoinflipTable(db, economy, new CoinflipTable.Settings(
                     Money.parse(cf.getString("min-bet")), Money.parse(cf.getString("max-bet")), cf.getDouble("tax"),
@@ -179,7 +181,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
             return;
         }
 
-        var commands = new EconomyCommands(this, economy);
+        var commands = new EconomyCommands(this, economy, serverEvent);
         for (String name : List.of("balance", "pay", "baltop", "eco")) getCommand(name).setExecutor(commands);
 
         var cfg = getConfig();
@@ -194,7 +196,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         }
         var deals = new WeeklyDeals(dealGroups, cfg.getConfigurationSection("shop.weekly-deals"));
         deals.start(this);
-        var sell = new SellService(catalog, economy, market, deals, farmable);
+        var sell = new SellService(catalog, economy, market, deals, farmable, serverEvent::money);
         var shopGui = new ShopGui(this, catalog, sell, economy, deals, cfg.getLong("shop.market.stats-hours"));
         getServer().getPluginManager().registerEvents(shopGui, this);
         var shopCommands = new ShopCommands(shopGui, sell);
@@ -210,7 +212,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         var tags = new TagService(this, tagStore, loadWithDefaults("tags.yml"));
         getCommand("tag").setExecutor(tags);
         var claimBorders = new ClaimBorders(this, claims);
-        var scoreboard = new ScoreboardService(this, economy, tags::name, p -> TagResolver.resolver(quests.placeholders(p), claimBorders.placeholder(p)), claimBorders::color);
+        var scoreboard = new ScoreboardService(this, economy, tags::name, p -> TagResolver.resolver(quests.placeholders(p), claimBorders.placeholder(p)), claimBorders::color, serverEvent::describe);
         var lbCommands = new LeaderboardCommands(economy, scoreboard);
         for (String name : List.of("leaderboard", "scoreboard")) getCommand(name).setExecutor(lbCommands);
 
@@ -234,7 +236,7 @@ public final class SMPCore extends JavaPlugin implements Listener {
         getCommand("coinflip").setExecutor(cfCommands);
         cfCommands.start();
 
-        skills = new SkillService(this, skillStore, skillConfig);
+        skills = new SkillService(this, skillStore, skillConfig, serverEvent::xp);
         var skillListeners = new SkillListeners(this, skills, placed);
         getCommand("skills").setExecutor(new SkillsCommand(skills));
         getServer().getPluginManager().registerEvents(skills, this);

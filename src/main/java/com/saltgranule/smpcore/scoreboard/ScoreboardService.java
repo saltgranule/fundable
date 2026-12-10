@@ -41,6 +41,7 @@ public final class ScoreboardService implements Listener {
     private final Function<Player, Component> names; // the player's name with their /tag style
     private final Function<Player, TagResolver> quests; // <quest>, <quest_progress> and <claim>
     private final Function<Player, net.kyori.adventure.text.format.TextColor> tint; // the claim's colour, or null
+    private final java.util.function.Supplier<String> event; // the running event, "" when none
     private final TagResolver server;
     private final Component title;
     private final List<String> lines;
@@ -49,7 +50,8 @@ public final class ScoreboardService implements Listener {
     private Map<UUID, Integer> ranks = Map.of();
 
     public ScoreboardService(JavaPlugin plugin, EconomyService economy, Function<Player, Component> names, Function<Player, TagResolver> quests,
-                             Function<Player, net.kyori.adventure.text.format.TextColor> tint) {
+                             Function<Player, net.kyori.adventure.text.format.TextColor> tint, java.util.function.Supplier<String> event) {
+        this.event = event;
         this.plugin = plugin;
         this.tint = tint;
         this.names = names;
@@ -111,7 +113,9 @@ public final class ScoreboardService implements Listener {
                 Placeholder.component("name", names.apply(player)),
                 Placeholder.unparsed("money", Money.format(economy.balance(player.getUniqueId()))),
                 Placeholder.component("biome", biomeName(biome)),
-                Placeholder.unparsed("rank", rank == 0 ? "-" : String.valueOf(rank)));
+                Placeholder.unparsed("rank", rank == 0 ? "-" : String.valueOf(rank)),
+                Placeholder.unparsed("event", event.get()));
+        boolean noEvent = event.get().isEmpty();
         player.sendPlayerListHeaderAndFooter(MiniMessage.miniMessage().deserialize(tabHeader, placeholders),
                 MiniMessage.miniMessage().deserialize(tabFooter, placeholders));
         if (player.getPersistentDataContainer().has(hiddenKey)) return;
@@ -119,6 +123,10 @@ public final class ScoreboardService implements Listener {
         var color = tint.apply(player);
         objective.displayName(color == null ? title : tinted(title, color));
         for (int i = 0; i < lines.size(); i++) {
+            if (noEvent && lines.get(i).contains("<event>")) { // event lines only show while one runs
+                objective.getScore("line" + i).resetScore();
+                continue;
+            }
             Component text = MiniMessage.miniMessage().deserialize(lines.get(i), placeholders);
             if (color != null) text = tinted(text, color);
             var score = objective.getScore("line" + i);

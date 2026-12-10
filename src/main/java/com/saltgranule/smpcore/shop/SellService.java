@@ -32,8 +32,11 @@ public final class SellService {
     private final Market market;
     private final WeeklyDeals deals;
     private final List<Material> gatherables;
+    private final java.util.function.DoubleSupplier event; // an admin's event multiplier, 1 when none is running
 
-    public SellService(ShopCatalog catalog, EconomyService economy, Market market, WeeklyDeals deals, List<Material> gatherables) {
+    public SellService(ShopCatalog catalog, EconomyService economy, Market market, WeeklyDeals deals, List<Material> gatherables,
+                       java.util.function.DoubleSupplier event) {
+        this.event = event;
         this.gatherables = gatherables;
         this.catalog = catalog;
         this.deals = deals;
@@ -51,9 +54,9 @@ public final class SellService {
         return market.multiplier(material.name(), System.currentTimeMillis());
     }
 
-    /** Everything that changes the sell price right now, against normal: weekly deal × market. */
+    /** Everything that changes the sell price right now, against normal: weekly deal × event × market. */
     public double total(Material material) {
-        return deals.multiplier(material) * multiplier(material);
+        return deals.multiplier(material) * event.getAsDouble() * multiplier(material);
     }
 
     /** What {@code amount} sells for right now, counting the price drop the sale itself causes. */
@@ -144,7 +147,7 @@ public final class SellService {
     /** The price selling is based on: the buy price, raised for this week's deals. */
     private Long base(Material material) {
         Long buy = catalog.price(material);
-        return buy == null ? null : Math.round(buy * deals.multiplier(material));
+        return buy == null ? null : Math.round(buy * deals.multiplier(material) * event.getAsDouble());
     }
 
     private Map<Material, Integer> count(Inventory inv, int from, int to) {

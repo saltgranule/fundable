@@ -21,8 +21,10 @@ public final class EconomyCommands implements TabExecutor {
     private static final List<String> PERIODS = List.of("day", "week", "month", "all");
     private final Plugin plugin;
     private final EconomyService economy;
+    private final com.saltgranule.smpcore.events.ServerEvent event;
 
-    public EconomyCommands(Plugin plugin, EconomyService economy) {
+    public EconomyCommands(Plugin plugin, EconomyService economy, com.saltgranule.smpcore.events.ServerEvent event) {
+        this.event = event;
         this.plugin = plugin;
         this.economy = economy;
     }
@@ -108,13 +110,17 @@ public final class EconomyCommands implements TabExecutor {
     }
 
     private void eco(CommandSender sender, String[] args) {
+        if (args.length >= 2 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("event")) {
+            event(sender, java.util.Arrays.copyOfRange(args, 2, args.length));
+            return;
+        }
         if (args.length >= 1 && args[0].equalsIgnoreCase("stats")) {
             stats(sender, args.length == 2 ? args[1].toLowerCase() : "day");
             return;
         }
         String action = args.length == 3 ? args[0].toLowerCase() : "";
         if (!List.of("give", "take", "set").contains(action)) {
-            sender.sendRichMessage("<color:#ff6e6e>Usage: /eco <give|take|set> <player> <amount>, or /eco stats [day|week|month|all]");
+            sender.sendRichMessage("<color:#ff6e6e>Usage: /eco <give|take|set> <player> <amount>, /eco stats [day|week|month|all], or /eco admin event");
             return;
         }
         Optional<Account> target = account(sender, args[1]);
@@ -196,6 +202,47 @@ public final class EconomyCommands implements TabExecutor {
         return null;
     }
 
+    /** /eco admin event: shows the running event; "stop" ends it; "<name...> <sell-mult> <xp-mult>" starts one. */
+    private void event(CommandSender sender, String[] args) {
+        String usage = "<color:#ff6e6e>Usage: /eco admin event <name> <sell multiplier> <xp multiplier>, or /eco admin event stop";
+        if (args.length == 0) {
+            String now = event.describe();
+            sender.sendRichMessage(now.isEmpty() ? "<color:#ececec>No event is running. " + usage
+                    : "<color:#ececec>Running: <white><event>", Placeholder.unparsed("event", now));
+            return;
+        }
+        if (args.length == 1 && args[0].equalsIgnoreCase("stop")) {
+            var was = event.stop();
+            if (was == null) {
+                sender.sendRichMessage("<color:#ff6e6e>No event is running.");
+                return;
+            }
+            plugin.getLogger().info(sender.getName() + " ended the event " + was.name());
+            plugin.getServer().sendRichMessage("<color:#ffa95e><bold>Event</bold></color> <color:#ffffff><name></color> <color:#ececec>has ended. Thanks for playing!",
+                    Placeholder.unparsed("name", was.name()));
+            return;
+        }
+        double money, xp;
+        try {
+            if (args.length < 3) throw new NumberFormatException();
+            money = Double.parseDouble(args[args.length - 2]);
+            xp = Double.parseDouble(args[args.length - 1]);
+        } catch (NumberFormatException e) {
+            sender.sendRichMessage(usage);
+            return;
+        }
+        // above 0 and at most 10x: a typo like 20 instead of 2.0 would flood the economy
+        if (!(money > 0 && money <= 10 && xp > 0 && xp <= 10)) {
+            sender.sendRichMessage("<color:#ff6e6e>Multipliers must be above 0 and at most 10.");
+            return;
+        }
+        String name = String.join(" ", java.util.Arrays.copyOfRange(args, 0, args.length - 2));
+        event.start(name, money, xp);
+        plugin.getLogger().info(sender.getName() + " started the event " + event.describe());
+        plugin.getServer().sendRichMessage("<color:#ffa95e><bold>Event</bold></color> <color:#ffffff><event></color> <color:#ececec>has started!",
+                Placeholder.unparsed("event", event.describe()));
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         boolean playerArg = switch (command.getName()) {
@@ -203,7 +250,10 @@ public final class EconomyCommands implements TabExecutor {
             case "eco" -> args.length == 2 && !args[0].equalsIgnoreCase("stats");
             default -> false;
         };
-        if (command.getName().equals("eco") && args.length == 1) return List.of("give", "take", "set", "stats");
+        if (command.getName().equals("eco") && args.length == 1) return List.of("give", "take", "set", "stats", "admin");
+        if (command.getName().equals("eco") && args[0].equalsIgnoreCase("admin")) {
+            return args.length == 2 ? List.of("event") : args.length == 3 ? List.of("stop", "<name>") : List.of();
+        }
         if (command.getName().equals("eco") && args.length == 2 && args[0].equalsIgnoreCase("stats")) return PERIODS;
         return playerArg ? null : List.of(); // null = Bukkit suggests online player names
     }

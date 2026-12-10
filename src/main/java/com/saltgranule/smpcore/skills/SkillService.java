@@ -39,7 +39,10 @@ public final class SkillService implements Listener {
     private final Map<UUID, Long> barTotal = new HashMap<>();
     private final Map<UUID, Skill> barSkill = new HashMap<>();
 
-    public SkillService(JavaPlugin plugin, SkillStore store, YamlConfiguration cfg) {
+    private final java.util.function.DoubleSupplier event; // an admin's event XP multiplier, 1 when none is running
+
+    public SkillService(JavaPlugin plugin, SkillStore store, YamlConfiguration cfg, java.util.function.DoubleSupplier event) {
+        this.event = event;
         this.plugin = plugin;
         this.store = store;
         this.cfg = cfg;
@@ -102,9 +105,9 @@ public final class SkillService implements Listener {
         var random = ThreadLocalRandom.current();
         double chance = cfg.getDouble(skill.key() + ".xp-chance", cfg.getDouble("xp-chance", 1));
         if (chance <= 0 || random.nextDouble() >= chance) return;
-        amount = amount / chance * (1 + (random.nextDouble() * 2 - 1) * cfg.getDouble("xp-variance", 0));
+        amount = amount / chance * (1 + (random.nextDouble() * 2 - 1) * cfg.getDouble("xp-variance", 0)) * event.getAsDouble();
         int before = level(player, skill);
-        long added = store.add(player.getUniqueId(), skill.key(), Math.round(amount), System.currentTimeMillis());
+        long added = store.add(player.getUniqueId(), skill.key(), Math.round(amount), System.currentTimeMillis(), event.getAsDouble());
         if (added <= 0) return;
         int after = level(player, skill);
         showBar(player, skill, added, after);

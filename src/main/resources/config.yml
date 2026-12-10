@@ -172,9 +172,10 @@ server:
 
 scoreboard:
   title: "<bold><color:#ffa95e><server></color>"
-  # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <claim> (the claim you stand in; a coloured claim recolours the sidebar's orange accents) <rank> <quest> <quest_progress>
+  # Sidebar lines, top to bottom. Placeholders: <server> <ip> <name> <money> <biome> <claim> (the claim you stand in; a coloured claim recolours the sidebar's orange accents) <event> (an admin event; lines with it only show while one runs) <rank> <quest> <quest_progress>
   lines:
     - " "
+    - "<color:#ffa95e><bold><event>"
     - "<color:#ececec>Name <bold><color:#ffffff><name>"
     - "  "
     - "<color:#ececec>Money <bold><color:#ffa95e><money>"

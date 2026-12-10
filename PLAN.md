@@ -476,3 +476,12 @@ A chest shop is a chest in your claim that sells to (or buys from) other players
 - **Wands** (sell, smelt, condense) with limited uses. Sold like kits (stock, one per player, +10% per copy), but every wand is on sale daily and stock refills at midnight (`wand_sales`, `wand_restock`).
 - Vouchers and wands are marked by item data and kept out of crafting, crafters and furnaces.
 - Admin: `/tokens admin give <player> <fly <hours> | wand> [amount]`, `restock <wand> <amount>` (today only), `fly <player> <add | set> <minutes>`.
+
+---
+
+## 19. Events (`events/`)
+
+**Done.** `/eco admin event <name> <sell-mult> <xp-mult>` starts a server-wide event (one at a time, saved in `server_event`), `stop` ends it.
+- The sell multiplier joins the weekly deal in `SellService`'s base price, so every sell price shown or paid includes it.
+- The XP multiplier scales skill XP and the per-minute XP cap with it.
+- The scoreboard's `<event>` line only shows while an event runs.

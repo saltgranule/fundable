@@ -19,7 +19,7 @@ commands:
     usage: /baltop [page]
   eco:
     description: Admin economy controls.
-    usage: /eco <give|take|set> <player> <amount> | /eco stats [day|week|month|all]
+    usage: /eco <give|take|set> <player> <amount> | /eco stats [day|week|month|all] | /eco admin event [<name> <sell-mult> <xp-mult> | stop]
     permission: smpcore.admin
   shop:
     description: Buy items, or search for one.

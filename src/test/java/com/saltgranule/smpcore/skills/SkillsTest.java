@@ -54,13 +54,14 @@ class SkillsTest {
         assertEquals(0, store.add(p, "mining", 5, 59_999));
         assertEquals(10, store.add(p, "woodcutting", 10, 59_999)); // separate cap per skill
         assertEquals(5, store.add(p, "mining", 5, 60_000));     // new minute
-        assertEquals(105, store.xp(p, "mining"));
+        assertEquals(195, store.add(p, "mining", 500, 60_000, 2)); // a 2x XP event doubles the cap to 200
+        assertEquals(300, store.xp(p, "mining"));
         store.flush();
         db.close();
 
         Database reopened = new Database("jdbc:sqlite:" + dir.resolve("s.db"), Logger.getLogger("test"));
         var reloaded = new SkillStore(reopened, 100);
-        assertEquals(105, reloaded.xp(p, "mining"));
+        assertEquals(300, reloaded.xp(p, "mining"));
         assertEquals(10, reloaded.xp(p, "woodcutting"));
         reopened.close();
     }

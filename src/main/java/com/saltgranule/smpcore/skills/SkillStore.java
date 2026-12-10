@@ -46,6 +46,11 @@ public final class SkillStore {
 
     /** Adds XP, but never more than maxPerMinute per skill per minute. Returns the XP actually added. */
     public long add(UUID player, String skill, long amount, long now) {
+        return add(player, skill, amount, now, 1);
+    }
+
+    /** As above, with the cap scaled by {@code capScale}, so an XP event's boost isn't swallowed by the cap. */
+    public long add(UUID player, String skill, long amount, long now, double capScale) {
         if (amount <= 0) return 0;
         long minute = now / 60_000;
         long[] gain = minuteGain.computeIfAbsent(player, k -> new HashMap<>()).computeIfAbsent(skill, k -> new long[]{minute, 0});
@@ -53,7 +58,7 @@ public final class SkillStore {
             gain[0] = minute;
             gain[1] = 0;
         }
-        long added = Math.min(amount, maxPerMinute - gain[1]);
+        long added = Math.min(amount, Math.round(maxPerMinute * capScale) - gain[1]);
         if (added <= 0) return 0;
         gain[1] += added;
         xp.computeIfAbsent(player, k -> new HashMap<>()).merge(skill, added, Long::sum);

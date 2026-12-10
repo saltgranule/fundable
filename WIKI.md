@@ -438,6 +438,17 @@ Tags change how your name shows in **chat, the tab list and the scoreboard**, fo
 
 ---
 
+## Events
+
+Admins run events for holidays and weekends, like Christmas. While one runs it's announced in chat,
+shown at the top of the scoreboard, and boosts **sell prices** (`/sell`, the sell menu and the Sell Wand) and/or **skill XP**,
+e.g. "Christmas: 2x sell prices, 2x skill XP". The skill XP limit per minute grows with the boost too.
+
+Admin: `/eco admin event <name> <sell multiplier> <xp multiplier>` starts one (a multiplier of 1 leaves that part alone,
+up to 10x), `/eco admin event` shows it, `/eco admin event stop` ends it. It keeps running through restarts.
+
+---
+
 ## Discord
 
 The server is linked to Discord. Joins, leaves and in-game chat show up in the main channel, and every money
