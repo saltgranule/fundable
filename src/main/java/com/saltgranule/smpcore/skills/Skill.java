@@ -8,9 +8,9 @@ public enum Skill {
     EXCAVATION("Excavation", Material.IRON_SHOVEL, "Dig dirt, sand and gravel", "Giga Drill Breaker"),
     HERBALISM("Herbalism", Material.WHEAT, "Harvest fully grown crops", "Green Terra"),
     FISHING("Fishing", Material.FISHING_ROD, "Catch fish", null),
-    SWORDS("Swords", Material.IRON_SWORD, "Kill mobs with a sword, spear or trident", null),
-    AXES("Axes", Material.STONE_AXE, "Kill mobs with an axe or mace", null),
-    UNARMED("Unarmed", Material.LEATHER, "Punch mobs and players", null),
+    SWORDS("Swords", Material.IRON_SWORD, "Kill mobs with a sword, spear or trident", "Serrated Strikes"),
+    AXES("Axes", Material.STONE_AXE, "Kill mobs with an axe or mace", "Skull Splitter"),
+    UNARMED("Unarmed", Material.LEATHER, "Punch mobs and players", "Berserk"),
     ARCHERY("Archery", Material.BOW, "Hit with arrows", null),
     ACROBATICS("Acrobatics", Material.FEATHER, "Take fall damage", null),
     ENDURANCE("Endurance", Material.GOLDEN_APPLE, "Take damage and survive", null);

@@ -113,23 +113,23 @@ public final class SkillsCommand implements TabExecutor {
     private List<Sub> subs(UUID p, Skill s) {
         return switch (s) {
             case MINING -> List.of(
-                    ability(p, s, "pickaxe", "mine: faster mining and x" + (int) skills.setting(s, "super-breaker-drops") + " ore drops"),
+                    ability(p, s, "a pickaxe", "mine: faster mining and x" + (int) skills.setting(s, "super-breaker-drops") + " ore drops"),
                     new Sub("Double Drops", 0, "Extra drops from ores (not with Silk Touch)",
                             String.format(Locale.US, "+%.2f ore per ore", skills.scaled(p, s, "max-extra-drops"))),
                     new Sub("Blast Mining", (int) skills.setting(s, "blast-mining-level"), "TNT you light: ores drop double, stone vanishes, and it hurts you "
                             + pct(skills.setting(s, "blast-mining-damage")) + " less", "on"));
             case WOODCUTTING -> List.of(
-                    ability(p, s, "axe", "chop: whole trees fall, up to " + (int) skills.setting(s, "tree-feller-max-logs") + " logs"),
+                    ability(p, s, "an axe", "chop: whole trees fall, up to " + (int) skills.setting(s, "tree-feller-max-logs") + " logs"),
                     new Sub("Double Drops", 0, "Logs sometimes drop double", pct(skills.scaled(p, s, "max-double-chance")) + " of logs"),
                     new Sub("Leaf Blower", (int) skills.setting(s, "leaf-blower-level"), "Axes break leaves instantly", "on"),
                     new Sub("Knock on Wood", (int) skills.setting(s, "knock-on-wood-level"), "Tree Feller clears the leaves too, so saplings and apples drop", "on"));
             case EXCAVATION -> List.of(
-                    ability(p, s, "shovel", "dig: faster digging and x" + (int) skills.setting(s, "giga-drill-finds") + " rare finds"),
+                    ability(p, s, "a shovel", "dig: faster digging and x" + (int) skills.setting(s, "giga-drill-finds") + " rare finds"),
                     new Sub("Archaeology", 0, "Dig up diamonds, emeralds, nuggets and name tags", pct(skills.progress(p, s)) + " of the max find rate"),
                     new Sub("Double Drops", (int) skills.setting(s, "double-drops-level"), "Dug blocks sometimes drop double",
                             pct(skills.scaled(p, s, "max-double-chance")) + " of blocks"));
             case HERBALISM -> List.of(
-                    ability(p, s, "hoe", "harvest: x" + (int) skills.setting(s, "green-terra-drops") + " crop drops and every crop replants"),
+                    ability(p, s, "a hoe", "harvest: x" + (int) skills.setting(s, "green-terra-drops") + " crop drops and every crop replants"),
                     new Sub("Double Drops", 0, "Harvests sometimes drop double", pct(skills.scaled(p, s, "max-double-chance")) + " of harvests"),
                     new Sub("Green Thumb", (int) skills.setting(s, "green-thumb-level"), "Wheat, carrots, potatoes, beetroot and nether wart replant themselves",
                             pct(Math.min(1, skills.level(p, s) / Math.max(1, skills.setting(s, "green-thumb-full-level")))) + " of harvests"),
@@ -140,15 +140,45 @@ public final class SkillsCommand implements TabExecutor {
             case FISHING -> List.of(
                     new Sub("Master Angler", 0, "Fish bite sooner", pct(skills.scaled(p, s, "max-faster-bite")) + " faster"),
                     new Sub("Double Catch", 0, "Catches sometimes come in doubled", pct(skills.scaled(p, s, "max-double-chance")) + " of catches"));
-            case SWORDS, AXES -> List.of(new Sub("Limit Break", 0, "More damage with this weapon", "+" + pct(skills.scaled(p, s, "max-bonus-damage"))));
-            case UNARMED -> List.of(new Sub("Iron Arm", 0, "Your fists hit harder",
-                    String.format(Locale.US, "+%.1f damage", skills.scaled(p, s, "max-bonus-damage"))));
+            case SWORDS -> List.of(
+                    ability(p, s, "a sword", "hit: hostile mobs (and players, where PvP is on) near your target are hit too and bleed"),
+                    new Sub("Limit Break", 0, "More damage with swords, spears and tridents", "+" + pct(skills.scaled(p, s, "max-bonus-damage"))),
+                    new Sub("Rupture", 0, "Some hits make the target bleed for " + (int) skills.setting(s, "rupture-ticks") + "s",
+                            pct(skills.scaled(p, s, "max-rupture-chance")) + " of hits"),
+                    new Sub("Counter Attack", (int) skills.setting(s, "counter-level"), "Holding a sword, some melee hits you take are "
+                            + pct(skills.setting(s, "counter-share")) + " returned", pct(skills.scaled(p, s, "max-counter-chance")) + " of hits"),
+                    new Sub("Stab", (int) skills.setting(s, "stab-level"), "Every sword hit does extra damage",
+                            "+" + (int) skills.setting(s, "stab-damage") + " damage"));
+            case AXES -> List.of(
+                    ability(p, s, "an axe", "hit: hostile mobs (and players, where PvP is on) near your target are hit too"),
+                    new Sub("Limit Break", 0, "More damage with axes and maces", "+" + pct(skills.scaled(p, s, "max-bonus-damage"))),
+                    new Sub("Critical Strikes", 0, "Some axe hits do x" + skills.setting(s, "crit-multiplier") + " damage (x"
+                            + skills.setting(s, "crit-multiplier-players") + " to players; not maces)", pct(skills.scaled(p, s, "max-crit-chance")) + " of hits"),
+                    new Sub("Armor Impact", (int) skills.setting(s, "armor-impact-level"), "Some hits wear the target's armour faster",
+                            pct(skills.scaled(p, s, "max-armor-impact-chance")) + " of hits"),
+                    new Sub("Greater Impact", (int) skills.setting(s, "greater-impact-level"), "Some hits knock the target back hard and do extra damage",
+                            pct(skills.scaled(p, s, "max-greater-impact-chance")) + " of hits"));
+            case UNARMED -> List.of(
+                    ability(p, s, "an empty hand", "punch: +" + pct(skills.setting(s, "berserk-damage")) + " fist damage, and dirt, sand, gravel, leaves, wool and glass break instantly"),
+                    new Sub("Iron Arm", 0, "Your fists hit harder", String.format(Locale.US, "+%.1f damage", skills.scaled(p, s, "max-bonus-damage"))),
+                    new Sub("Arrow Deflect", (int) skills.setting(s, "arrow-deflect-level"), "With an empty hand, some arrows bounce off you",
+                            pct(skills.scaled(p, s, "max-deflect-chance")) + " of arrows"),
+                    new Sub("Disarm", (int) skills.setting(s, "disarm-level"), "Punching a player can knock their held item into their inventory",
+                            pct(skills.scaled(p, s, "max-disarm-chance")) + " of punches"),
+                    new Sub("Iron Grip", (int) skills.setting(s, "iron-grip-level"), "You resist being disarmed",
+                            pct(skills.scaled(p, s, "max-iron-grip-chance")) + " of the time"));
             case ARCHERY -> List.of(
-                    new Sub("Skill Shot", 0, "Arrows hit harder", "+" + pct(skills.scaled(p, s, "max-bonus-damage"))),
-                    new Sub("Arrow Saver", 0, "Some shots don't use up the arrow", pct(skills.scaled(p, s, "max-save-arrow-chance")) + " of shots"));
+                    new Sub("Skill Shot", 0, "Arrows hit harder, and long shots give more XP", "+" + pct(skills.scaled(p, s, "max-bonus-damage"))),
+                    new Sub("Arrow Saver", 0, "Some shots don't use up the arrow", pct(skills.scaled(p, s, "max-save-arrow-chance")) + " of shots"),
+                    new Sub("Daze", (int) skills.setting(s, "daze-level"), "Some arrows that hit a player daze them and do extra damage",
+                            pct(skills.scaled(p, s, "max-daze-chance")) + " of hits"));
             case ACROBATICS -> List.of(
                     new Sub("Soft Landing", 0, "Less fall damage", pct(skills.scaled(p, s, "max-reduction")) + " less"),
-                    new Sub("Roll", 0, "Some falls do no damage at all", pct(skills.scaled(p, s, "max-roll-chance")) + " of falls"));
+                    new Sub("Roll", 0, "Some falls do no damage at all", pct(skills.scaled(p, s, "max-roll-chance")) + " of falls"),
+                    new Sub("Graceful Roll", (int) skills.setting(s, "graceful-roll-level"), "Sneak as you land to roll twice as often",
+                            pct(Math.min(1, skills.scaled(p, s, "max-roll-chance") * 2)) + " of falls"),
+                    new Sub("Dodge", (int) skills.setting(s, "dodge-level"), "Some melee and arrow hits do half damage",
+                            pct(skills.scaled(p, s, "max-dodge-chance")) + " of hits"));
             case ENDURANCE -> List.of(new Sub("Toughness", 0, "Extra max health",
                     "+" + Math.min(skills.level(p, s), skills.curve().bonusLevel()) / Math.max(1, (int) skills.setting(s, "levels-per-heart")) + " hearts"));
         };
@@ -157,7 +187,7 @@ public final class SkillsCommand implements TabExecutor {
     /** A skill's active ability as a sub-skill: how to use it, how long it lasts and whether it's cooling down. */
     private Sub ability(UUID p, Skill s, String tool, String effect) {
         return new Sub(s.ability, skills.config().getInt("abilities.unlock-level"),
-                "Right-click with a " + tool + " to ready it, then " + effect, abilityState(p, s));
+                "Right-click with " + tool + " to ready it, then " + effect, abilityState(p, s));
     }
 
     private String abilityState(UUID p, Skill s) {

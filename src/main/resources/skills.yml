@@ -30,14 +30,28 @@ acrobatics:
   min-distance: 8              # ...AND you're this many blocks from your last XP fall
   max-reduction: 0.5           # fall damage reduced by up to 50%
   max-roll-chance: 0.10        # chance to take no fall damage at all
+  graceful-roll-level: 10      # from here, sneaking while landing doubles the roll chance
+  dodge-level: 20              # from here, some melee and projectile hits do half damage...
+  max-dodge-chance: 0.2
+  dodge-xp: 20                 # ...and each dodge gives this much XP
 
 unarmed:
   xp-per-damage: 2             # per half-heart of damage dealt with an empty hand (crits and bonus damage count)
   max-bonus-damage: 6          # extra fist damage (half-hearts)
+  berserk-damage: 0.5          # Berserk: +50% fist damage, and these blocks break instantly by hand:
+  berserk-blocks: [DIRT, GRASS_BLOCK, COARSE_DIRT, ROOTED_DIRT, PODZOL, MYCELIUM, MUD, SAND, RED_SAND, GRAVEL, CLAY, SNOW_BLOCK, SNOW, SOUL_SAND, SOUL_SOIL, "*_LEAVES", "*_WOOL", GLASS, "*_STAINED_GLASS", GLASS_PANE, "*_STAINED_GLASS_PANE"]
+  arrow-deflect-level: 20      # from here, with an empty hand, some arrows bounce off you
+  max-deflect-chance: 0.5
+  disarm-level: 25             # from here, punching a player can knock their held item into their inventory
+  max-disarm-chance: 0.33
+  iron-grip-level: 50          # from here, you resist being disarmed
+  max-iron-grip-chance: 1.0
 
-# Active abilities, mcMMO style: right-click with the tool (not sneaking) to ready it, then start breaking a matching block
-# within ready-seconds. It lasts base-seconds + 1s per levels-per-second levels (up to max-seconds), then cools down.
-# Pickaxe: Super Breaker (Mining). Axe: Tree Feller (Woodcutting). Shovel: Giga Drill Breaker (Excavation). Hoe: Green Terra (Herbalism).
+# Active abilities, mcMMO style: right-click with the tool (not sneaking) to ready it, then break a matching block or hit
+# a mob within ready-seconds. It lasts base-seconds + 1s per levels-per-second levels (up to max-seconds), then cools down.
+# Pickaxe: Super Breaker (Mining). Axe: Tree Feller on logs (Woodcutting), Skull Splitter on mobs (Axes).
+# Shovel: Giga Drill Breaker (Excavation). Hoe: Green Terra (Herbalism). Sword: Serrated Strikes (Swords). Fist: Berserk (Unarmed).
+# Effects on other players (bleeding, area hits, Daze, Disarm) only happen where PvP is allowed.
 # /skills abilities turns readying off for a player.
 abilities:
   unlock-level: 5
@@ -119,15 +133,42 @@ swords:                        # swords, spears and tridents
   xp-chance: 0.7
   xp-per-max-health: 1.5       # killing a mob with one: XP = max health × this (a stacked mob counts as one)
   max-bonus-damage: 0.3        # weapon damage +30%
+  area-radius: 3               # Serrated Strikes: each hit also hits everything this close to the target...
+  area-damage: 0.5             # ...for this share of the damage, and makes them bleed
+  max-rupture-chance: 0.33     # Rupture: chance a hit makes the target bleed...
+  rupture-ticks: 5             # ...for this many seconds...
+  rupture-damage: 1            # ...losing this much health (half-hearts) each second
+  counter-level: 20            # from here, holding a sword, some melee hits you take are partly returned...
+  max-counter-chance: 0.3
+  counter-share: 0.5           # ...this share of the damage
+  stab-level: 50               # from here, sword hits do this much extra damage (half-hearts)
+  stab-damage: 2
 axes:                          # axes and maces
   xp-chance: 0.7
   xp-per-max-health: 1.5
   max-bonus-damage: 0.3
+  area-radius: 3               # Skull Splitter: each hit also hits everything this close to the target, for this share
+  area-damage: 0.5
+  max-crit-chance: 0.25        # Critical Strikes: chance a hit does this many times the damage (players take less)
+  crit-multiplier: 2.0
+  crit-multiplier-players: 1.5
+  armor-impact-level: 25       # from here, some hits wear the target's armour this much extra per piece
+  max-armor-impact-chance: 0.5
+  armor-impact-wear: 5
+  greater-impact-level: 35     # from here, some hits knock the target back hard and do extra damage (half-hearts)
+  max-greater-impact-chance: 0.25
+  greater-impact-damage: 2
 
 archery:
   xp-per-damage: 1
   max-bonus-damage: 0.3        # arrow damage +30%
   max-save-arrow-chance: 0.3   # chance a shot doesn't use up the arrow
+  xp-per-block: 0.02           # long shots: +2% XP per block between you and the target...
+  max-distance-bonus: 1.0      # ...up to +100% (50 blocks)
+  daze-level: 25               # from here, some arrows that hit a player daze them (nausea, slowness) and do extra damage
+  max-daze-chance: 0.5
+  daze-seconds: 3
+  daze-damage: 4
 
 fishing:
   xp-chance: 0.8

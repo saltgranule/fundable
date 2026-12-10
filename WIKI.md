@@ -385,14 +385,14 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 | Excavation | Dig dirt, sand and gravel | Rare finds: diamonds, emeralds, nuggets, name tags. Level 10: double drops |
 | Herbalism | Harvest fully grown crops | Double harvests. Level 10 **Green Thumb**: crops replant themselves, every time by level 50. Level 20 **Farmer's Diet**: crop food fills more hunger. Level 35 **Hylian Luck**: grass, flowers and bushes sometimes drop emeralds, nuggets or seeds |
 | Fishing | Catch things (treasure is worth more) | Fish bite up to 50% faster, and some catches come in doubled |
-| Swords | Kill mobs with a sword, spear or trident | Up to +30% damage with them |
-| Axes | Kill mobs with an axe or mace | Up to +30% damage with them |
-| Unarmed | Punch mobs and players | Up to +3 hearts of fist damage |
-| Archery | Hit with arrows | Up to +30% arrow damage, and up to 3 shots in 10 don't use the arrow |
-| Acrobatics | Take fall damage | Up to 50% less fall damage, and up to 1 fall in 10 taken with no damage |
+| Swords | Kill mobs with a sword, spear or trident | Up to +30% damage. **Rupture**: some hits make the target bleed. Level 20 **Counter Attack**: holding a sword, some melee hits you take are half returned. Level 50 **Stab**: +1 heart per hit |
+| Axes | Kill mobs with an axe or mace | Up to +30% damage. **Critical Strikes**: some axe hits do double damage (x1.5 to players; not maces). Level 25 **Armor Impact**: wears armour faster. Level 35 **Greater Impact**: big knockback and extra damage |
+| Unarmed | Punch mobs and players | Up to +3 hearts of fist damage. Level 20 **Arrow Deflect**: with an empty hand, some arrows bounce off. Level 25 **Disarm**: punching a player can knock their held item into their inventory (never onto the floor). Level 50 **Iron Grip**: resist disarming |
+| Archery | Hit with arrows | Up to +30% arrow damage, up to 3 shots in 10 don't use the arrow, and long shots give up to double XP. Level 25 **Daze**: some hits on players cause nausea and slowness and do extra damage |
+| Acrobatics | Take fall damage | Up to 50% less fall damage, and up to 1 fall in 10 taken with no damage. Level 10 **Graceful Roll**: sneak as you land to roll twice as often. Level 20 **Dodge**: some melee and arrow hits do half damage |
 | Endurance | Take damage and survive | +1 max heart every 25 levels (up to +4) |
 
-**Abilities.** From level 5, the gathering skills have an active ability, like mcMMO's. Right-click with the tool (not sneaking) to ready it, then start breaking within 4 seconds:
+**Abilities.** From level 5, the gathering skills have an active ability, like mcMMO's. Right-click with the tool (not sneaking) to ready it, then start breaking or hit a mob within 4 seconds. An axe readies both of its abilities: chopping a log starts Tree Feller, hitting a mob starts Skull Splitter.
 
 | Tool | Ability | What it does |
 |---|---|---|
@@ -400,8 +400,11 @@ Skills level up as you play, with no level cap. Bonuses grow until level **100**
 | Axe | **Tree Feller** | Every log you chop fells the whole tree (up to 64 logs; each log wears the axe, and claims are respected) |
 | Shovel | **Giga Drill Breaker** | Haste III and rare finds three times as often |
 | Hoe | **Green Terra** | Triple crop drops, and every crop replants |
+| Sword | **Serrated Strikes** | Hostile mobs near your target take half the hit too, and bleed |
+| Axe (on a mob) | **Skull Splitter** | Hostile mobs near your target take half the hit too |
+| Empty hand | **Berserk** | +50% fist damage; dirt, sand, gravel, leaves, wool and glass break instantly |
 
-An ability lasts 2 seconds plus 1 per 5 levels (up to 20), then needs 4 minutes to recharge. You're told when it wears off and when it's ready again. `/skills abilities` turns readying off if right-clicking with tools gets in your way.
+Area hits, bleeding, Daze and Disarm only affect players where PvP is allowed. An ability lasts 2 seconds plus 1 per 5 levels (up to 20), then needs 4 minutes to recharge. You're told when it wears off and when it's ready again. `/skills abilities` turns readying off if right-clicking with tools gets in your way.
 
 - `/skills` shows every skill; click one for its bonuses, what each does, and the level it unlocks at.
 - Your **power level** is all your skill levels added up. `/skills top` ranks everyone by it, `/skills top <skill>` by one skill, and `/skills <player>` shows someone else's skills.

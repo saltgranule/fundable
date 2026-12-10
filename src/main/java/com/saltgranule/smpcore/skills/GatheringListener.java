@@ -4,7 +4,6 @@ import com.saltgranule.smpcore.core.Materials;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
@@ -16,15 +15,12 @@ import org.bukkit.entity.TNTPrimed;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -39,9 +35,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
-/** Mining, Woodcutting, Excavation and Herbalism: XP, bonuses, sub-skills and their active abilities. Numbers from skills.yml. */
+/** Mining, Woodcutting, Excavation and Herbalism: XP, bonuses, sub-skills and what their abilities do. Numbers from skills.yml. */
 public final class GatheringListener implements Listener {
 
     private static final Map<Material, Material> SEEDS = Map.of(
@@ -54,6 +49,7 @@ public final class GatheringListener implements Listener {
 
     private final JavaPlugin plugin;
     private final SkillService skills;
+    private final AbilityListener abilities;
     private final PlacedBlocks placed;
     private final Map<Skill, Map<Material, Integer>> blockXp = new EnumMap<>(Skill.class);
     private final Set<Material> oreBonus = EnumSet.noneOf(Material.class);
@@ -64,7 +60,8 @@ public final class GatheringListener implements Listener {
     private final Map<Location, Pending> pending = new HashMap<>();
     private boolean felling; // Tree Feller asks protection plugins with real break events; those mustn't train or fell again
 
-    public GatheringListener(JavaPlugin plugin, SkillService skills, PlacedBlocks placed) {
+    public GatheringListener(JavaPlugin plugin, SkillService skills, AbilityListener abilities, PlacedBlocks placed) {
+        this.abilities = abilities;
         this.plugin = plugin;
         this.skills = skills;
         this.placed = placed;
@@ -98,41 +95,16 @@ public final class GatheringListener implements Listener {
 
     // ---- Active abilities ----
 
-    /** The gathering skill whose ability a tool readies, or null. */
+    /** The gathering skill whose ability a tool starts, or null. */
     private static Skill toolSkill(Material tool) {
-        String name = tool.name();
-        if (name.endsWith("_PICKAXE")) return Skill.MINING; // before _AXE, which it also ends with
-        if (name.endsWith("_AXE")) return Skill.WOODCUTTING;
-        if (name.endsWith("_SHOVEL")) return Skill.EXCAVATION;
-        if (name.endsWith("_HOE")) return Skill.HERBALISM;
-        return null;
-    }
-
-    private static String toolName(Skill skill) {
-        return switch (skill) {
-            case MINING -> "pickaxe";
-            case WOODCUTTING -> "axe";
-            case EXCAVATION -> "shovel";
-            default -> "hoe";
+        String name = AbilityListener.tool(tool);
+        return name == null ? null : switch (name) {
+            case "pickaxe" -> Skill.MINING;
+            case "axe" -> Skill.WOODCUTTING;
+            case "shovel" -> Skill.EXCAVATION;
+            case "hoe" -> Skill.HERBALISM;
+            default -> null;
         };
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onReady(PlayerInteractEvent event) {
-        boolean air = event.getAction() == Action.RIGHT_CLICK_AIR;
-        boolean plainBlock = event.getAction() == Action.RIGHT_CLICK_BLOCK && !event.getClickedBlock().getType().isInteractable();
-        Player player = event.getPlayer();
-        if (event.getHand() != EquipmentSlot.HAND || !(air || plainBlock) || player.isSneaking() || !skills.abilitiesOn(player)) return;
-        Skill skill = toolSkill(player.getInventory().getItemInMainHand().getType());
-        if (skill == null || skills.level(player, skill) < skills.config().getInt("abilities.unlock-level")) return;
-        long now = System.currentTimeMillis();
-        if (skills.abilities().active(player.getUniqueId(), skill.key(), now)) return;
-        switch (skills.abilities().ready(player.getUniqueId(), toolName(skill), skill.key(), now)) {
-            case READIED -> player.sendActionBar(SkillService.text("<color:#ffcf9e>You ready your " + toolName(skill) + "."));
-            case TIRED -> player.sendActionBar(SkillService.text("<color:#ff6e6e>Too tired for " + skill.ability + " again <color:#b5b5b5>("
-                    + seconds(skills.abilities().cooldownLeft(player.getUniqueId(), skill.key(), now)) + ")"));
-            default -> { }
-        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -146,7 +118,7 @@ public final class GatheringListener implements Listener {
         }
         Skill skill = toolSkill(tool);
         if (skill == null || !blockXp.get(skill).containsKey(type)) return;
-        long length = skills.abilities().activate(player.getUniqueId(), toolName(skill), skill.key(), skills.level(player, skill), System.currentTimeMillis());
+        long length = abilities.start(player, skill);
         if (length == 0) return;
         int haste = switch (skill) {
             case MINING -> (int) skills.setting(skill, "super-breaker-haste");
@@ -154,36 +126,10 @@ public final class GatheringListener implements Listener {
             default -> 0;
         };
         if (haste > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, (int) (length / 50), haste - 1, false, false, true));
-        announce(player, skill, length);
-    }
-
-    /** Tells the player the ability started, when it wore off, and when it's ready again (if they're still online). */
-    private void announce(Player player, Skill skill, long length) {
-        player.sendActionBar(SkillService.text("<color:#ffa95e><bold>" + skill.ability + "</bold> <color:#ececec>activated for <white>" + seconds(length)));
-        player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.6f, 1.5f);
-        UUID id = player.getUniqueId();
-        long cooldown = skills.abilities().cooldownLeft(id, skill.key(), System.currentTimeMillis());
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            Player p = plugin.getServer().getPlayer(id);
-            if (p != null) p.sendActionBar(SkillService.text("<color:#b5b5b5>" + skill.ability + " wore off."));
-        }, length / 50);
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            Player p = plugin.getServer().getPlayer(id);
-            if (p != null) p.sendRichMessage("<color:#ffcf9e>Your <bold>" + skill.ability + "</bold> is ready again.");
-        }, cooldown / 50);
-    }
-
-    private static String seconds(long ms) {
-        return (ms + 999) / 1000 + "s";
     }
 
     private boolean active(Player player, Skill skill) {
-        return skills.abilities().active(player.getUniqueId(), skill.key(), System.currentTimeMillis());
-    }
-
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        skills.abilities().forgetReady(event.getPlayer().getUniqueId());
+        return abilities.active(player, skill);
     }
 
     // ---- Breaking blocks ----

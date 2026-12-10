@@ -1,24 +1,15 @@
 package com.saltgranule.smpcore.skills;
 
-import com.saltgranule.smpcore.spawners.MobStacks;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.entity.AbstractArrow;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Item;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.CreatureSpawnEvent;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.player.PlayerFishEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.EnumSet;
@@ -27,7 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Fishing, fighting, falls and damage: XP and bonuses. Gathering skills are in {@link GatheringListener}. Numbers from skills.yml. */
+/** Fishing, falls and damage taken (Acrobatics, Endurance): XP and bonuses. Gathering and combat have their own listeners. Numbers from skills.yml. */
 public final class SkillListeners implements Listener {
 
     private final JavaPlugin plugin;
@@ -55,7 +46,9 @@ public final class SkillListeners implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFall(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Player player) || event.getCause() != EntityDamageEvent.DamageCause.FALL) return;
-        if (skills.buildUp(player, Skill.ACROBATICS, "max-roll-chance") > 0) {
+        boolean graceful = player.isSneaking() && skills.level(player, Skill.ACROBATICS) >= skills.setting(Skill.ACROBATICS, "graceful-roll-level");
+        if (skills.buildUp(player, Skill.ACROBATICS, "max-roll-chance") > 0
+                || graceful && skills.buildUp(player, Skill.ACROBATICS, "max-roll-chance") > 0) { // Graceful Roll: sneaking fills the meter twice
             event.setCancelled(true);
             player.sendActionBar(net.kyori.adventure.text.Component.text("You rolled! No fall damage.", net.kyori.adventure.text.format.TextColor.color(0xFFA95E)));
             return;
@@ -89,52 +82,6 @@ public final class SkillListeners implements Listener {
         return true;
     }
 
-    // ---- Fighting: unarmed, swords, axes, archery ----
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onHit(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity target) || target instanceof ArmorStand) return;
-        double spawnerFactor = fromSpawner(target) ? skills.config().getDouble("spawner-mob-xp-multiplier", 0.5) : 1;
-
-        if (event.getDamager() instanceof Player player && event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
-            ItemStack hand = player.getInventory().getItemInMainHand();
-            if (hand.isEmpty()) {
-                event.setDamage(event.getDamage() + skills.scaled(player, Skill.UNARMED, "max-bonus-damage"));
-                skills.give(player, Skill.UNARMED, event.getFinalDamage() * skills.setting(Skill.UNARMED, "xp-per-damage") * spawnerFactor);
-            } else if (weaponSkill(hand.getType()) != null) {
-                event.setDamage(event.getDamage() * (1 + skills.scaled(player, weaponSkill(hand.getType()), "max-bonus-damage")));
-            }
-        } else if (event.getDamager() instanceof AbstractArrow arrow && arrow.getShooter() instanceof Player player) {
-            event.setDamage(event.getDamage() * (1 + skills.scaled(player, Skill.ARCHERY, "max-bonus-damage")));
-            skills.give(player, Skill.ARCHERY, event.getFinalDamage() * skills.setting(Skill.ARCHERY, "xp-per-damage") * spawnerFactor);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onKill(EntityDeathEvent event) {
-        LivingEntity dead = event.getEntity();
-        Player killer = dead.getKiller();
-        Skill weapon = killer == null ? null : weaponSkill(killer.getInventory().getItemInMainHand().getType());
-        if (weapon == null || dead instanceof Player) return;
-        var maxHealth = dead.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
-        Double single = MobStacks.singleHealth(plugin, dead); // a stack's health is scaled up; XP scales by stack size below instead
-        double xp = (single != null ? single : maxHealth == null ? 10 : maxHealth.getValue()) * skills.setting(weapon, "xp-per-max-health");
-        if (fromSpawner(dead)) xp *= skills.config().getDouble("spawner-mob-xp-multiplier", 0.5);
-        int stack = MobStacks.count(plugin, dead);
-        if (stack > 1) xp *= Math.pow(stack, skills.config().getDouble("stacked-mob-xp-exponent", 0.75)); // bigger stacks give more, but far less than per mob
-        skills.give(killer, weapon, xp);
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onShoot(EntityShootBowEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-        if (skills.buildUp(player, Skill.ARCHERY, "max-save-arrow-chance") > 0) {
-            event.setConsumeItem(false);
-            // The arrow wasn't paid for, so it can't be picked up (otherwise it would duplicate arrows).
-            if (event.getProjectile() instanceof AbstractArrow arrow) arrow.setPickupStatus(AbstractArrow.PickupStatus.CREATIVE_ONLY);
-        }
-    }
-
     // ---- Fishing ----
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -158,15 +105,4 @@ public final class SkillListeners implements Listener {
         }
     }
 
-    /** The skill a weapon trains: Swords for blades and stabbing weapons, Axes for heavy ones; null if it isn't a weapon. */
-    private static Skill weaponSkill(Material type) {
-        String name = type.name();
-        if (name.endsWith("_SWORD") || name.endsWith("_SPEAR") || type == Material.TRIDENT) return Skill.SWORDS;
-        if (name.endsWith("_AXE") || type == Material.MACE) return Skill.AXES;
-        return null;
-    }
-
-    private static boolean fromSpawner(LivingEntity entity) {
-        return entity.getEntitySpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER;
-    }
 }
